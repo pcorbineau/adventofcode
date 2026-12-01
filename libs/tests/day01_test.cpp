@@ -3,14 +3,14 @@
 
 using namespace aoc2026::day01;
 
-TEST_CASE("parse input", "[day01]") {
+TEST_CASE("day01 : parse input", "[day01]") {
   auto expected = std::vector<int>{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43,
                                    76, 43, 78, 57, 45, 57, 76, 43, 43, 76};
   CHECK(parse_input(tests::input) == expected);
 }
-TEST_CASE("part1", "[day01]") {
+TEST_CASE("day01 : part1", "[day01]") {
   CHECK(part1(tests::input) == tests::expected_result_p1);
 }
-TEST_CASE("part2", "[day01]") {
+TEST_CASE("day01 : part2", "[day01]") {
   CHECK(part2(tests::input) == tests::expected_result_p2);
 }
