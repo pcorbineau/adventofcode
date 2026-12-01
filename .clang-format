@@ -1,0 +1,4 @@
+BasedOnStyle: LLVM
+# Put `|` at the start of continuation lines and align them vertically
+BreakBeforeBinaryOperators: All
+AlignOperands: AlignAfterOperator
