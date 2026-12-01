@@ -1,7 +1,7 @@
 #pragma once
 #include <aoc2026/core.hpp>
-#include <aoc2026/map.hpp>
 
+#include <algorithm>
 #include <ranges>
 #include <string_view>
 #include <vector>
