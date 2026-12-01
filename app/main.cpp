@@ -1,6 +1,16 @@
-#include <aoc2026/days.hpp>
-#include <print>
+#include "runner.hpp"
+
+AOC_DAY(1, day01)
 
 auto main(const int argc, const char *const argv[]) -> int {
-  std::println("Hello, Advent of Code 2026!");
+  const auto day = parse_args(argc, argv);
+  std::println("Running day {}", day);
+
+  const auto input = loading_input_file(day);
+
+  const auto &solve = solvers<>[static_cast<std::size_t>(day - 1)];
+  std::println("Part 1: {}", solve(Part::One, input));
+  std::println("Part 2: {}", solve(Part::Two, input));
+
+  return 0;
 }
