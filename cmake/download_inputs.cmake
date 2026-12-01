@@ -25,7 +25,12 @@ function(_aoc_read_env name)
     file(STRINGS "${CMAKE_SOURCE_DIR}/.env" env_line REGEX "^${name}=")
     if(env_line)
         list(GET env_line 0 env_line)
-        string(REGEX REPLACE "^${name}=[\"']?([^\"']*)[\"']?$" "\\1" value "${env_line}")
+        string(
+            REGEX REPLACE "^${name}=[\"']?([^\"']*)[\"']?$"
+            "\\1"
+            value
+            "${env_line}"
+        )
         string(STRIP "${value}" value)
         set(${name} "${value}" PARENT_SCOPE)
     endif()

@@ -25,7 +25,13 @@ set(FORMAT_COMMANDS)
 set(FORMAT_CHECK_COMMANDS)
 
 if(CLANG_FORMAT_EXE)
-    list(APPEND FORMAT_COMMANDS COMMAND ${CLANG_FORMAT_EXE} -i ${FORMAT_CXX_SOURCES})
+    list(
+        APPEND FORMAT_COMMANDS
+        COMMAND
+        ${CLANG_FORMAT_EXE}
+        -i
+        ${FORMAT_CXX_SOURCES}
+    )
     list(
         APPEND FORMAT_CHECK_COMMANDS
         COMMAND
@@ -39,14 +45,32 @@ else()
 endif()
 
 if(GERSEMI_EXE)
-    list(APPEND FORMAT_COMMANDS COMMAND ${GERSEMI_EXE} -i ${FORMAT_CMAKE_SOURCES})
-    list(APPEND FORMAT_CHECK_COMMANDS COMMAND ${GERSEMI_EXE} --check ${FORMAT_CMAKE_SOURCES})
+    list(
+        APPEND FORMAT_COMMANDS
+        COMMAND
+        ${GERSEMI_EXE}
+        -i
+        ${FORMAT_CMAKE_SOURCES}
+    )
+    list(
+        APPEND FORMAT_CHECK_COMMANDS
+        COMMAND
+        ${GERSEMI_EXE}
+        --check
+        ${FORMAT_CMAKE_SOURCES}
+    )
 else()
     message(STATUS "gersemi not found: CMake formatting disabled")
 endif()
 
 if(RUFF_EXE)
-    list(APPEND FORMAT_COMMANDS COMMAND ${RUFF_EXE} format ${PROJECT_SOURCE_DIR}/scripts)
+    list(
+        APPEND FORMAT_COMMANDS
+        COMMAND
+        ${RUFF_EXE}
+        format
+        ${PROJECT_SOURCE_DIR}/scripts
+    )
     list(
         APPEND FORMAT_CHECK_COMMANDS
         COMMAND
