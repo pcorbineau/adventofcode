@@ -60,8 +60,9 @@ def main() -> None:
     # 2. Register in libs/
     insert_after_last(libs / "CMakeLists.txt", r"^add_subdirectory\(day\d+\)", f"add_subdirectory({name})")
     insert_after_last(libs / "CMakeLists.txt", r"^\s+day\d+$", f"\t{name}")
-    insert_after_last(libs / "include" / "aoc2026" / "days.hpp", r"^#include <aoc2026/day\d+\.hpp>",
-                      f"#include <aoc2026/{name}.hpp>")
+    insert_after_last(
+        libs / "include" / "aoc2026" / "days.hpp", r"^#include <aoc2026/day\d+\.hpp>", f"#include <aoc2026/{name}.hpp>"
+    )
 
     # 3. Tests
     write_new(libs / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", name))

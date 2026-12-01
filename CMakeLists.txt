@@ -9,3 +9,5 @@ enable_testing()
 
 add_subdirectory(libs)
 add_subdirectory(app)
+
+include(cmake/format.cmake)

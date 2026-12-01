@@ -1,4 +1,7 @@
 BasedOnStyle: LLVM
+ColumnLimit: 120
+UseTab: Never
+IndentWidth: 4
 # Put `|` at the start of continuation lines and align them vertically
 BreakBeforeBinaryOperators: All
 AlignOperands: AlignAfterOperator

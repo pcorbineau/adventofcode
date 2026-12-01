@@ -4,4 +4,7 @@ target_sources(core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/core.h
 target_include_directories(core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 #enable all warnings and treat them as errors (propagate to dependent targets)
-target_compile_options(core INTERFACE -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion)
+target_compile_options(
+    core
+    INTERFACE -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion
+)
