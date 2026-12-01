@@ -32,13 +32,19 @@ constexpr auto common(std::string_view input, auto &&comparator) -> Result {
     constexpr isize MAX_COUNT_SORTED = 3;
     const auto begin = std::ranges::begin(counts);
     const auto end = std::ranges::end(counts);
-    std::ranges::partial_sort(begin, begin + MAX_COUNT_SORTED, end, comparator, &std::pair<Result, usize>::second);
-    return std::ranges::fold_left(counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys, Result{1},
-                                  std::multiplies{});
+    std::ranges::partial_sort(begin, begin + MAX_COUNT_SORTED, end, comparator,
+                              &std::pair<Result, usize>::second);
+    return std::ranges::fold_left(counts | std::views::take(MAX_COUNT_SORTED)
+                                      | std::views::keys,
+                                  Result{1}, std::multiplies{});
 }
 
-constexpr auto part1(std::string_view input) -> Result { return common(input, std::ranges::greater{}); }
-constexpr auto part2(std::string_view input) -> Result { return common(input, std::ranges::less{}); }
+constexpr auto part1(std::string_view input) -> Result {
+    return common(input, std::ranges::greater{});
+}
+constexpr auto part2(std::string_view input) -> Result {
+    return common(input, std::ranges::less{});
+}
 
 namespace tests {
 static constexpr auto input = R"(57

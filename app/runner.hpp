@@ -36,7 +36,8 @@ inline auto loading_input_file(const Day day) -> std::string {
         std::println("Failed to open input file: {}", input_file);
         std::exit(1);
     }
-    return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    return std::string{std::istreambuf_iterator<char>(file),
+                       std::istreambuf_iterator<char>()};
 }
 
 enum class Part { One = 1, Two = 2 };
@@ -44,16 +45,20 @@ enum class Part { One = 1, Two = 2 };
 // Primary template: any day without a dedicated specialization is
 // unimplemented.
 template <Day N> struct Solver {
-    auto operator()(Part, std::string_view) const -> std::string { return "unimplemented"; }
+    auto operator()(Part, std::string_view) const -> std::string {
+        return "unimplemented";
+    }
 };
 
 // Registers a day: AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2.
-#define AOC_DAY(N, NS)                                                                                                 \
-    template <> struct Solver<N> {                                                                                     \
-        auto operator()(Part part, std::string_view input) const -> std::string {                                      \
-            return part == Part::One ? std::format("{}", aoc2026::NS::part1(input))                                    \
-                                     : std::format("{}", aoc2026::NS::part2(input));                                   \
-        }                                                                                                              \
+#define AOC_DAY(N, NS)                                                         \
+    template <> struct Solver<N> {                                             \
+        auto operator()(Part part, std::string_view input) const               \
+            -> std::string {                                                   \
+            return part == Part::One                                           \
+                     ? std::format("{}", aoc2026::NS::part1(input))            \
+                     : std::format("{}", aoc2026::NS::part2(input));           \
+        }                                                                      \
     };
 
 using SolverFn = auto (*)(Part, std::string_view) -> std::string;
@@ -62,7 +67,8 @@ using SolverFn = auto (*)(Part, std::string_view) -> std::string;
 // after every AOC_DAY specialization has been declared.
 template <aoc2026::usize Count = 25>
 constexpr auto solvers = []<aoc2026::usize... Is>(std::index_sequence<Is...>) {
-    return std::array<SolverFn, sizeof...(Is)>{+[](Part part, std::string_view input) -> std::string {
-        return Solver<static_cast<Day>(Is) + 1>{}(part, input);
-    }...};
+    return std::array<SolverFn, sizeof...(Is)>{
+        +[](Part part, std::string_view input) -> std::string {
+            return Solver<static_cast<Day>(Is) + 1>{}(part, input);
+        }...};
 }(std::make_index_sequence<Count>{});

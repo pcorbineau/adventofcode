@@ -14,8 +14,16 @@
 
 include_guard(GLOBAL)
 
-set(AOC_SESSION "$ENV{AOC_SESSION}" CACHE STRING "Advent of Code session cookie")
-set(AOC_USER_AGENT "$ENV{AOC_USER_AGENT}" CACHE STRING "User-Agent sent to adventofcode.com")
+set(AOC_SESSION
+    "$ENV{AOC_SESSION}"
+    CACHE STRING
+    "Advent of Code session cookie"
+)
+set(AOC_USER_AGENT
+    "$ENV{AOC_USER_AGENT}"
+    CACHE STRING
+    "User-Agent sent to adventofcode.com"
+)
 
 # Fall back to <name>=... from the project's .env file
 function(_aoc_read_env name)
@@ -65,7 +73,10 @@ function(aoc_download_input year day)
     endif()
 
     if(NOT AOC_SESSION)
-        message(WARNING "AOC_SESSION not set, cannot download input for ${year} day ${day}")
+        message(
+            WARNING
+            "AOC_SESSION not set, cannot download input for ${year} day ${day}"
+        )
         return()
     endif()
 

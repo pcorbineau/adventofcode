@@ -10,7 +10,8 @@ using Result = i64;
 
 constexpr auto split_lines = std::views::split('\n');
 
-constexpr auto remove_empty_lines = std::views::filter([](auto &&rng) { return !std::ranges::empty(rng); });
+constexpr auto remove_empty_lines
+    = std::views::filter([](auto &&rng) { return !std::ranges::empty(rng); });
 
 template <typename T>
 constexpr auto to_integer = std::views::transform([](auto &&rng) {
