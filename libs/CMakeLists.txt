@@ -10,3 +10,4 @@ target_link_libraries(
 	day01
 )
 
+add_subdirectory(tests)

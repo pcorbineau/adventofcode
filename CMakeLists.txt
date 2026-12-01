@@ -4,5 +4,8 @@ project(aoc2026 LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include(CTest)
+enable_testing()
+
 add_subdirectory(libs)
 add_subdirectory(app)
