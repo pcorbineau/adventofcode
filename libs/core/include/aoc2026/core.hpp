@@ -2,7 +2,9 @@
 
 #include <aoc2026/types.hpp>
 
+#include <algorithm>
 #include <charconv>
+#include <iterator>
 #include <ranges>
 
 namespace aoc2026 {
@@ -27,6 +29,12 @@ constexpr auto strip(std::string_view str) -> std::string_view {
         return "";
     const auto last = str.find_last_not_of(pattern);
     return str.substr(first, last - first + 1);
+}
+
+template <std::ranges::forward_range R, typename T>
+constexpr auto index_of(R &&rng, const T &value) -> usize {
+    const auto it = std::ranges::find(rng, value);
+    return static_cast<usize>(std::ranges::distance(std::ranges::begin(rng), it));
 }
 
 } // namespace aoc2026
