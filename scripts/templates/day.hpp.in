@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc2026/core.hpp>
+#include <aoc2026/inputs/{{name}}.hpp>
 
 #include <string_view>
 
@@ -20,6 +21,12 @@ inline constexpr auto expected_result_p1 = Result{0};
 inline constexpr auto expected_result_p2 = Result{0};
 static_assert(part1(input) == expected_result_p1);
 static_assert(part2(input) == expected_result_p2);
+
+// Uncomment once the puzzle answers are known
+// inline constexpr auto puzzle_expected_p1 = Result{0};
+// inline constexpr auto puzzle_expected_p2 = Result{0};
+// static_assert(part1(inputs::{{name}}) == puzzle_expected_p1);
+// static_assert(part2(inputs::{{name}}) == puzzle_expected_p2);
 } // namespace tests
 
 } // namespace {{name}}

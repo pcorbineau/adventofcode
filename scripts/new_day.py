@@ -109,14 +109,10 @@ def main() -> None:
     append_to_cmake_list(tests_cmake, r"(?<=\s)day\d+\b(?!_)", name)
 
     # 4. App
-    insert_after_last(
-        ROOT / "app" / "CMakeLists.txt",
-        r"^aoc_download_input\(",
-        f"aoc_download_input({YEAR} {day})",
-    )
     insert_after_last(ROOT / "app" / "main.cpp", r"^AOC_DAY\(", f"AOC_DAY({day}, {name})")
 
-    print(f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}.")
+    print(f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}.\n"
+          f"Once solved, uncomment the puzzle input checks in {name}.hpp and {name}_test.cpp.")
 
 
 if __name__ == "__main__":
