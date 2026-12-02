@@ -31,6 +31,7 @@ inline auto parse_args(const int argc, const char *const argv[]) -> Day {
 
 inline auto loading_input_file(const Day day) -> std::string {
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
+
     std::ifstream file(input_file);
     if (!file.is_open()) {
         std::println("Failed to open input file: {}", input_file);

@@ -60,10 +60,12 @@ inline constexpr auto input_1_1 = R"(obbvb)";
 inline constexpr auto input_1_2 = R"(roygbv)";
 inline constexpr auto input_1_3 = R"(vbgyor)";
 inline constexpr auto input_1_4 = R"(vvvvvv)";
+
 inline constexpr auto expected_result_p1_1 = Result{16};
 inline constexpr auto expected_result_p1_2 = Result{11};
 inline constexpr auto expected_result_p1_3 = Result{30};
 inline constexpr auto expected_result_p1_4 = Result{35};
+
 static_assert(part1(input_1_1) == expected_result_p1_1);
 static_assert(part1(input_1_2) == expected_result_p1_2);
 static_assert(part1(input_1_3) == expected_result_p1_3);
@@ -73,10 +75,12 @@ inline constexpr auto input_2_1 = R"(rybryb)";
 inline constexpr auto input_2_2 = R"(vrvbvg)";
 inline constexpr auto input_2_3 = R"(groovyyoyo)";
 inline constexpr auto input_2_4 = R"(roygbvroygbvroygbv)";
+
 inline constexpr auto expected_result_p2_1 = Result{32};
 inline constexpr auto expected_result_p2_2 = Result{33};
 inline constexpr auto expected_result_p2_3 = Result{55};
 inline constexpr auto expected_result_p2_4 = Result{103};
+
 static_assert(part2(input_2_1) == expected_result_p2_1);
 static_assert(part2(input_2_2) == expected_result_p2_2);
 static_assert(part2(input_2_3) == expected_result_p2_3);

@@ -30,6 +30,7 @@ constexpr auto common(std::string_view input, auto &&comparator) -> Result {
 
     // keep only the 3 most frequent values
     constexpr isize MAX_COUNT_SORTED = 3;
+
     const auto begin = std::ranges::begin(counts);
     const auto end = std::ranges::end(counts);
     std::ranges::partial_sort(begin, begin + MAX_COUNT_SORTED, end, comparator,
