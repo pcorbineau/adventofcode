@@ -29,16 +29,19 @@ constexpr auto distance(usize position, char target) -> DistanceResult {
     };
 }
 
-constexpr auto part1(std::string_view input) -> Result {
-    auto stripped = strip(input);
+constexpr auto common(std::string_view stripped_string) -> Result {
     usize position{0};
     Result result{0};
-    for (const auto c : stripped) {
+    for (const auto c : stripped_string) {
         const auto [dist, next_position] = distance(position, c);
         result += dist;
         position = next_position;
     }
     return result;
+}
+
+constexpr auto part1(std::string_view input) -> Result {
+    return common(strip(input));
 }
 
 constexpr auto part2(std::string_view input) -> Result {
@@ -48,7 +51,7 @@ constexpr auto part2(std::string_view input) -> Result {
     std::ranges::sort(stripped, [](const auto &a, const auto &b) {
         return distance(0, a).distance > distance(0, b).distance;
     });
-    return part1(stripped);
+    return common(stripped);
 }
 
 namespace tests {
