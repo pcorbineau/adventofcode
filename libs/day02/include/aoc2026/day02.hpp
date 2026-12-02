@@ -35,7 +35,7 @@ constexpr auto common(std::string_view stripped_string) -> Result {
     };
     return std::ranges::fold_left(
                stripped_string, State{0, 0},
-               [](State state, char c) {
+               [](const State &state, const char c) {
                    const auto [dist, next_position] = distance(state.position, c);
                    return State{next_position, state.total + static_cast<Result>(dist)};
                })
@@ -48,7 +48,7 @@ constexpr auto part2(std::string_view input) -> Result {
     std::string stripped{strip(input)};
     // we want to rearrange the string so that it each character is in the max
     // distance from the previous one
-    std::ranges::sort(stripped, [](const auto &a, const auto &b) {
+    std::ranges::sort(stripped, [](const char a, const char b) {
         return distance(0, a).distance > distance(0, b).distance;
     });
     return common(stripped);
