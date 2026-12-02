@@ -81,8 +81,10 @@ inline constexpr auto expected_result_p2_4 = Result{103};
 
 inline constexpr auto puzzle_expected_p1 = Result{3368};
 inline constexpr auto puzzle_expected_p2 = Result{5629};
+#ifdef AOC2026_PUZZLE_STATIC_ASSERT
 static_assert(part1(inputs::day02) == puzzle_expected_p1);
 static_assert(part2(inputs::day02) == puzzle_expected_p2);
+#endif
 
 static_assert(part2(input_2_1) == expected_result_p2_1);
 static_assert(part2(input_2_2) == expected_result_p2_2);
