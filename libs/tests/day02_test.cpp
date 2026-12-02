@@ -19,3 +19,8 @@ TEST_CASE("day02 : part2", "[day02]") {
     CHECK(part2(tests::input_2_3) == tests::expected_result_p2_3);
     CHECK(part2(tests::input_2_4) == tests::expected_result_p2_4);
 }
+
+TEST_CASE("day02 : puzzle input", "[day02][input]") {
+    CHECK(part1(inputs::day02) == tests::puzzle_expected_p1);
+    CHECK(part2(inputs::day02) == tests::puzzle_expected_p2);
+}

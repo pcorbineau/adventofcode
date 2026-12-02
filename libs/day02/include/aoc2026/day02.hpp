@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc2026/core.hpp>
+#include <aoc2026/inputs/day02.hpp>
 
 #include <algorithm>
 #include <cassert>
@@ -78,10 +79,16 @@ inline constexpr auto expected_result_p2_2 = Result{33};
 inline constexpr auto expected_result_p2_3 = Result{55};
 inline constexpr auto expected_result_p2_4 = Result{103};
 
+inline constexpr auto puzzle_expected_p1 = Result{3368};
+inline constexpr auto puzzle_expected_p2 = Result{5629};
+static_assert(part1(inputs::day02) == puzzle_expected_p1);
+static_assert(part2(inputs::day02) == puzzle_expected_p2);
+
 static_assert(part2(input_2_1) == expected_result_p2_1);
 static_assert(part2(input_2_2) == expected_result_p2_2);
 static_assert(part2(input_2_3) == expected_result_p2_3);
 static_assert(part2(input_2_4) == expected_result_p2_4);
+
 } // namespace tests
 
 } // namespace day02
