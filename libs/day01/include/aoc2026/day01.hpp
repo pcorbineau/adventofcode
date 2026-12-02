@@ -47,7 +47,7 @@ constexpr auto part2(std::string_view input) -> Result {
 }
 
 namespace tests {
-static constexpr auto input = R"(57
+inline constexpr auto input = R"(57
 57
 55
 57
@@ -68,8 +68,8 @@ static constexpr auto input = R"(57
 43
 43
 76)";
-static constexpr auto expected_result_p1 = Result{76 * 57 * 43};
-static constexpr auto expected_result_p2 = Result{45 * 78 * 55};
+inline constexpr auto expected_result_p1 = Result{76 * 57 * 43};
+inline constexpr auto expected_result_p2 = Result{45 * 78 * 55};
 static_assert(part1(input) == expected_result_p1);
 static_assert(part2(input) == expected_result_p2);
 } // namespace tests
