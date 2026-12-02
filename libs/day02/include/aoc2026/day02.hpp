@@ -1,0 +1,83 @@
+#pragma once
+#include <algorithm>
+#include <aoc2026/core.hpp>
+
+#include <cassert>
+#include <iterator>
+#include <ranges>
+#include <string>
+#include <string_view>
+
+namespace aoc2026 {
+
+namespace day02 {
+static constexpr std::string_view word = "roygbv";
+
+struct DistanceResult {
+    usize distance;
+    usize next_position;
+};
+
+constexpr auto distance(usize position, char target) -> DistanceResult {
+    const auto target_pos = static_cast<usize>(std::ranges::distance(
+        std::ranges::begin(word), std::ranges::find(word, target)));
+    const auto distance
+        = (target_pos + word.size() - position - 1) % word.size() + 1;
+    return {
+        .distance = distance,
+        .next_position = target_pos,
+    };
+}
+
+constexpr auto part1(std::string_view input) -> Result {
+    auto stripped = strip(input);
+    usize position{0};
+    Result result{0};
+    for (const auto c : stripped) {
+        const auto [dist, next_position] = distance(position, c);
+        result += dist;
+        position = next_position;
+    }
+    return result;
+}
+
+constexpr auto part2(std::string_view input) -> Result {
+    std::string stripped{strip(input)};
+    // we want to rearrange the string so that it each character is in the max
+    // distance from the previous one
+    std::ranges::sort(stripped, [](const auto &a, const auto &b) {
+        return distance(0, a).distance > distance(0, b).distance;
+    });
+    return part1(stripped);
+}
+
+namespace tests {
+static constexpr auto input_1_1 = R"(obbvb)";
+static constexpr auto input_1_2 = R"(roygbv)";
+static constexpr auto input_1_3 = R"(vbgyor)";
+static constexpr auto input_1_4 = R"(vvvvvv)";
+static constexpr auto expected_result_p1_1 = Result{16};
+static constexpr auto expected_result_p1_2 = Result{11};
+static constexpr auto expected_result_p1_3 = Result{30};
+static constexpr auto expected_result_p1_4 = Result{35};
+static_assert(part1(input_1_1) == expected_result_p1_1);
+static_assert(part1(input_1_2) == expected_result_p1_2);
+static_assert(part1(input_1_3) == expected_result_p1_3);
+static_assert(part1(input_1_4) == expected_result_p1_4);
+static constexpr auto input_2_1 = R"(rybryb)";
+static constexpr auto input_2_2 = R"(vrvbvg)";
+static constexpr auto input_2_3 = R"(groovyyoyo)";
+static constexpr auto input_2_4 = R"(roygbvroygbvroygbv)";
+static constexpr auto expected_result_p2_1 = Result{32};
+static constexpr auto expected_result_p2_2 = Result{33};
+static constexpr auto expected_result_p2_3 = Result{55};
+static constexpr auto expected_result_p2_4 = Result{103};
+static_assert(part2(input_2_1) == expected_result_p2_1);
+static_assert(part2(input_2_2) == expected_result_p2_2);
+static_assert(part2(input_2_3) == expected_result_p2_3);
+static_assert(part2(input_2_4) == expected_result_p2_4);
+} // namespace tests
+
+} // namespace day02
+
+} // namespace aoc2026
