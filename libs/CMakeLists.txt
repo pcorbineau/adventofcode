@@ -1,4 +1,5 @@
 add_subdirectory(core)
+add_subdirectory(inputs)
 add_subdirectory(day01)
 add_subdirectory(day02)
 
