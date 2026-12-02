@@ -45,6 +45,31 @@ def insert_after_last(path: Path, pattern: str, line: str) -> None:
     print(f"update {path.relative_to(ROOT)} (+ {line.strip()!r})")
 
 
+def append_to_cmake_list(path: Path, pattern: str, item: str) -> None:
+    """Add `item` after the last list token matching `pattern`.
+
+    Works whether the CMake list is one item per line or inlined.
+    """
+    text = path.read_text()
+    matches = list(re.finditer(pattern, text))
+    if any(m.group(0) == item for m in matches):
+        print(f"skip   {path.relative_to(ROOT)} ({item!r} already present)")
+        return
+    if not matches:
+        sys.exit(f"error: no token matching {pattern!r} in {path}")
+    m = matches[-1]
+    line_start = text.rfind("\n", 0, m.start()) + 1
+    line_end = text.find("\n", m.end())
+    line_end = len(text) if line_end == -1 else line_end
+    prefix = text[line_start : m.start()]
+    if not prefix.strip() and not text[m.end() : line_end].strip():
+        insertion = f"\n{prefix}{item}"  # one item per line
+    else:
+        insertion = f" {item}"  # inlined list
+    path.write_text(text[: m.end()] + insertion + text[m.end() :])
+    print(f"update {path.relative_to(ROOT)} (+ {item!r})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("day", type=int)
@@ -68,7 +93,7 @@ def main() -> None:
         r"^add_subdirectory\(day\d+\)",
         f"add_subdirectory({name})",
     )
-    insert_after_last(libs / "CMakeLists.txt", r"^\s+day\d+$", f"\t{name}")
+    append_to_cmake_list(libs / "CMakeLists.txt", r"(?<=\s)day\d+\b", name)
     insert_after_last(
         libs / "include" / "aoc2026" / "days.hpp",
         r"^#include <aoc2026/day\d+\.hpp>",
@@ -80,12 +105,12 @@ def main() -> None:
         libs / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", name)
     )
     tests_cmake = libs / "tests" / "CMakeLists.txt"
-    insert_after_last(
+    append_to_cmake_list(
         tests_cmake,
-        r"/day\d+_test\.cpp$",
-        f"\t${{CMAKE_CURRENT_SOURCE_DIR}}/{name}_test.cpp",
+        r"\$\{CMAKE_CURRENT_SOURCE_DIR\}/day\d+_test\.cpp",
+        f"${{CMAKE_CURRENT_SOURCE_DIR}}/{name}_test.cpp",
     )
-    insert_after_last(tests_cmake, r"^\s+day\d+$", f"\t{name}")
+    append_to_cmake_list(tests_cmake, r"(?<=\s)day\d+\b(?!_)", name)
 
     # 4. App
     insert_after_last(
