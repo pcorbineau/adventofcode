@@ -30,14 +30,18 @@ constexpr auto distance(usize position, char target) -> DistanceResult {
 }
 
 constexpr auto common(std::string_view stripped_string) -> Result {
-    usize position{0};
-    Result result{0};
-    for (const auto c : stripped_string) {
-        const auto [dist, next_position] = distance(position, c);
-        result += dist;
-        position = next_position;
-    }
-    return result;
+    struct State {
+        usize position;
+        Result total;
+    };
+    return std::ranges::fold_left(stripped_string, State{0, 0},
+                                  [](State state, char c) {
+                                      const auto [dist, next_position]
+                                          = distance(state.position, c);
+                                      return State{next_position,
+                                                   state.total + static_cast<Result>(dist)};
+                                  })
+        .total;
 }
 
 constexpr auto part1(std::string_view input) -> Result {
