@@ -22,7 +22,7 @@ constexpr auto to_integer = std::views::transform([](auto &&rng) {
 
 constexpr auto strip(std::string_view str) -> std::string_view {
     constexpr auto pattern = " \t\n\r\f\v";
-    const auto first = str.find_first_not_of(pattern);
+    const auto     first   = str.find_first_not_of(pattern);
     if (first == std::string_view::npos)
         return "";
     const auto last = str.find_last_not_of(pattern);

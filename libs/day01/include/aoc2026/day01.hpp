@@ -21,18 +21,18 @@ constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
 constexpr auto common(std::string_view input, auto &&comparator) -> Result {
     auto data = parse_input(input);
     std::ranges::sort(data);
-    auto counts = data                                     //
-                | std::views::chunk_by(std::equal_to{})    //
+    auto counts = data                                  //
+                | std::views::chunk_by(std::equal_to{}) //
                 | std::views::transform([](auto &&group) { //
                       return std::pair{group.front(), std::ranges::size(group)};
-                  }) //
+                  })                                       //
                 | std::ranges::to<std::vector>();
 
     // keep only the 3 most frequent values
     constexpr isize MAX_COUNT_SORTED = 3;
 
     const auto begin = std::ranges::begin(counts);
-    const auto end = std::ranges::end(counts);
+    const auto end   = std::ranges::end(counts);
     std::ranges::partial_sort(begin, begin + MAX_COUNT_SORTED, end, comparator,
                               &std::pair<Result, usize>::second);
     return std::ranges::fold_left(counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys,
@@ -47,7 +47,7 @@ constexpr auto part2(std::string_view input) -> Result {
 }
 
 namespace tests {
-inline constexpr auto input = R"(57
+inline constexpr auto input              = R"(57
 57
 55
 57

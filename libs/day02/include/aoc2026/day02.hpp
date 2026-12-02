@@ -23,14 +23,14 @@ constexpr auto distance(usize position, char target) -> DistanceResult {
         std::ranges::distance(std::ranges::begin(word), std::ranges::find(word, target)));
     const auto distance = (target_pos + word.size() - position - 1) % word.size() + 1;
     return {
-        .distance = distance,
+        .distance      = distance,
         .next_position = target_pos,
     };
 }
 
 constexpr auto common(std::string_view stripped_string) -> Result {
     struct State {
-        usize position;
+        usize  position;
         Result total;
     };
     return std::ranges::fold_left(

@@ -5,6 +5,25 @@ IndentWidth: 4
 # Put `|` at the start of continuation lines and align them vertically
 BreakBeforeBinaryOperators: All
 AlignOperands: AlignAfterOperator
+# Align `=` (including `+=`, `|=`, ...) across consecutive lines
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+AlignConsecutiveDeclarations:
+  Enabled: true
+  AcrossComments: true
+AlignConsecutiveMacros:
+  Enabled: true
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AlignCaseColons: false
+AlignArrayOfStructures: Left
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 1
 # Include ordering: local "..." -> project <aoc2026/...> -> third-party <x/...> -> std <x>
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
