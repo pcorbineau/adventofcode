@@ -19,9 +19,8 @@ struct DistanceResult {
 };
 
 constexpr auto distance(usize position, char target) -> DistanceResult {
-    const auto target_pos = static_cast<usize>(
-        std::ranges::distance(std::ranges::begin(word), std::ranges::find(word, target)));
-    const auto distance = (target_pos + word.size() - position - 1) % word.size() + 1;
+    const auto target_pos = index_of(word, target);
+    const auto distance   = (target_pos + word.size() - position - 1) % word.size() + 1;
     return {
         .distance      = distance,
         .next_position = target_pos,
