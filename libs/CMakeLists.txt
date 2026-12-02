@@ -3,12 +3,13 @@ add_subdirectory(day01)
 add_subdirectory(day02)
 
 add_library(days INTERFACE)
-target_sources(
+target_sources(days INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/days.hpp)
+target_include_directories(days INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(
     days
     INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/days.hpp
+        day01
+        day02
 )
-target_include_directories(days INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(days INTERFACE day01 day02)
 
 add_subdirectory(tests)

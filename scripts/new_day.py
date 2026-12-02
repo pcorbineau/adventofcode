@@ -32,9 +32,7 @@ def insert_after_last(path: Path, pattern: str, line: str) -> None:
     """Insert `line` after the last line matching `pattern`, unless already present."""
     lines = path.read_text().splitlines(keepends=True)
     if any(l.rstrip("\n") == line for l in lines):
-        print(
-            f"skip   {path.relative_to(ROOT)} ({line.strip()!r} already present)"
-        )
+        print(f"skip   {path.relative_to(ROOT)} ({line.strip()!r} already present)")
         return
     regex = re.compile(pattern)
     idx = max((i for i, l in enumerate(lines) if regex.search(l)), default=None)
@@ -101,9 +99,7 @@ def main() -> None:
     )
 
     # 3. Tests
-    write_new(
-        libs / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", name)
-    )
+    write_new(libs / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", name))
     tests_cmake = libs / "tests" / "CMakeLists.txt"
     append_to_cmake_list(
         tests_cmake,
@@ -118,13 +114,9 @@ def main() -> None:
         r"^aoc_download_input\(",
         f"aoc_download_input({YEAR} {day})",
     )
-    insert_after_last(
-        ROOT / "app" / "main.cpp", r"^AOC_DAY\(", f"AOC_DAY({day}, {name})"
-    )
+    insert_after_last(ROOT / "app" / "main.cpp", r"^AOC_DAY\(", f"AOC_DAY({day}, {name})")
 
-    print(
-        f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}."
-    )
+    print(f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}.")
 
 
 if __name__ == "__main__":

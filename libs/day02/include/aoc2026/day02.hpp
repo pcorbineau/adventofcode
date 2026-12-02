@@ -19,10 +19,9 @@ struct DistanceResult {
 };
 
 constexpr auto distance(usize position, char target) -> DistanceResult {
-    const auto target_pos = static_cast<usize>(std::ranges::distance(
-        std::ranges::begin(word), std::ranges::find(word, target)));
-    const auto distance
-        = (target_pos + word.size() - position - 1) % word.size() + 1;
+    const auto target_pos = static_cast<usize>(
+        std::ranges::distance(std::ranges::begin(word), std::ranges::find(word, target)));
+    const auto distance = (target_pos + word.size() - position - 1) % word.size() + 1;
     return {
         .distance = distance,
         .next_position = target_pos,
@@ -34,19 +33,16 @@ constexpr auto common(std::string_view stripped_string) -> Result {
         usize position;
         Result total;
     };
-    return std::ranges::fold_left(stripped_string, State{0, 0},
-                                  [](State state, char c) {
-                                      const auto [dist, next_position]
-                                          = distance(state.position, c);
-                                      return State{next_position,
-                                                   state.total + static_cast<Result>(dist)};
-                                  })
+    return std::ranges::fold_left(
+               stripped_string, State{0, 0},
+               [](State state, char c) {
+                   const auto [dist, next_position] = distance(state.position, c);
+                   return State{next_position, state.total + static_cast<Result>(dist)};
+               })
         .total;
 }
 
-constexpr auto part1(std::string_view input) -> Result {
-    return common(strip(input));
-}
+constexpr auto part1(std::string_view input) -> Result { return common(strip(input)); }
 
 constexpr auto part2(std::string_view input) -> Result {
     std::string stripped{strip(input)};
