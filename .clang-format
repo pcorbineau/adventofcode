@@ -5,3 +5,15 @@ IndentWidth: 4
 # Put `|` at the start of continuation lines and align them vertically
 BreakBeforeBinaryOperators: All
 AlignOperands: AlignAfterOperator
+# Include ordering: local "..." -> project <aoc2026/...> -> third-party <x/...> -> std <x>
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<aoc2026/'
+    Priority: 2
+  - Regex: '^<.*/'
+    Priority: 3
+  - Regex: '^<'
+    Priority: 4

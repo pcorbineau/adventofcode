@@ -1,7 +1,7 @@
 #pragma once
-#include <algorithm>
 #include <aoc2026/core.hpp>
 
+#include <algorithm>
 #include <cassert>
 #include <iterator>
 #include <ranges>
@@ -55,6 +55,7 @@ constexpr auto part2(std::string_view input) -> Result {
 }
 
 namespace tests {
+
 inline constexpr auto input_1_1 = R"(obbvb)";
 inline constexpr auto input_1_2 = R"(roygbv)";
 inline constexpr auto input_1_3 = R"(vbgyor)";
@@ -67,6 +68,7 @@ static_assert(part1(input_1_1) == expected_result_p1_1);
 static_assert(part1(input_1_2) == expected_result_p1_2);
 static_assert(part1(input_1_3) == expected_result_p1_3);
 static_assert(part1(input_1_4) == expected_result_p1_4);
+
 inline constexpr auto input_2_1 = R"(rybryb)";
 inline constexpr auto input_2_2 = R"(vrvbvg)";
 inline constexpr auto input_2_3 = R"(groovyyoyo)";

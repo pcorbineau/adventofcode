@@ -1,4 +1,5 @@
 #include <aoc2026/{{name}}.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 using namespace aoc2026;

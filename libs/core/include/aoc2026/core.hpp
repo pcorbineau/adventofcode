@@ -1,9 +1,9 @@
 #pragma once
 
+#include <aoc2026/types.hpp>
+
 #include <charconv>
 #include <ranges>
-
-#include <aoc2026/types.hpp>
 
 namespace aoc2026 {
 using Result = i64;
