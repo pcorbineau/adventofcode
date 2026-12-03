@@ -35,7 +35,7 @@ constexpr auto to_map_index(
     const Location& location,
     const usize     width
 ) -> usize {
-    return static_cast<usize>(location.y) * (width + 1) + static_cast<usize>(location.x);
+    return (static_cast<usize>(location.y) * (width + 1)) + static_cast<usize>(location.x);
 }
 
 constexpr auto is_tree(const char c) -> bool { return c == '#'; }
