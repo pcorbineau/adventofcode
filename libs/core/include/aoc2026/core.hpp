@@ -6,6 +6,7 @@
 #include <charconv>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <ranges>
 #include <string_view>
 #include <utility>
@@ -21,7 +22,11 @@ constexpr auto remove_empty_lines
 template <typename T>
 constexpr auto to_integer = std::views::transform([](const auto& rng) {
     T value{};
-    std::from_chars(rng.data(), rng.data() + rng.size(), value);
+    std::from_chars(
+        std::to_address(std::ranges::begin(rng)),
+        std::to_address(std::ranges::end(rng)),
+        value
+    );
     return value;
 });
 
