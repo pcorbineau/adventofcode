@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <ranges>
 #include <string>
 #include <string_view>
 
@@ -30,16 +31,11 @@ constexpr auto distance(
 }
 
 constexpr auto common(std::string_view stripped_string) -> Result {
-    struct State {
-        usize  position;
-        Result total;
+    const auto step = [&](const usize i) {
+        const auto from = i == 0 ? usize{0} : index_of(word, stripped_string[i - 1]);
+        return static_cast<Result>(distance(from, stripped_string[i]).distance);
     };
-    return std::ranges::fold_left(
-               stripped_string, State{0, 0}, [](const State& state, const char c) {
-                   const auto [dist, next_position] = distance(state.position, c);
-                   return State{next_position, state.total + static_cast<Result>(dist)};
-               }
-    ).total;
+    return sum(std::views::iota(usize{0}, stripped_string.size()) | std::views::transform(step));
 }
 
 constexpr auto part1(std::string_view input) -> Result { return common(strip(input)); }
