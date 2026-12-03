@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -108,22 +109,27 @@ constexpr auto count_squares(
     const auto width  = index_of(map, '\n');
     const auto height = map.size() / (width + 1);
     // Pairing trees is much cheaper than trying every possible side from each tree.
-    const auto trees  = std::views::iota(usize{0}, map.size())
-                     | std::views::filter([&](const usize i) { return is_tree(map[i]); })
-                     | std::views::transform([&](const usize i) { return to_location(i, width); })
-                     | std::ranges::to<std::vector>();
+    const auto trees
+        = map
+        | std::views::enumerate
+        | std::views::filter([](const auto& cell) { return is_tree(std::get<1>(cell)); })
+        | std::views::transform([&](const auto& cell) {
+              return to_location(static_cast<usize>(std::get<0>(cell)), width);
+          })
+        | std::ranges::to<std::vector>();
 
-    const auto squares_from = [&](const usize i) {
+    const auto squares_from = [&](const auto& indexed_tree) {
+        const auto& [i, tree] = indexed_tree;
         return count_squares_from(
             map,
-            trees[i],
+            tree,
             trees | std::views::drop(i + 1),
             width,
             height,
             rotation
         );
     };
-    return sum(std::views::iota(usize{0}, trees.size()) | std::views::transform(squares_from));
+    return sum(trees | std::views::enumerate | std::views::transform(squares_from));
 }
 
 constexpr auto part1(std::string_view input) -> Result {
