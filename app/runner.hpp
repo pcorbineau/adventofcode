@@ -47,7 +47,8 @@ enum class Part { One = 1, Two = 2 };
 
 // Primary template: any day without a dedicated specialization is
 // unimplemented.
-template <Day N> struct Solver {
+template <Day N>
+struct Solver {
     auto operator()(
         Part,
         std::string_view
@@ -58,7 +59,8 @@ template <Day N> struct Solver {
 
 // Registers a day: AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2.
 #define AOC_DAY(N, NS)                                                                             \
-    template <> struct Solver<N> {                                                                 \
+    template <>                                                                                    \
+    struct Solver<N> {                                                                             \
         auto operator()(                                                                           \
             Part             part,                                                                 \
             std::string_view input                                                                 \

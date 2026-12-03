@@ -101,9 +101,9 @@ constexpr auto count_squares(
     const auto height = map.size() / (width + 1);
     // Pairing trees is much cheaper than trying every possible side from each tree.
     const auto trees  = std::views::iota(usize{0}, map.size())
-                      | std::views::filter([&](const usize i) { return is_tree(map[i]); })
-                      | std::views::transform([&](const usize i) { return to_location(i, width); })
-                      | std::ranges::to<std::vector>();
+                     | std::views::filter([&](const usize i) { return is_tree(map[i]); })
+                     | std::views::transform([&](const usize i) { return to_location(i, width); })
+                     | std::ranges::to<std::vector>();
 
     const auto squares_from = [&](const usize i) {
         return count_squares_from(

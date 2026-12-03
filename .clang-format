@@ -47,3 +47,4 @@ IncludeCategories:
     Priority: 4
 PointerAlignment: Left
 ReferenceAlignment: Pointer
+BreakTemplateDeclarations: Yes

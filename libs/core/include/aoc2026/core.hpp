@@ -43,7 +43,8 @@ constexpr auto index_of(
     return static_cast<usize>(std::ranges::distance(std::ranges::begin(rng), it));
 }
 
-template <typename T = Result> constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
+template <typename T = Result>
+constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(rng, T{0}, std::plus{});
 }
 
