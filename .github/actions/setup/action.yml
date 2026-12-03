@@ -1,11 +1,14 @@
 name: Setup
-description: Install Conan dependencies and restore the cached puzzle inputs
+description: Install Conan dependencies, ccache and restore the cached puzzle inputs
 
 inputs:
   aoc-session:
     description: Advent of Code session cookie, used to download missing inputs
     required: false
     default: ""
+  ccache-key:
+    description: Name of the ccache cache, one per job
+    required: true
 
 runs:
   using: composite
@@ -41,6 +44,11 @@ runs:
         path: ~/.conan2/p
         key: ${{ steps.conan-cache.outputs.cache-primary-key }}
 
+    - uses: hendrikmuhs/ccache-action@v1.2.26
+      with:
+        key: ${{ inputs.ccache-key }}-${{ env.CXX }}
+        max-size: 500M
+
     # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
     - uses: actions/cache@v6
       with:
@@ -48,10 +56,11 @@ runs:
         key: aoc-inputs-${{ hashFiles('libs/day*/CMakeLists.txt') }}
         restore-keys: aoc-inputs-
 
-    - name: Export AoC settings
+    - name: Export build settings
       shell: bash
       env:
         AOC_SESSION: ${{ inputs.aoc-session }}
       run: |
         echo "AOC_SESSION=${AOC_SESSION}" >> "$GITHUB_ENV"
         echo "AOC_USER_AGENT=github.com/${GITHUB_REPOSITORY} CI" >> "$GITHUB_ENV"
+        echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
