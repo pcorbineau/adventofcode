@@ -82,13 +82,15 @@ constexpr auto count_squares_from(
     const auto on_allowed_rows = [&](const Location& tree) {
         return rotation == Rotation::Any or tree.y == first_corner.y;
     };
-    return static_cast<Result>(std::ranges::count_if(
-        next_trees | std::views::take_while(on_allowed_rows), [&](const Location& second_corner) {
-            const auto side
-                = Side{second_corner.x - first_corner.x, second_corner.y - first_corner.y};
-            return side.dx > 0 and forms_square(map, first_corner, side, width, height);
-        }
-    ));
+    const auto closes_square = [&](const Location& second_corner) {
+        const auto side = Side{
+            .dx = second_corner.x - first_corner.x,
+            .dy = second_corner.y - first_corner.y,
+        };
+        return side.dx > 0 and forms_square(map, first_corner, side, width, height);
+    };
+    const auto candidates = next_trees | std::views::take_while(on_allowed_rows);
+    return static_cast<Result>(std::ranges::count_if(candidates, closes_square));
 }
 
 constexpr auto count_squares(
@@ -99,18 +101,16 @@ constexpr auto count_squares(
     const auto height = map.size() / (width + 1);
     // Pairing trees is much cheaper than trying every possible side from each tree.
     const auto trees  = std::views::iota(usize{0}, map.size())
-                     | std::views::filter([&](const usize i) { return is_tree(map[i]); })
-                     | std::views::transform([&](const usize i) { return to_location(i, width); })
-                     | std::ranges::to<std::vector>();
-    return std::ranges::fold_left(
-        std::views::iota(usize{0}, trees.size()) | std::views::transform([&](const usize i) {
-            return count_squares_from(
-                map, trees[i], trees | std::views::drop(i + 1), width, height, rotation
-            );
-        }),
-        Result{0},
-        std::plus{}
-    );
+                      | std::views::filter([&](const usize i) { return is_tree(map[i]); })
+                      | std::views::transform([&](const usize i) { return to_location(i, width); })
+                      | std::ranges::to<std::vector>();
+
+    const auto squares_from = [&](const usize i) {
+        return count_squares_from(
+            map, trees[i], trees | std::views::drop(i + 1), width, height, rotation
+        );
+    };
+    return sum(std::views::iota(usize{0}, trees.size()) | std::views::transform(squares_from));
 }
 
 constexpr auto part1(std::string_view input) -> Result {
