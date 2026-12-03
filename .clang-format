@@ -48,3 +48,7 @@ IncludeCategories:
 PointerAlignment: Left
 ReferenceAlignment: Pointer
 BreakTemplateDeclarations: Yes
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
