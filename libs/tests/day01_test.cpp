@@ -9,8 +9,10 @@ TEST_CASE(
     "day01 : parse input",
     "[day01]"
 ) {
+    // NOLINTBEGIN(readability-trailing-comma): kept compact on two lines
     auto expected = std::vector<Result>{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43,
                                         76, 43, 78, 57, 45, 57, 76, 43, 43, 76};
+    // NOLINTEND(readability-trailing-comma)
     CHECK(parse_input(tests::input) == expected);
 }
 TEST_CASE(
