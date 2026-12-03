@@ -29,11 +29,13 @@ constexpr auto distance(
 }
 
 constexpr auto common(std::string_view stripped_string) -> Result {
-    const auto step = [&](const usize i) {
-        const auto from = i == 0 ? usize{0} : index_of(word, stripped_string[i - 1]);
-        return static_cast<Result>(distance(from, stripped_string[i]).distance);
+    if (stripped_string.empty()) { return 0; }
+    const auto step = [](const auto& pair) {
+        const auto [previous, current] = pair;
+        return static_cast<Result>(distance(index_of(word, previous), current).distance);
     };
-    return sum(std::views::iota(usize{0}, stripped_string.size()) | std::views::transform(step));
+    return static_cast<Result>(distance(0, stripped_string.front()).distance)
+         + sum(stripped_string | std::views::pairwise | std::views::transform(step));
 }
 
 constexpr auto part1(std::string_view input) -> Result { return common(strip(input)); }
