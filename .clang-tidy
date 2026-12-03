@@ -25,6 +25,8 @@ Checks:
   - -modernize-use-trailing-return-type
   # Conflicts with the `if (...) { return x; }` single-line style
   - -readability-else-after-return
+  # `#pragma once` is the project convention
+  - -portability-avoid-pragma-once
   # Duplicates of other checks
   - -cert-dcl16-c
   - -cppcoreguidelines-avoid-c-arrays
