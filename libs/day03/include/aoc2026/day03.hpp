@@ -8,9 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026 {
-
-namespace day03 {
+namespace aoc2026::day03 {
 
 struct Location {
     i64 x;
@@ -281,6 +279,4 @@ static_assert(part2(inputs::day03) == puzzle_expected_p2);
 #endif
 } // namespace tests
 
-} // namespace day03
-
-} // namespace aoc2026
+} // namespace aoc2026::day03

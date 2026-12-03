@@ -8,9 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace aoc2026 {
-
-namespace day02 {
+namespace aoc2026::day02 {
 inline constexpr std::string_view word = "roygbv";
 
 struct DistanceResult {
@@ -91,6 +89,4 @@ static_assert(part2(input_2_4) == expected_result_p2_4);
 
 } // namespace tests
 
-} // namespace day02
-
-} // namespace aoc2026
+} // namespace aoc2026::day02

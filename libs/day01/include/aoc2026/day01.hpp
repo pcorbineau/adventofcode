@@ -8,9 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026 {
-
-namespace day01 {
+namespace aoc2026::day01 {
 
 constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
     return input              //
@@ -95,6 +93,4 @@ static_assert(part2(inputs::day01) == puzzle_expected_p2);
 
 } // namespace tests
 
-} // namespace day01
-
-} // namespace aoc2026
+} // namespace aoc2026::day01

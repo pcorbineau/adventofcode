@@ -4,9 +4,7 @@
 
 #include <string_view>
 
-namespace aoc2026 {
-
-namespace {{name}} {
+namespace aoc2026::{{name}} {
 
 constexpr auto part1([[maybe_unused]] std::string_view input) -> Result {
   return 0;
@@ -31,6 +29,4 @@ static_assert(part2(input) == expected_result_p2);
 #endif
 } // namespace tests
 
-} // namespace {{name}}
-
-} // namespace aoc2026
+} // namespace aoc2026::{{name}}
