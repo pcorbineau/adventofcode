@@ -21,7 +21,7 @@ struct Side {
     i64 dy;
 };
 
-enum class Rotation { GridAligned, Any };
+enum class Rotation : u8 { GridAligned, Any };
 
 constexpr auto to_location(
     const usize map_index,
