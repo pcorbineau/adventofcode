@@ -1,0 +1,45 @@
+name: Setup
+description: Install Conan dependencies and restore the cached puzzle inputs
+
+inputs:
+  aoc-session:
+    description: Advent of Code session cookie, used to download missing inputs
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+
+    - name: Install Conan
+      shell: bash
+      run: |
+        pip install conan==${CONAN_VERSION}
+        conan profile detect --force
+
+    - uses: actions/cache@v4
+      with:
+        path: ~/.conan2/p
+        key: conan-${{ runner.os }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt') }}
+
+    - name: Install dependencies
+      shell: bash
+      run: conan install . --settings=build_type=Debug --settings=compiler.cppstd=23 --build=missing
+
+    # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
+    - uses: actions/cache@v4
+      with:
+        path: build/Debug/inputs
+        key: aoc-inputs-${{ hashFiles('libs/day*/CMakeLists.txt') }}
+        restore-keys: aoc-inputs-
+
+    - name: Export AoC settings
+      shell: bash
+      env:
+        AOC_SESSION: ${{ inputs.aoc-session }}
+      run: |
+        echo "AOC_SESSION=${AOC_SESSION}" >> "$GITHUB_ENV"
+        echo "AOC_USER_AGENT=github.com/${GITHUB_REPOSITORY} CI" >> "$GITHUB_ENV"

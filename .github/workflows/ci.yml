@@ -16,8 +16,12 @@ permissions:
 env:
   # Same versions as the local toolchain, so formatting and analysis match
   CLANG_FORMAT_VERSION: 21.1.8
+  CLANG_TIDY_VERSION: 23.1.6
   GERSEMI_VERSION: 0.29.2
   RUFF_VERSION: 0.17.6
+  CONAN_VERSION: 2.35.0
+  CC: gcc-14
+  CXX: g++-14
 
 jobs:
   format:
@@ -46,3 +50,33 @@ jobs:
 
       - name: ruff
         run: ruff format --check scripts
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          aoc-session: ${{ secrets.AOC_SESSION }}
+
+      - name: Install analysers
+        run: |
+          pip install clang-tidy==${CLANG_TIDY_VERSION}
+          sudo apt-get update
+          sudo apt-get install --yes cppcheck
+
+      - name: Configure
+        run: >
+          cmake --preset conan-debug
+          -DCLANG_TIDY_EXE="$(command -v clang-tidy)"
+          -DRUN_CLANG_TIDY_EXE="$(command -v run-clang-tidy.py)"
+          -DCPPCHECK_EXE="$(command -v cppcheck)"
+
+      # Generated input headers must exist before clang-tidy parses the sources
+      - name: Build
+        run: cmake --build --preset conan-debug
+
+      - name: Static analysis
+        run: cmake --build --preset conan-debug --target static-analysis
