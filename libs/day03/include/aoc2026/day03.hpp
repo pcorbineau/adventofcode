@@ -23,11 +23,16 @@ struct Side {
 
 enum class Rotation : u8 { GridAligned, Any };
 
+// Offset of a cell in the map string, kept distinct from grid dimensions
+struct MapIndex {
+    usize value;
+};
+
 constexpr auto to_location(
-    const usize map_index,
-    const usize width
+    const MapIndex map_index,
+    const usize    width
 ) -> Location {
-    const auto i      = static_cast<i64>(map_index);
+    const auto i      = static_cast<i64>(map_index.value);
     const auto stride = static_cast<i64>(width) + 1;
     return Location{.x = i % stride, .y = i / stride};
 }
@@ -114,7 +119,7 @@ constexpr auto count_squares(
         | std::views::enumerate
         | std::views::filter([](const auto& cell) { return is_tree(std::get<1>(cell)); })
         | std::views::transform([&](const auto& cell) {
-              return to_location(static_cast<usize>(std::get<0>(cell)), width);
+              return to_location(MapIndex{static_cast<usize>(std::get<0>(cell))}, width);
           })
         | std::ranges::to<std::vector>();
 
