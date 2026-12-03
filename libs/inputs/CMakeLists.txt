@@ -10,7 +10,12 @@ file(
 )
 set(days "")
 foreach(day_dir IN LISTS day_dirs)
-    string(REGEX REPLACE "^day0?" "" day "${day_dir}")
+    string(
+        REGEX REPLACE "^day0?"
+        ""
+        day
+        "${day_dir}"
+    )
     list(APPEND days ${day})
 endforeach()
 

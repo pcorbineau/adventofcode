@@ -27,10 +27,20 @@ function(aoc_generate_input_header input output name)
     file(SIZE "${input}" size)
 
     # "4142..." -> "'\x41','\x42',..." with 16 bytes per line
-    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "'\\\\x\\1'," BYTES "${hex}")
+    string(
+        REGEX REPLACE "([0-9a-f][0-9a-f])"
+        "'\\\\x\\1',"
+        BYTES
+        "${hex}"
+    )
     # CMake regexes have no {n} quantifier, so spell out the 16 repetitions
     string(REPEAT "'[^']*'," 16 line_pattern)
-    string(REGEX REPLACE "(${line_pattern})" "\\1\n    " BYTES "${BYTES}")
+    string(
+        REGEX REPLACE "(${line_pattern})"
+        "\\1\n    "
+        BYTES
+        "${BYTES}"
+    )
     string(STRIP "${BYTES}" BYTES)
 
     if(size EQUAL 0)
@@ -73,7 +83,9 @@ function(aoc_add_input_headers target year)
             set_property(
                 DIRECTORY
                 APPEND
-                PROPERTY CMAKE_CONFIGURE_DEPENDS "${input_file}"
+                PROPERTY
+                    CMAKE_CONFIGURE_DEPENDS
+                        "${input_file}"
             )
         endif()
         target_sources(${target} INTERFACE "${header}")

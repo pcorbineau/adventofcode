@@ -22,8 +22,8 @@ constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
 constexpr auto common(std::string_view input, auto &&comparator) -> Result {
     auto data = parse_input(input);
     std::ranges::sort(data);
-    auto counts = data                                  //
-                | std::views::chunk_by(std::equal_to{}) //
+    auto counts = data                                     //
+                | std::views::chunk_by(std::equal_to{})    //
                 | std::views::transform([](auto &&group) { //
                       return std::pair{group.front(), std::ranges::size(group)};
                   })                                       //
