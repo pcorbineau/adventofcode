@@ -1,17 +1,8 @@
 #include "runner.hpp"
 
-AOC_DAY(
-    1,
-    day01
-)
-AOC_DAY(
-    2,
-    day02
-)
-AOC_DAY(
-    3,
-    day03
-)
+AOC_DAY(1, day01)
+AOC_DAY(2, day02)
+AOC_DAY(3, day03)
 
 auto main(
     const int         argc,

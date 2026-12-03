@@ -174,3 +174,12 @@ IncludeCategories:
   # standard library <x>
   - Regex: '^<'
     Priority: 4
+
+# ---------------------------------------------------------------------------
+# Macros: arguments kept as written, so each day stays on one line
+# (scripts/new_day.py relies on it)
+#
+#   AOC_DAY(1, day01)
+#   AOC_DAY(2, day02)
+# ---------------------------------------------------------------------------
+WhitespaceSensitiveMacros: [AOC_DAY]
