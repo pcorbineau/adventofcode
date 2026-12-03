@@ -13,10 +13,10 @@ using Result = i64;
 constexpr auto split_lines = std::views::split('\n');
 
 constexpr auto remove_empty_lines
-    = std::views::filter([](auto &&rng) { return !std::ranges::empty(rng); });
+    = std::views::filter([](auto&& rng) { return !std::ranges::empty(rng); });
 
 template <typename T>
-constexpr auto to_integer = std::views::transform([](auto &&rng) {
+constexpr auto to_integer = std::views::transform([](auto&& rng) {
     T value{};
     std::from_chars(rng.data(), rng.data() + rng.size(), value);
     return value;
@@ -31,8 +31,13 @@ constexpr auto strip(std::string_view str) -> std::string_view {
     return str.substr(first, last - first + 1);
 }
 
-template <std::ranges::forward_range R, typename T>
-constexpr auto index_of(R &&rng, const T &value) -> usize {
+template <
+    std::ranges::forward_range R,
+    typename T>
+constexpr auto index_of(
+    R&&      rng,
+    const T& value
+) -> usize {
     const auto it = std::ranges::find(rng, value);
     return static_cast<usize>(std::ranges::distance(std::ranges::begin(rng), it));
 }

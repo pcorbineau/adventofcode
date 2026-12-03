@@ -24,26 +24,44 @@ struct Side {
 
 enum class Rotation { GridAligned, Any };
 
-constexpr auto to_location(const usize map_index, const usize width) -> Location {
+constexpr auto to_location(
+    const usize map_index,
+    const usize width
+) -> Location {
     const auto i      = static_cast<i64>(map_index);
     const auto stride = static_cast<i64>(width) + 1;
     return Location{i % stride, i / stride};
 }
 
-constexpr auto to_map_index(const Location &location, const usize width) -> usize {
+constexpr auto to_map_index(
+    const Location& location,
+    const usize     width
+) -> usize {
     return static_cast<usize>(location.y) * (width + 1) + static_cast<usize>(location.x);
 }
 
 constexpr auto is_tree(const char c) -> bool { return c == '#'; }
 
-constexpr auto has_tree(const std::string_view map, const Location &location, const usize width,
-                        const usize height) -> bool {
-    return location.x >= 0 and location.y >= 0 and static_cast<usize>(location.x) < width
-       and static_cast<usize>(location.y) < height and is_tree(map[to_map_index(location, width)]);
+constexpr auto has_tree(
+    const std::string_view map,
+    const Location&        location,
+    const usize            width,
+    const usize            height
+) -> bool {
+    return location.x >= 0
+       and location.y >= 0
+       and static_cast<usize>(location.x) < width
+       and static_cast<usize>(location.y) < height
+       and is_tree(map[to_map_index(location, width)]);
 }
 
-constexpr auto forms_square(const std::string_view map, const Location &first_corner,
-                            const Side &side, const usize width, const usize height) -> bool {
+constexpr auto forms_square(
+    const std::string_view map,
+    const Location&        first_corner,
+    const Side&            side,
+    const usize            width,
+    const usize            height
+) -> bool {
     const auto second_corner = Location{first_corner.x + side.dx, first_corner.y + side.dy};
     const auto third_corner  = Location{second_corner.x - side.dy, second_corner.y + side.dx};
     const auto fourth_corner = Location{first_corner.x - side.dy, first_corner.y + side.dx};
@@ -53,21 +71,30 @@ constexpr auto forms_square(const std::string_view map, const Location &first_co
 }
 
 // Each square has exactly one side with dx > 0 and dy >= 0, so it is counted once.
-constexpr auto count_squares_from(std::string_view map, const Location &first_corner,
-                                  std::ranges::forward_range auto &&next_trees, const usize width,
-                                  const usize height, const Rotation rotation) -> Result {
-    const auto on_allowed_rows = [&](const Location &tree) {
+constexpr auto count_squares_from(
+    std::string_view                  map,
+    const Location&                   first_corner,
+    std::ranges::forward_range auto&& next_trees,
+    const usize                       width,
+    const usize                       height,
+    const Rotation                    rotation
+) -> Result {
+    const auto on_allowed_rows = [&](const Location& tree) {
         return rotation == Rotation::Any or tree.y == first_corner.y;
     };
     return static_cast<Result>(std::ranges::count_if(
-        next_trees | std::views::take_while(on_allowed_rows), [&](const Location &second_corner) {
+        next_trees | std::views::take_while(on_allowed_rows), [&](const Location& second_corner) {
             const auto side
                 = Side{second_corner.x - first_corner.x, second_corner.y - first_corner.y};
             return side.dx > 0 and forms_square(map, first_corner, side, width, height);
-        }));
+        }
+    ));
 }
 
-constexpr auto count_squares(std::string_view map, const Rotation rotation) -> Result {
+constexpr auto count_squares(
+    std::string_view map,
+    const Rotation   rotation
+) -> Result {
     const auto width  = index_of(map, '\n');
     const auto height = map.size() / (width + 1);
     // Pairing trees is much cheaper than trying every possible side from each tree.
@@ -77,10 +104,13 @@ constexpr auto count_squares(std::string_view map, const Rotation rotation) -> R
                      | std::ranges::to<std::vector>();
     return std::ranges::fold_left(
         std::views::iota(usize{0}, trees.size()) | std::views::transform([&](const usize i) {
-            return count_squares_from(map, trees[i], trees | std::views::drop(i + 1), width, height,
-                                      rotation);
+            return count_squares_from(
+                map, trees[i], trees | std::views::drop(i + 1), width, height, rotation
+            );
         }),
-        Result{0}, std::plus{});
+        Result{0},
+        std::plus{}
+    );
 }
 
 constexpr auto part1(std::string_view input) -> Result {

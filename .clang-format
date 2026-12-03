@@ -5,6 +5,15 @@ IndentWidth: 4
 # Put `|` at the start of continuation lines and align them vertically
 BreakBeforeBinaryOperators: All
 AlignOperands: AlignAfterOperator
+# Once a chain (pipes, and/or, ...) must wrap, put one operand per line
+BreakBinaryOperations: RespectPrecedence
+ContinuationIndentWidth: 4
+AlignAfterOpenBracket: BlockIndent
+AllowShortLambdasOnASingleLine: Inline
+LambdaBodyIndentation: Signature
+PenaltyBreakBeforeFirstCallParameter: 100
+BinPackArguments: false
+BinPackParameters: AlwaysOnePerLine
 # Align `=` (including `+=`, `|=`, ...) across consecutive lines
 AlignConsecutiveAssignments:
   Enabled: true
@@ -36,3 +45,5 @@ IncludeCategories:
     Priority: 3
   - Regex: '^<'
     Priority: 4
+PointerAlignment: Left
+ReferenceAlignment: Pointer
