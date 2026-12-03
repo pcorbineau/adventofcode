@@ -3,7 +3,6 @@
 #include <aoc2026/inputs/day03.hpp>
 
 #include <algorithm>
-#include <functional>
 #include <ranges>
 #include <string_view>
 #include <vector>
