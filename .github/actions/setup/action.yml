@@ -13,6 +13,28 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Restore GCC packages
+      id: gcc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/apt-archives-gcc
+        key: apt-${{ runner.os }}-gcc${{ env.GCC_VERSION }}
+
+    - name: Install GCC
+      shell: bash
+      run: |
+        mkdir -p ~/apt-archives-gcc/partial
+        sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
+        sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives-gcc" g++-${GCC_VERSION}
+        sudo chown -R "$USER" ~/apt-archives-gcc
+
+    - name: Save GCC packages
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/apt-archives-gcc
+        key: ${{ steps.gcc-cache.outputs.cache-primary-key }}
+
     - uses: actions/setup-python@v7
       with:
         python-version: "3.13"

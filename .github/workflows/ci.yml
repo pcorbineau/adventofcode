@@ -16,8 +16,10 @@ permissions:
 env:
   # Same major version as the local clang-tidy build (LLVM development branch)
   LLVM_VERSION: 24
-  CC: gcc-14
-  CXX: g++-14
+  # Same GCC as locally; clang-tidy cannot parse the GCC 14 <ranges> headers
+  GCC_VERSION: 15
+  CC: gcc-15
+  CXX: g++-15
 
 jobs:
   format:
