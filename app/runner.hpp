@@ -21,7 +21,7 @@ inline auto parse_args(const int argc, const char *const argv[]) -> Day {
     }
     Day day{};
     std::from_chars(argv[1], argv[1] + std::strlen(argv[1]), day);
-    if (day < 1 || day > 25) {
+    if (day < 1 or day > 25) {
         std::println("Invalid day: {}. Day must be between 1 and 25.", day);
         std::exit(1);
     }
