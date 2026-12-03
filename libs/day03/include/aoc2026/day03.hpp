@@ -28,7 +28,7 @@ constexpr auto to_location(
 ) -> Location {
     const auto i      = static_cast<i64>(map_index);
     const auto stride = static_cast<i64>(width) + 1;
-    return Location{i % stride, i / stride};
+    return Location{.x = i % stride, .y = i / stride};
 }
 
 constexpr auto to_map_index(
@@ -60,9 +60,18 @@ constexpr auto forms_square(
     const usize            width,
     const usize            height
 ) -> bool {
-    const auto second_corner = Location{first_corner.x + side.dx, first_corner.y + side.dy};
-    const auto third_corner  = Location{second_corner.x - side.dy, second_corner.y + side.dx};
-    const auto fourth_corner = Location{first_corner.x - side.dy, first_corner.y + side.dx};
+    const auto second_corner = Location{
+        .x = first_corner.x + side.dx,
+        .y = first_corner.y + side.dy,
+    };
+    const auto third_corner = Location{
+        .x = second_corner.x - side.dy,
+        .y = second_corner.y + side.dx,
+    };
+    const auto fourth_corner = Location{
+        .x = first_corner.x - side.dy,
+        .y = first_corner.y + side.dx,
+    };
     return has_tree(map, second_corner, width, height)
        and has_tree(map, third_corner, width, height)
        and has_tree(map, fourth_corner, width, height);
