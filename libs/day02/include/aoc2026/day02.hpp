@@ -11,20 +11,25 @@
 namespace aoc2026::day02 {
 inline constexpr std::string_view word = "roygbv";
 
+// Index of a colour in `word`, kept distinct from the `char` colour itself
+struct Position {
+    usize value;
+};
+
 struct DistanceResult {
-    usize distance;
-    usize next_position;
+    usize    distance;
+    Position next_position;
 };
 
 constexpr auto distance(
-    usize position,
-    char  target
+    Position position,
+    char     target
 ) -> DistanceResult {
     const auto target_pos = index_of(word, target);
-    const auto distance   = ((target_pos + word.size() - position - 1) % word.size()) + 1;
+    const auto distance   = ((target_pos + word.size() - position.value - 1) % word.size()) + 1;
     return {
         .distance      = distance,
-        .next_position = target_pos,
+        .next_position = Position{target_pos},
     };
 }
 
@@ -32,9 +37,9 @@ constexpr auto common(std::string_view stripped_string) -> Result {
     if (stripped_string.empty()) { return 0; }
     const auto step = [](const auto& pair) {
         const auto [previous, current] = pair;
-        return static_cast<Result>(distance(index_of(word, previous), current).distance);
+        return static_cast<Result>(distance(Position{index_of(word, previous)}, current).distance);
     };
-    return static_cast<Result>(distance(0, stripped_string.front()).distance)
+    return static_cast<Result>(distance(Position{0}, stripped_string.front()).distance)
          + sum(stripped_string | std::views::pairwise | std::views::transform(step));
 }
 
@@ -45,7 +50,7 @@ constexpr auto part2(std::string_view input) -> Result {
     // we want to rearrange the string so that it each character is in the max
     // distance from the previous one
     std::ranges::sort(stripped, [](const char a, const char b) {
-        return distance(0, a).distance > distance(0, b).distance;
+        return distance(Position{0}, a).distance > distance(Position{0}, b).distance;
     });
     return common(stripped);
 }
