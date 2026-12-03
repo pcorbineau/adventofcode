@@ -5,11 +5,10 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <vector>
 
-namespace aoc2026 {
-
-namespace day01 {
+namespace aoc2026::day01 {
 
 constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
     return input              //
@@ -25,11 +24,11 @@ constexpr auto common(
 ) -> Result {
     auto data = parse_input(input);
     std::ranges::sort(data);
-    auto counts = data                                     //
-                | std::views::chunk_by(std::equal_to{})    //
-                | std::views::transform([](auto&& group) { //
+    auto counts = data                                          //
+                | std::views::chunk_by(std::equal_to{})         //
+                | std::views::transform([](const auto& group) { //
                       return std::pair{group.front(), std::ranges::size(group)};
-                  })                                       //
+                  })                                            //
                 | std::ranges::to<std::vector>();
 
     // keep only the 3 most frequent values
@@ -41,7 +40,7 @@ constexpr auto common(
         begin,
         begin + MAX_COUNT_SORTED,
         end,
-        comparator,
+        std::forward<decltype(comparator)>(comparator),
         &std::pair<Result, usize>::second
     );
     return std::ranges::fold_left(
@@ -80,8 +79,8 @@ inline constexpr auto input              = R"(57
 43
 43
 76)";
-inline constexpr auto expected_result_p1 = Result{76 * 57 * 43};
-inline constexpr auto expected_result_p2 = Result{45 * 78 * 55};
+inline constexpr auto expected_result_p1 = Result{76} * 57 * 43;
+inline constexpr auto expected_result_p2 = Result{45} * 78 * 55;
 static_assert(part1(input) == expected_result_p1);
 static_assert(part2(input) == expected_result_p2);
 
@@ -94,6 +93,4 @@ static_assert(part2(inputs::day01) == puzzle_expected_p2);
 
 } // namespace tests
 
-} // namespace day01
-
-} // namespace aoc2026
+} // namespace aoc2026::day01

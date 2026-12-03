@@ -4,6 +4,7 @@ AOC_DAY(1, day01)
 AOC_DAY(2, day02)
 AOC_DAY(3, day03)
 
+// NOLINTNEXTLINE(bugprone-exception-escape): an uncaught exception aborting is fine here
 auto main(
     const int         argc,
     const char* const argv[]
@@ -13,7 +14,7 @@ auto main(
 
     const auto input = loading_input_file(day);
 
-    const auto& solve = solvers<>[static_cast<aoc2026::usize>(day - 1)];
+    const auto& solve = solvers<>.at(static_cast<aoc2026::usize>(day - 1));
     std::println("Part 1: {}", solve(Part::One, input));
     std::println("Part 2: {}", solve(Part::Two, input));
 

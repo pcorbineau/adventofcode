@@ -11,3 +11,4 @@ add_subdirectory(libs)
 add_subdirectory(app)
 
 include(cmake/format.cmake)
+include(cmake/static_analysis.cmake)

@@ -5,11 +5,11 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <tuple>
+#include <utility>
 #include <vector>
 
-namespace aoc2026 {
-
-namespace day03 {
+namespace aoc2026::day03 {
 
 struct Location {
     i64 x;
@@ -21,22 +21,27 @@ struct Side {
     i64 dy;
 };
 
-enum class Rotation { GridAligned, Any };
+enum class Rotation : u8 { GridAligned, Any };
+
+// Offset of a cell in the map string, kept distinct from grid dimensions
+struct MapIndex {
+    usize value;
+};
 
 constexpr auto to_location(
-    const usize map_index,
-    const usize width
+    const MapIndex map_index,
+    const usize    width
 ) -> Location {
-    const auto i      = static_cast<i64>(map_index);
+    const auto i      = static_cast<i64>(map_index.value);
     const auto stride = static_cast<i64>(width) + 1;
-    return Location{i % stride, i / stride};
+    return Location{.x = i % stride, .y = i / stride};
 }
 
 constexpr auto to_map_index(
     const Location& location,
     const usize     width
 ) -> usize {
-    return static_cast<usize>(location.y) * (width + 1) + static_cast<usize>(location.x);
+    return (static_cast<usize>(location.y) * (width + 1)) + static_cast<usize>(location.x);
 }
 
 constexpr auto is_tree(const char c) -> bool { return c == '#'; }
@@ -49,9 +54,9 @@ constexpr auto has_tree(
 ) -> bool {
     return location.x >= 0
        and location.y >= 0
-       and static_cast<usize>(location.x) < width
-       and static_cast<usize>(location.y) < height
-       and is_tree(map[to_map_index(location, width)]);
+       and std::cmp_less(location.x, width)
+       and std::cmp_less(location.y, height)
+       and is_tree(map.at(to_map_index(location, width)));
 }
 
 constexpr auto forms_square(
@@ -61,9 +66,18 @@ constexpr auto forms_square(
     const usize            width,
     const usize            height
 ) -> bool {
-    const auto second_corner = Location{first_corner.x + side.dx, first_corner.y + side.dy};
-    const auto third_corner  = Location{second_corner.x - side.dy, second_corner.y + side.dx};
-    const auto fourth_corner = Location{first_corner.x - side.dy, first_corner.y + side.dx};
+    const auto second_corner = Location{
+        .x = first_corner.x + side.dx,
+        .y = first_corner.y + side.dy,
+    };
+    const auto third_corner = Location{
+        .x = second_corner.x - side.dy,
+        .y = second_corner.y + side.dx,
+    };
+    const auto fourth_corner = Location{
+        .x = first_corner.x - side.dy,
+        .y = first_corner.y + side.dx,
+    };
     return has_tree(map, second_corner, width, height)
        and has_tree(map, third_corner, width, height)
        and has_tree(map, fourth_corner, width, height);
@@ -88,7 +102,8 @@ constexpr auto count_squares_from(
         };
         return side.dx > 0 and forms_square(map, first_corner, side, width, height);
     };
-    const auto candidates = next_trees | std::views::take_while(on_allowed_rows);
+    const auto candidates
+        = std::forward<decltype(next_trees)>(next_trees) | std::views::take_while(on_allowed_rows);
     return static_cast<Result>(std::ranges::count_if(candidates, closes_square));
 }
 
@@ -99,22 +114,27 @@ constexpr auto count_squares(
     const auto width  = index_of(map, '\n');
     const auto height = map.size() / (width + 1);
     // Pairing trees is much cheaper than trying every possible side from each tree.
-    const auto trees  = std::views::iota(usize{0}, map.size())
-                     | std::views::filter([&](const usize i) { return is_tree(map[i]); })
-                     | std::views::transform([&](const usize i) { return to_location(i, width); })
-                     | std::ranges::to<std::vector>();
+    const auto trees
+        = map
+        | std::views::enumerate
+        | std::views::filter([](const auto& cell) { return is_tree(std::get<1>(cell)); })
+        | std::views::transform([&](const auto& cell) {
+              return to_location(MapIndex{static_cast<usize>(std::get<0>(cell))}, width);
+          })
+        | std::ranges::to<std::vector>();
 
-    const auto squares_from = [&](const usize i) {
+    const auto squares_from = [&](const auto& indexed_tree) {
+        const auto& [i, tree] = indexed_tree;
         return count_squares_from(
             map,
-            trees[i],
+            tree,
             trees | std::views::drop(i + 1),
             width,
             height,
             rotation
         );
     };
-    return sum(std::views::iota(usize{0}, trees.size()) | std::views::transform(squares_from));
+    return sum(trees | std::views::enumerate | std::views::transform(squares_from));
 }
 
 constexpr auto part1(std::string_view input) -> Result {
@@ -279,6 +299,4 @@ static_assert(part2(inputs::day03) == puzzle_expected_p2);
 #endif
 } // namespace tests
 
-} // namespace day03
-
-} // namespace aoc2026
+} // namespace aoc2026::day03
