@@ -100,7 +100,8 @@ jobs:
         run: |
           missing=$(grep -l "Placeholder" build/Debug/libs/inputs/generated/aoc2026/inputs/*.hpp || true)
           if [ -n "$missing" ]; then
-            echo "::error::Puzzle inputs missing, check the AOC_SESSION secret: $missing"
+            echo "::error::Puzzle inputs missing, check the AOC_SESSION secret:"
+            echo "$missing"
             exit 1
           fi
 
