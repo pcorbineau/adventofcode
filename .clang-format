@@ -1,26 +1,128 @@
+# ---------------------------------------------------------------------------
+# Base
+# ---------------------------------------------------------------------------
 BasedOnStyle: LLVM
 ColumnLimit: 100
 UseTab: Never
 IndentWidth: 4
-# Put `|` at the start of continuation lines and align them vertically
-BreakBeforeBinaryOperators: All
-AlignOperands: AlignAfterOperator
-# Once a chain (pipes, and/or, ...) must wrap, put one operand per line
-BreakBinaryOperations: RespectPrecedence
 ContinuationIndentWidth: 4
+
+# ---------------------------------------------------------------------------
+# Binary operators: ranges pipelines and boolean chains
+#
+#   const auto trees = std::views::iota(usize{0}, map.size())
+#                    | std::views::filter(is_tree)
+#                    | std::ranges::to<std::vector>();
+#
+#   return location.x >= 0
+#      and location.y >= 0
+#      and is_tree(map[i]);
+# ---------------------------------------------------------------------------
+# Operator starts the continuation line: `| views::...`, `and ...`, `+ ...`
+BreakBeforeBinaryOperators: All
+# Operands line up after the operator, under the first operand
+AlignOperands: AlignAfterOperator
+# Once a chain wraps, break at every operator of the lowest precedence,
+# so `x >= 0` stays whole while each `and` gets its own line
+BreakBinaryOperations: RespectPrecedence
+
+# ---------------------------------------------------------------------------
+# Function signatures and calls
+#
+#   constexpr auto has_tree(
+#       const std::string_view map,
+#       const Location&        location,
+#       const usize            width
+#   ) -> bool {
+#
+#   std::ranges::partial_sort(
+#       begin, begin + MAX_COUNT_SORTED, end, comparator, &Pair::second
+#   );
+# ---------------------------------------------------------------------------
+# Break after `(` and put `)` on its own line when it doesn't fit
 AlignAfterOpenBracket: BlockIndent
-AllowShortLambdasOnASingleLine: Inline
-LambdaBodyIndentation: Signature
-PenaltyBreakBeforeFirstCallParameter: 100
-BinPackArguments: false
+# Wrapped signature: always one parameter per line
 BinPackParameters: AlwaysOnePerLine
-# Align `=` (including `+=`, `|=`, ...) across consecutive lines
+# Wrapped call: all arguments on one line if they fit, else one per line
+BinPackArguments: false
+# Prefer breaking after `(` over breaking inside the arguments
+PenaltyBreakBeforeFirstCallParameter: 100
+
+# ---------------------------------------------------------------------------
+# Templates
+#
+#   template <typename T = Result>
+#   constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
+# ---------------------------------------------------------------------------
+BreakTemplateDeclarations: Yes
+
+# ---------------------------------------------------------------------------
+# Lambdas
+#
+#   | std::views::filter([&](const usize i) { return is_tree(map[i]); })
+#
+#   const auto squares_from = [&](const usize i) {
+#       return count_squares_from(...);
+#   };
+# ---------------------------------------------------------------------------
+# Short lambdas stay on one line only when passed as an argument
+AllowShortLambdasOnASingleLine: Inline
+# Body indented from the start of the line, not from the `[`
+LambdaBodyIndentation: Signature
+
+# ---------------------------------------------------------------------------
+# Braces and short statements
+#
+#   if (first == std::string_view::npos) { return ""; }
+#
+#   if (very_long_condition and another_long_condition) {
+#       return compute_something(with, many, arguments);
+#   }
+# ---------------------------------------------------------------------------
+# Every if/for/while body gets braces
+InsertBraces: true
+# ...but short ones may stay on a single line
+AllowShortBlocksOnASingleLine: Always
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+
+# ---------------------------------------------------------------------------
+# Pointers and references bind to the type
+#
+#   const Location& location
+#   std::ranges::forward_range auto&& next_trees
+#   char* data
+# ---------------------------------------------------------------------------
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+# ---------------------------------------------------------------------------
+# Vertical alignment of consecutive lines
+#
+#   const auto width  = index_of(map, '\n');
+#   const auto height = map.size() / (width + 1);
+#   total            += 1;
+#
+#   const Location&        first_corner,
+#   const usize            width,
+#
+#   #define SHORT  1
+#   #define LONGER 2
+#
+#   case 1:   return "one";
+#   case 100: return "hundred";
+#
+#   int x  = 1;  // trailing
+#   int yy = 2;  // comments aligned
+# ---------------------------------------------------------------------------
+# Align `=` (including `+=`, `|=`, ...)
 AlignConsecutiveAssignments:
   Enabled: true
   AcrossEmptyLines: false
   AcrossComments: true
   AlignCompound: true
   PadOperators: true
+# Align variable/parameter names
 AlignConsecutiveDeclarations:
   Enabled: true
   AcrossComments: true
@@ -29,26 +131,38 @@ AlignConsecutiveMacros:
 AlignConsecutiveShortCaseStatements:
   Enabled: true
   AlignCaseColons: false
+# Columns of brace-initialized arrays, left-aligned
+#   {{1,   "a"  },
+#    {100, "bcd"}}
 AlignArrayOfStructures: Left
 AlignTrailingComments:
   Kind: Always
   OverEmptyLines: 1
-# Include ordering: local "..." -> project <aoc2026/...> -> third-party <x/...> -> std <x>
+
+# ---------------------------------------------------------------------------
+# Includes: sorted and grouped, one blank line between groups
+#
+#   #include "local.hpp"
+#
+#   #include <aoc2026/core.hpp>
+#
+#   #include <fmt/format.h>
+#
+#   #include <ranges>
+#   #include <vector>
+# ---------------------------------------------------------------------------
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
 IncludeCategories:
+  # local "..."
   - Regex: '^"'
     Priority: 1
+  # project <aoc2026/...>
   - Regex: '^<aoc2026/'
     Priority: 2
+  # third-party <x/...>
   - Regex: '^<.*/'
     Priority: 3
+  # standard library <x>
   - Regex: '^<'
     Priority: 4
-PointerAlignment: Left
-ReferenceAlignment: Pointer
-BreakTemplateDeclarations: Yes
-InsertBraces: true
-AllowShortBlocksOnASingleLine: Always
-AllowShortIfStatementsOnASingleLine: WithoutElse
-AllowShortLoopsOnASingleLine: true
