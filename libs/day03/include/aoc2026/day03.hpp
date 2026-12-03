@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc2026 {
@@ -88,7 +89,8 @@ constexpr auto count_squares_from(
         };
         return side.dx > 0 and forms_square(map, first_corner, side, width, height);
     };
-    const auto candidates = next_trees | std::views::take_while(on_allowed_rows);
+    const auto candidates
+        = std::forward<decltype(next_trees)>(next_trees) | std::views::take_while(on_allowed_rows);
     return static_cast<Result>(std::ranges::count_if(candidates, closes_square));
 }
 

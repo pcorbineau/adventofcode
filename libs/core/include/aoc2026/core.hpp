@@ -7,6 +7,8 @@
 #include <functional>
 #include <iterator>
 #include <ranges>
+#include <string_view>
+#include <utility>
 
 namespace aoc2026 {
 using Result = i64;
@@ -14,10 +16,10 @@ using Result = i64;
 constexpr auto split_lines = std::views::split('\n');
 
 constexpr auto remove_empty_lines
-    = std::views::filter([](auto&& rng) { return !std::ranges::empty(rng); });
+    = std::views::filter([](const auto& rng) { return !std::ranges::empty(rng); });
 
 template <typename T>
-constexpr auto to_integer = std::views::transform([](auto&& rng) {
+constexpr auto to_integer = std::views::transform([](const auto& rng) {
     T value{};
     std::from_chars(rng.data(), rng.data() + rng.size(), value);
     return value;
@@ -35,7 +37,7 @@ template <
     std::ranges::forward_range R,
     typename T>
 constexpr auto index_of(
-    R&&      rng,
+    const R& rng,
     const T& value
 ) -> usize {
     const auto it = std::ranges::find(rng, value);
@@ -44,7 +46,7 @@ constexpr auto index_of(
 
 template <typename T = Result>
 constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
-    return std::ranges::fold_left(rng, T{0}, std::plus{});
+    return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
 }
 
 } // namespace aoc2026
