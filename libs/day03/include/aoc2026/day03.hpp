@@ -70,6 +70,7 @@ constexpr auto count_squares_from(std::string_view map, const Location &first_co
 constexpr auto count_squares(std::string_view map, const Rotation rotation) -> Result {
     const auto width  = index_of(map, '\n');
     const auto height = map.size() / (width + 1);
+    // Pairing trees is much cheaper than trying every possible side from each tree.
     const auto trees  = std::views::iota(usize{0}, map.size())
                      | std::views::filter([&](const usize i) { return is_tree(map[i]); })
                      | std::views::transform([&](const usize i) { return to_location(i, width); })
