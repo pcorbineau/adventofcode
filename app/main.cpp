@@ -13,7 +13,7 @@ auto main(
 
     const auto input = loading_input_file(day);
 
-    const auto& solve = solvers<>[static_cast<aoc2026::usize>(day - 1)];
+    const auto& solve = solvers<>.at(static_cast<aoc2026::usize>(day - 1));
     std::println("Part 1: {}", solve(Part::One, input));
     std::println("Part 2: {}", solve(Part::Two, input));
 
