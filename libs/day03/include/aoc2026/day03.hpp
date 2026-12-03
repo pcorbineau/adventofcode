@@ -48,8 +48,8 @@ constexpr auto has_tree(
 ) -> bool {
     return location.x >= 0
        and location.y >= 0
-       and static_cast<usize>(location.x) < width
-       and static_cast<usize>(location.y) < height
+       and std::cmp_less(location.x, width)
+       and std::cmp_less(location.y, height)
        and is_tree(map[to_map_index(location, width)]);
 }
 
