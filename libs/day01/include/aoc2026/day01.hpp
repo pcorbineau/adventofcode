@@ -11,10 +11,10 @@
 namespace aoc2026::day01 {
 
 constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
-    return input              //
-         | split_lines        //
-         | remove_empty_lines //
-         | to_integer<Result> //
+    return input
+         | split_lines
+         | remove_empty_lines
+         | to_integer<Result>
          | std::ranges::to<std::vector>();
 }
 
@@ -24,11 +24,11 @@ constexpr auto common(
 ) -> Result {
     auto data = parse_input(input);
     std::ranges::sort(data);
-    auto counts = data                                          //
-                | std::views::chunk_by(std::equal_to{})         //
-                | std::views::transform([](const auto& group) { //
+    auto counts = data
+                | std::views::chunk_by(std::equal_to{})
+                | std::views::transform([](const auto& group) {
                       return std::pair{group.front(), std::ranges::size(group)};
-                  })                                            //
+                  })
                 | std::ranges::to<std::vector>();
 
     // keep only the 3 most frequent values
