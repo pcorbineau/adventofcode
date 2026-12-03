@@ -79,8 +79,8 @@ inline constexpr auto input              = R"(57
 43
 43
 76)";
-inline constexpr auto expected_result_p1 = Result{76 * 57 * 43};
-inline constexpr auto expected_result_p2 = Result{45 * 78 * 55};
+inline constexpr auto expected_result_p1 = Result{76} * 57 * 43;
+inline constexpr auto expected_result_p2 = Result{45} * 78 * 55;
 static_assert(part1(input) == expected_result_p1);
 static_assert(part2(input) == expected_result_p2);
 
