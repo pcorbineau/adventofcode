@@ -50,7 +50,7 @@ constexpr auto has_tree(
        and location.y >= 0
        and std::cmp_less(location.x, width)
        and std::cmp_less(location.y, height)
-       and is_tree(map[to_map_index(location, width)]);
+       and is_tree(map.at(to_map_index(location, width)));
 }
 
 constexpr auto forms_square(
