@@ -4,6 +4,7 @@ AOC_DAY(1, day01)
 AOC_DAY(2, day02)
 AOC_DAY(3, day03)
 
+// NOLINTNEXTLINE(bugprone-exception-escape): an uncaught exception aborting is fine here
 auto main(
     const int         argc,
     const char* const argv[]
