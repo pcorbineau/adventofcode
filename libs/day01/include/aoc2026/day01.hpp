@@ -38,10 +38,16 @@ constexpr auto common(
     const auto begin = std::ranges::begin(counts);
     const auto end   = std::ranges::end(counts);
     std::ranges::partial_sort(
-        begin, begin + MAX_COUNT_SORTED, end, comparator, &std::pair<Result, usize>::second
+        begin,
+        begin + MAX_COUNT_SORTED,
+        end,
+        comparator,
+        &std::pair<Result, usize>::second
     );
     return std::ranges::fold_left(
-        counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys, Result{1}, std::multiplies{}
+        counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys,
+        Result{1},
+        std::multiplies{}
     );
 }
 

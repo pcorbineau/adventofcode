@@ -36,15 +36,21 @@ BreakBinaryOperations: RespectPrecedence
 #   ) -> bool {
 #
 #   std::ranges::partial_sort(
-#       begin, begin + MAX_COUNT_SORTED, end, comparator, &Pair::second
+#       begin,
+#       begin + MAX_COUNT_SORTED,
+#       end,
+#       comparator,
+#       &Pair::second
 #   );
 # ---------------------------------------------------------------------------
 # Break after `(` and put `)` on its own line when it doesn't fit
 AlignAfterOpenBracket: BlockIndent
 # Wrapped signature: always one parameter per line
 BinPackParameters: AlwaysOnePerLine
-# Wrapped call: all arguments on one line if they fit, else one per line
+# Wrapped call: always one argument per line
 BinPackArguments: false
+# ...never all arguments together on the line after `(`
+AllowAllArgumentsOnNextLine: false
 # Prefer breaking after `(` over breaking inside the arguments
 PenaltyBreakBeforeFirstCallParameter: 100
 
@@ -61,12 +67,14 @@ BreakTemplateDeclarations: Yes
 #
 #   | std::views::filter([&](const usize i) { return is_tree(map[i]); })
 #
+#   const auto is_even = [](const int n) { return n % 2 == 0; };
+#
 #   const auto squares_from = [&](const usize i) {
-#       return count_squares_from(...);
+#       return count_squares_from(map, trees[i], width, height);
 #   };
 # ---------------------------------------------------------------------------
-# Short lambdas stay on one line only when passed as an argument
-AllowShortLambdasOnASingleLine: Inline
+# Any lambda that fits stays on one line, named or passed as an argument
+AllowShortLambdasOnASingleLine: All
 # Body indented from the start of the line, not from the `[`
 LambdaBodyIndentation: Signature
 

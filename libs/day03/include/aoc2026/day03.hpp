@@ -106,7 +106,12 @@ constexpr auto count_squares(
 
     const auto squares_from = [&](const usize i) {
         return count_squares_from(
-            map, trees[i], trees | std::views::drop(i + 1), width, height, rotation
+            map,
+            trees[i],
+            trees | std::views::drop(i + 1),
+            width,
+            height,
+            rotation
         );
     };
     return sum(std::views::iota(usize{0}, trees.size()) | std::views::transform(squares_from));
