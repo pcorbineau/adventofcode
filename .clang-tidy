@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# Checks
+# ---------------------------------------------------------------------------
+Checks:
+  - -*
+  - bugprone-*
+  - cert-*
+  - clang-analyzer-*
+  - concurrency-*
+  - cppcoreguidelines-*
+  - misc-*
+  - modernize-*
+  - performance-*
+  - portability-*
+  - readability-*
+  # Advent of Code is full of puzzle constants (3 most frequent, grid sizes...)
+  - -cppcoreguidelines-avoid-magic-numbers
+  - -readability-magic-numbers
+  # Short names are idiomatic here: i, x, y, it, rng
+  - -readability-identifier-length
+  # Header-only days: everything lives in headers on purpose
+  - -misc-definitions-in-headers
+  - -misc-include-cleaner
+  # Trailing return types are the project style (`-> Result`)
+  - -modernize-use-trailing-return-type
+  # Conflicts with the `if (...) { return x; }` single-line style
+  - -readability-else-after-return
+  # Duplicates of other checks
+  - -cert-dcl16-c
+  - -cppcoreguidelines-avoid-c-arrays
+  - -cppcoreguidelines-macro-to-enum
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/libs/.*'
+FormatStyle: file
+
+# ---------------------------------------------------------------------------
+# Options
+# ---------------------------------------------------------------------------
+CheckOptions:
+  # Naming, matching the existing code
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.LocalConstantCase: aNy_CasE
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^(i|u)(8|16|32|64|size)$|^f(32|64)$'
+  # `if (x) { return y; }` is fine without a separate line
+  readability-braces-around-statements.ShortStatementLines: 1
+  readability-function-cognitive-complexity.Threshold: 30
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
