@@ -1,0 +1,249 @@
+#pragma once
+#include <aoc2026/core.hpp>
+#include <aoc2026/inputs/day03.hpp>
+
+#include <algorithm>
+#include <functional>
+#include <ranges>
+#include <string_view>
+#include <vector>
+
+namespace aoc2026 {
+
+namespace day03 {
+
+struct Location {
+    i64 x;
+    i64 y;
+};
+
+struct Side {
+    i64 dx;
+    i64 dy;
+};
+
+enum class Rotation { GridAligned, Any };
+
+constexpr auto to_location(const usize map_index, const usize width) -> Location {
+    const auto i      = static_cast<i64>(map_index);
+    const auto stride = static_cast<i64>(width) + 1;
+    return Location{i % stride, i / stride};
+}
+
+constexpr auto to_map_index(const Location &location, const usize width) -> usize {
+    return static_cast<usize>(location.y) * (width + 1) + static_cast<usize>(location.x);
+}
+
+constexpr auto is_tree(const char c) -> bool { return c == '#'; }
+
+constexpr auto has_tree(const std::string_view map, const Location &location, const usize width,
+                        const usize height) -> bool {
+    return location.x >= 0 and location.y >= 0 and static_cast<usize>(location.x) < width
+       and static_cast<usize>(location.y) < height and is_tree(map[to_map_index(location, width)]);
+}
+
+constexpr auto forms_square(const std::string_view map, const Location &first_corner,
+                            const Side &side, const usize width, const usize height) -> bool {
+    const auto second_corner = Location{first_corner.x + side.dx, first_corner.y + side.dy};
+    const auto third_corner  = Location{second_corner.x - side.dy, second_corner.y + side.dx};
+    const auto fourth_corner = Location{first_corner.x - side.dy, first_corner.y + side.dx};
+    return has_tree(map, second_corner, width, height)
+       and has_tree(map, third_corner, width, height)
+       and has_tree(map, fourth_corner, width, height);
+}
+
+// Each square has exactly one side with dx > 0 and dy >= 0, so it is counted once.
+constexpr auto count_squares_from(std::string_view map, const Location &first_corner,
+                                  std::ranges::forward_range auto &&next_trees, const usize width,
+                                  const usize height, const Rotation rotation) -> Result {
+    const auto on_allowed_rows = [&](const Location &tree) {
+        return rotation == Rotation::Any or tree.y == first_corner.y;
+    };
+    return static_cast<Result>(std::ranges::count_if(
+        next_trees | std::views::take_while(on_allowed_rows), [&](const Location &second_corner) {
+            const auto side
+                = Side{second_corner.x - first_corner.x, second_corner.y - first_corner.y};
+            return side.dx > 0 and forms_square(map, first_corner, side, width, height);
+        }));
+}
+
+constexpr auto count_squares(std::string_view map, const Rotation rotation) -> Result {
+    const auto width  = index_of(map, '\n');
+    const auto height = map.size() / (width + 1);
+    const auto trees  = std::views::iota(usize{0}, map.size())
+                     | std::views::filter([&](const usize i) { return is_tree(map[i]); })
+                     | std::views::transform([&](const usize i) { return to_location(i, width); })
+                     | std::ranges::to<std::vector>();
+    return std::ranges::fold_left(
+        std::views::iota(usize{0}, trees.size()) | std::views::transform([&](const usize i) {
+            return count_squares_from(map, trees[i], trees | std::views::drop(i + 1), width, height,
+                                      rotation);
+        }),
+        Result{0}, std::plus{});
+}
+
+constexpr auto part1(std::string_view input) -> Result {
+    return count_squares(input, Rotation::GridAligned);
+}
+
+constexpr auto part2(std::string_view input) -> Result {
+    return count_squares(input, Rotation::Any);
+}
+
+namespace tests {
+inline constexpr auto input_p1_1  = R"(#...#
+.....
+.....
+.....
+#...#
+)";
+inline constexpr auto input_p1_2  = R"(.#..#
+.....
+.....
+.#..#
+.....
+)";
+inline constexpr auto input_p1_3  = R"(.....
+.....
+.##..
+.##..
+.....
+)";
+inline constexpr auto input_p1_4  = R"(#.###
+.##.#
+##.##
+.#.#.
+.##.#
+)";
+inline constexpr auto input_p1_5  = R"(#..#
+.##.
+.##.
+#..#
+)";
+inline constexpr auto input_p1_6  = R"(#...#
+.....
+..#.#
+.....
+#.#.#
+)";
+inline constexpr auto input_p1_7  = R"(#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#
+)";
+inline constexpr auto input_p1_8  = R"(.##..
+.##.#
+.....
+#.##.
+..##.
+)";
+inline constexpr auto input_p1_9  = R"(#.#.#
+.....
+#.#.#
+.....
+#.#.#
+)";
+inline constexpr auto input_p1_10 = R"(#####
+#####
+#####
+#####
+#####
+)";
+
+inline constexpr auto expected_one_square     = Result{1};
+inline constexpr auto expected_two_squares    = Result{2};
+inline constexpr auto expected_five_squares   = Result{5};
+inline constexpr auto expected_thirty_squares = Result{30};
+inline constexpr auto expected_six_squares    = Result{6};
+inline constexpr auto expected_196_squares    = Result{196};
+
+static_assert(part1(input_p1_1) == expected_one_square);
+static_assert(part1(input_p1_2) == expected_one_square);
+static_assert(part1(input_p1_3) == expected_one_square);
+static_assert(part1(input_p1_4) == expected_one_square);
+static_assert(part1(input_p1_5) == expected_two_squares);
+static_assert(part1(input_p1_6) == expected_two_squares);
+static_assert(part1(input_p1_7) == expected_two_squares);
+static_assert(part1(input_p1_8) == expected_two_squares);
+static_assert(part1(input_p1_9) == expected_five_squares);
+static_assert(part1(input_p1_10) == expected_thirty_squares);
+
+inline constexpr auto input_p2_1 = R"(#...#
+.....
+.....
+.....
+#...#
+)";
+inline constexpr auto input_p2_2 = R"(.#...
+....#
+.....
+#....
+...#.
+)";
+inline constexpr auto input_p2_3 = R"(..#..
+.....
+#...#
+.....
+..#..
+)";
+inline constexpr auto input_p2_4 = R"(....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+)";
+inline constexpr auto input_p2_5 = R"(#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+)";
+inline constexpr auto input_p2_6 = R"(..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+)";
+inline constexpr auto input_p2_7 = R"(#.###
+.##.#
+##.##
+.#.#.
+.##.#
+)";
+inline constexpr auto input_p2_8 = R"(#######
+#######
+#######
+#######
+#######
+#######
+#######
+)";
+static_assert(part2(input_p2_1) == expected_one_square);
+static_assert(part2(input_p2_2) == expected_one_square);
+static_assert(part2(input_p2_3) == expected_one_square);
+static_assert(part2(input_p2_4) == expected_one_square);
+static_assert(part2(input_p2_5) == expected_six_squares);
+static_assert(part2(input_p2_6) == expected_six_squares);
+static_assert(part2(input_p2_7) == expected_five_squares);
+static_assert(part2(input_p2_8) == expected_196_squares);
+
+inline constexpr auto puzzle_expected_p1 = Result{322};
+inline constexpr auto puzzle_expected_p2 = Result{1281};
+#ifdef AOC2026_PUZZLE_STATIC_ASSERT
+static_assert(part1(inputs::day03) == puzzle_expected_p1);
+static_assert(part2(inputs::day03) == puzzle_expected_p2);
+#endif
+} // namespace tests
+
+} // namespace day03
+
+} // namespace aoc2026

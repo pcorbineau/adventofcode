@@ -7,6 +7,7 @@ target_sources(
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/day01_test.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/day02_test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/day03_test.cpp
 )
 target_link_libraries(
     aoc2026-tests
@@ -14,6 +15,7 @@ target_link_libraries(
         Catch2::Catch2WithMain
         day01
         day02
+        day03
 )
 
 catch_discover_tests(aoc2026-tests)
