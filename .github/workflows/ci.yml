@@ -56,12 +56,29 @@ jobs:
           aoc-session: ${{ secrets.AOC_SESSION }}
           ccache-key: static-analysis
 
+      - name: Restore apt packages
+        id: apt-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/apt-archives
+          key: apt-${{ runner.os }}-llvm${{ env.LLVM_VERSION }}-${{ github.run_id }}
+          restore-keys: apt-${{ runner.os }}-llvm${{ env.LLVM_VERSION }}-
+
       - name: Install analysers
         run: |
+          mkdir -p ~/apt-archives/partial
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
           echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble main" | sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
-          sudo apt-get install --yes clang-tidy-${LLVM_VERSION} cppcheck
+          sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives" clang-tidy-${LLVM_VERSION} cppcheck
+          sudo chown -R "$USER" ~/apt-archives
+
+      # The LLVM snapshot changes daily, so save a fresh copy of the packages each run
+      - name: Save apt packages
+        uses: actions/cache/save@v6
+        with:
+          path: ~/apt-archives
+          key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       - name: Configure
         run: >
