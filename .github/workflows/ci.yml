@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same versions as the local toolchain, so formatting and analysis match
+  CLANG_FORMAT_VERSION: 21.1.8
+  GERSEMI_VERSION: 0.29.2
+  RUFF_VERSION: 0.17.6
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install formatters
+        run: >
+          pip install
+          clang-format==${CLANG_FORMAT_VERSION}
+          gersemi==${GERSEMI_VERSION}
+          ruff==${RUFF_VERSION}
+
+      # Same file sets as cmake/format.cmake (format-check needs Conan to configure)
+      - name: clang-format
+        run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'libs/*.cpp' 'libs/*.hpp')
+
+      - name: gersemi
+        run: gersemi --check CMakeLists.txt app/CMakeLists.txt libs/CMakeLists.txt cmake/*.cmake
+
+      - name: ruff
+        run: ruff format --check scripts
