@@ -22,14 +22,24 @@ runs:
         pip install -r .github/ci-requirements.txt
         conan profile detect --force
 
-    - uses: actions/cache@v6
+    # Restore and save separately: Catch2 is kept even if a later step fails
+    - name: Restore Conan packages
+      id: conan-cache
+      uses: actions/cache/restore@v6
       with:
         path: ~/.conan2/p
-        key: conan-${{ runner.os }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt') }}
+        key: conan-${{ runner.os }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt', '.github/ci-requirements.txt') }}
 
     - name: Install dependencies
       shell: bash
       run: conan install . --settings=build_type=Debug --settings=compiler.cppstd=23 --build=missing
+
+    - name: Save Conan packages
+      if: steps.conan-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.conan2/p
+        key: ${{ steps.conan-cache.outputs.cache-primary-key }}
 
     # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
     - uses: actions/cache@v6
