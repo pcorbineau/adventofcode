@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <functional>
 #include <iterator>
 #include <ranges>
 
@@ -40,6 +41,10 @@ constexpr auto index_of(
 ) -> usize {
     const auto it = std::ranges::find(rng, value);
     return static_cast<usize>(std::ranges::distance(std::ranges::begin(rng), it));
+}
+
+template <typename T = Result> constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
+    return std::ranges::fold_left(rng, T{0}, std::plus{});
 }
 
 } // namespace aoc2026
