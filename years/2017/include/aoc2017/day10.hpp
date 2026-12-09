@@ -46,7 +46,7 @@ struct Knot {
 // The list after tying every length, `rounds` times
 [[nodiscard]] constexpr auto tie_lengths(
     const usize size,
-    auto&&      lengths,
+    const auto& lengths,
     const usize rounds = 1
 ) -> std::vector<u8> {
     const auto knot = std::ranges::fold_left(

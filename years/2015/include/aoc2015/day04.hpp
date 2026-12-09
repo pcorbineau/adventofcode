@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <iterator>
 #include <optional>
 #include <ranges>
 #include <string_view>
@@ -47,7 +48,7 @@ struct KeyBlock {
     auto        base   = key.block;
     auto        digits = std::array<char, 24>{};
     // Leave room for the 0x80 terminator that to_chars does not write
-    auto* const end    = std::to_chars(digits.begin(), digits.end() - 1, number).ptr;
+    auto* const end    = std::to_chars(digits.begin(), std::prev(digits.end()), number).ptr;
     *end               = static_cast<char>(0x80);
     const auto count   = static_cast<usize>(std::ranges::distance(digits.begin(), end));
     std::ranges::for_each(std::views::iota(usize{0}, count + 1), [&](const usize i) {
