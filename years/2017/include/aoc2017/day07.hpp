@@ -44,18 +44,16 @@ struct Tower {
     constexpr explicit Tower(std::vector<Program> parsed)
         : programs{std::move(parsed)},
           children{
-              programs
-              | std::views::transform([this](const Program& program) {
-                    return program.children
-                         | std::views::transform([this](const std::string_view child) {
-                               return aoc::index_of(
-                                   programs | std::views::transform(&Program::name),
-                                   child
-                               );
-                           })
-                         | std::ranges::to<std::vector>();
-                })
-              | std::ranges::to<std::vector>()
+              programs | std::views::transform([this](const Program& program) {
+                  return program.children
+                       | std::views::transform([this](const std::string_view child) {
+                             return aoc::index_of(
+                                 programs | std::views::transform(&Program::name),
+                                 child
+                             );
+                         })
+                       | std::ranges::to<std::vector>();
+              }) | std::ranges::to<std::vector>(),
           },
           totals(
               programs.size(),
@@ -106,7 +104,7 @@ struct Tower {
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto tower   = Tower{parse_input(input)};
     const auto bottom  = tower.bottom();
-    auto       wrong   = *tower.odd_child(bottom);
+    auto       wrong   = tower.odd_child(bottom).value();
     const auto weights = tower.child_totals(bottom);
     const auto excess
         = tower.totals.at(wrong) - *std::ranges::find_if(weights, [&](const Result weight) {

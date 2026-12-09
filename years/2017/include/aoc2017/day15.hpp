@@ -9,20 +9,24 @@
 
 namespace aoc::y2017::day15 {
 
-// Pairs among the first `pairs` whose lowest 16 bits match, generator A
-// (B) only yielding multiples of `multiple_a` (`multiple_b`)
+// Powers of two the values of each generator must be multiples of
+struct Multiples {
+    u64 a;
+    u64 b;
+};
+
+// Pairs among the first `pairs` whose lowest 16 bits match
 [[nodiscard]] constexpr auto judge(
     const std::string_view input,
     const usize            pairs,
-    const u64              multiple_a,
-    const u64              multiple_b
+    const Multiples        multiples
 ) -> Result {
     constexpr auto low_bits = u64{0xFFFF};
     const auto     starts   = integers<u64>(input);
     auto           a        = Lehmer{.value = starts.at(0), .factor = 16807};
     auto           b        = Lehmer{.value = starts.at(1), .factor = 48271};
     return static_cast<Result>(count_true(pairs, [&] {
-        return ((a.next_multiple(multiple_a) ^ b.next_multiple(multiple_b)) & low_bits) == 0;
+        return ((a.next_multiple(multiples.a) ^ b.next_multiple(multiples.b)) & low_bits) == 0;
     }));
 }
 
@@ -30,14 +34,14 @@ namespace aoc::y2017::day15 {
     const std::string_view input,
     const usize            pairs = 40'000'000
 ) -> Result {
-    return judge(input, pairs, 1, 1);
+    return judge(input, pairs, {.a = 1, .b = 1});
 }
 
 [[nodiscard]] constexpr auto part2(
     const std::string_view input,
     const usize            pairs = 5'000'000
 ) -> Result {
-    return judge(input, pairs, 4, 8);
+    return judge(input, pairs, {.a = 4, .b = 8});
 }
 
 namespace tests {

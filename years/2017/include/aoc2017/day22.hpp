@@ -92,7 +92,7 @@ struct Cluster {
     const usize            bursts = 10'000'000
 ) -> Result {
     return infections(input, bursts, [](const Node node) {
-        return static_cast<Node>((static_cast<u8>(node) + 1) % 4);
+        return static_cast<Node>((std::to_underlying(node) + 1) % 4);
     });
 }
 

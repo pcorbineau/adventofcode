@@ -49,7 +49,8 @@ inline constexpr auto start = std::string_view{".#./..#/###"};
 // Enhancement of every 2x2 (index 0) and 3x3 (index 1) square, by key
 struct Rules {
     std::array<std::vector<Square>, 2> outputs{
-        std::vector<Square>(usize{1} << 4U), std::vector<Square>(usize{1} << 9U)
+        std::vector<Square>(usize{1} << 4U),
+        std::vector<Square>(usize{1} << 9U),
     };
 
     [[nodiscard]] constexpr auto enhance(const Square& square) const -> const Square& {

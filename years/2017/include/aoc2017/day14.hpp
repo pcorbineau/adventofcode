@@ -33,8 +33,8 @@ inline constexpr auto side = usize{128};
            })
          | std::views::join
          | std::views::transform([](const u8 byte) {
-               return std::views::iota(0, 8) | std::views::transform([byte](const int bit) {
-                          return ((byte >> (7 - bit)) & 1) == 1;
+               return std::views::iota(0U, 8U) | std::views::transform([byte](const unsigned bit) {
+                          return ((static_cast<unsigned>(byte) >> (7U - bit)) & 1U) == 1U;
                       });
            })
          | std::views::join
@@ -53,7 +53,7 @@ inline constexpr auto side = usize{128};
         std::views::iota(usize{0}, used.size())
             | std::views::filter([&](const usize square) { return used.at(square); }),
         [&](const usize square) {
-            if (square % side + 1 < side and used.at(square + 1)) {
+            if ((square % side) + 1 < side and used.at(square + 1)) {
                 regions.unite(square, square + 1);
             }
             if (square + side < used.size() and used.at(square + side)) {

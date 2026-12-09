@@ -72,15 +72,20 @@ struct Move {
     return dance(parse_input(input), line_up(count));
 }
 
+struct Show {
+    usize programs = program_count;
+    usize dances   = 1'000'000'000;
+};
+
 [[nodiscard]] constexpr auto part2(
     const std::string_view input,
-    const usize            count  = program_count,
-    const usize            dances = 1'000'000'000
+    const Show             show = {}
 ) -> std::string {
-    const auto moves = parse_input(input);
-    const auto next  = [&](const std::string& programs) { return dance(moves, programs); };
-    const auto start = line_up(count);
-    const auto cycle = find_cycle(start, next);
+    const auto dances = show.dances;
+    const auto moves  = parse_input(input);
+    const auto next   = [&](const std::string& programs) { return dance(moves, programs); };
+    const auto start  = line_up(show.programs);
+    const auto cycle  = find_cycle(start, next);
     const auto skipped
         = dances < cycle.start ? dances : cycle.start + ((dances - cycle.start) % cycle.length);
     return std::ranges::fold_left(
@@ -94,7 +99,7 @@ namespace tests {
 inline constexpr auto input              = "s1,x3/4,pe/b\n";
 inline constexpr auto count              = usize{5};
 inline constexpr auto expected_result_p1 = "baedc";
-inline constexpr auto dances             = usize{2};
+inline constexpr auto show               = Show{.programs = 5, .dances = 2};
 inline constexpr auto expected_result_p2 = "ceadb";
 
 inline constexpr auto puzzle_expected_p1 = "bijankplfgmeodhc";

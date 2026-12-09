@@ -16,8 +16,7 @@ static_assert(
 static_assert(
     part2(
         tests::input,
-        tests::count,
-        tests::dances
+        tests::show
     )
     == tests::expected_result_p2
 );
@@ -26,7 +25,7 @@ TEST_CASE("day16 : part1", "[day16]") {
     CHECK(part1(tests::input, tests::count) == tests::expected_result_p1);
 }
 TEST_CASE("day16 : part2", "[day16]") {
-    CHECK(part2(tests::input, tests::count, tests::dances) == tests::expected_result_p2);
+    CHECK(part2(tests::input, tests::show) == tests::expected_result_p2);
 }
 
 // Puzzle input exceeds constexpr limits: runtime only
