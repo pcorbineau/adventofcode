@@ -18,7 +18,7 @@ struct Program {
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Program {
     return {
-        .ip_register  = usize(integers<Result>(*lines(input).begin()).front()),
+        .ip_register  = static_cast<usize>(integers<Result>(*lines(input).begin()).front()),
         .instructions = lines(input)
                       | std::views::drop(1)
                       | std::views::transform([](const std::string_view line) {
@@ -57,9 +57,9 @@ run(const std::string_view input,
     repeat_until([&] {
         registers.at(program.ip_register) = static_cast<Result>(ip);
         registers                         = execute(program.instructions.at(ip), registers);
-        const auto next                   = usize(registers.at(program.ip_register) + 1);
-        jumped                            = next == 1 and ip != 0;
-        ip                                = next;
+        const auto next = static_cast<usize>(registers.at(program.ip_register) + 1);
+        jumped          = next == 1 and ip != 0;
+        ip              = next;
         return jumped or ip >= program.instructions.size();
     });
     return jumped ? divisor_sum(std::ranges::max(registers)) : registers.front();

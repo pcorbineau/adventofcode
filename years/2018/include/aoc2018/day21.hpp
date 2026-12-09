@@ -12,9 +12,9 @@ namespace aoc::y2018::day21 {
 // The puzzle programs hash register values until one equals register 0. Decompiled, with the
 // seed of instruction 7 and the multiplier of instruction 11, the halting values are:
 struct Hasher {
-    u64 seed;
-    u64 multiplier;
-    u64 value = 0;
+    u64 seed       = 0;
+    u64 multiplier = 0;
+    u64 value      = 0;
 
     // Next value compared to register 0
     constexpr auto next() -> u64 {
@@ -51,9 +51,9 @@ struct Hasher {
     auto last   = u64{0};
     repeat_until([&] {
         const auto value = hasher.next();
-        if (seen[value]) { return true; }
-        seen[value] = true;
-        last        = value;
+        if (seen.at(value)) { return true; }
+        seen.at(value) = true;
+        last           = value;
         return false;
     });
     return static_cast<Result>(last);

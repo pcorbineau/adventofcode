@@ -21,7 +21,9 @@ struct Row {
     [[nodiscard]] constexpr auto plant_sum() const -> Result {
         return sum(
             std::views::iota(Result{0}, std::ssize(pots))
-            | std::views::filter([this](const Result pot) { return pots.at(usize(pot)) == '#'; })
+            | std::views::filter([this](const Result pot) {
+                  return pots.at(static_cast<usize>(pot)) == '#';
+              })
             | std::views::transform([this](const Result pot) { return first + pot; })
         );
     }
@@ -29,7 +31,7 @@ struct Row {
 
 struct Tunnel {
     Row   row;
-    Rules rules;
+    Rules rules{};
 };
 
 [[nodiscard]] constexpr auto pattern_of(const std::string_view pots) -> usize {
@@ -45,7 +47,7 @@ struct Tunnel {
     });
     return {
         .row   = {.pots = std::string{(*lines(input).begin()).substr(15)}, .first = 0},
-        .rules = rules
+        .rules = rules,
     };
 }
 

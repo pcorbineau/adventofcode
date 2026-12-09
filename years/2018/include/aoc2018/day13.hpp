@@ -39,24 +39,28 @@ inline constexpr auto cart_directions = std::to_array<Position>({
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Mine {
     const auto tracks = lines(input) | std::ranges::to<std::vector>();
-    auto       carts  = std::views::iota(isize{0}, std::ssize(tracks))
-               | std::views::transform([&](const isize y) {
-                     return std::views::iota(isize{0}, std::ssize(tracks.at(usize(y))))
-                          | std::views::filter([&, y](const isize x) {
-                                return cart_symbols.contains(tracks.at(usize(y)).at(usize(x)));
-                            })
-                          | std::views::transform([&, y](const isize x) {
-                                const auto symbol = tracks.at(usize(y)).at(usize(x));
-                                return Cart{
-                                    .position  = {.x = x, .y = y},
-                                    .direction = cart_directions.at(index_of(cart_symbols, symbol)),
-                                    .turns     = 0,
-                                    .crashed   = false,
-                                };
-                            });
-                 })
-               | std::views::join
-               | std::ranges::to<std::vector>();
+    const auto carts
+        = std::views::iota(isize{0}, std::ssize(tracks))
+        | std::views::transform([&](const isize y) {
+              return std::views::iota(isize{0}, std::ssize(tracks.at(static_cast<usize>(y))))
+                   | std::views::filter([&, y](const isize x) {
+                         return cart_symbols.contains(
+                             tracks.at(static_cast<usize>(y)).at(static_cast<usize>(x))
+                         );
+                     })
+                   | std::views::transform([&, y](const isize x) {
+                         const auto symbol
+                             = tracks.at(static_cast<usize>(y)).at(static_cast<usize>(x));
+                         return Cart{
+                             .position  = {.x = x, .y = y},
+                             .direction = cart_directions.at(index_of(cart_symbols, symbol)),
+                             .turns     = 0,
+                             .crashed   = false,
+                         };
+                     });
+          })
+        | std::views::join
+        | std::ranges::to<std::vector>();
     return {.tracks = tracks, .carts = carts};
 }
 
@@ -66,7 +70,9 @@ constexpr auto move(
 ) -> void {
     cart.position     = cart.position + cart.direction;
     const auto [x, y] = cart.direction;
-    switch (mine.tracks.at(usize(cart.position.y)).at(usize(cart.position.x))) {
+    switch (
+        mine.tracks.at(static_cast<usize>(cart.position.y)).at(static_cast<usize>(cart.position.x))
+    ) {
     case '/':  cart.direction = {.x = -y, .y = -x}; break;
     case '\\': cart.direction = {.x = y, .y = x}; break;
     case '+':

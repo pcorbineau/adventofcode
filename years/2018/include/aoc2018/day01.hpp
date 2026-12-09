@@ -52,7 +52,8 @@ struct Repeat {
     std::inclusive_scan(changes.begin(), changes.end(), sums.begin());
     auto visits = std::views::iota(Result{0}, count)
                 | std::views::transform([&](const Result index) {
-                      const auto frequency = index == 0 ? 0 : sums.at(usize(index - 1)) * sign;
+                      const auto frequency
+                          = index == 0 ? 0 : sums.at(static_cast<usize>(index - 1)) * sign;
                       return Visit{
                           .residue   = drift == 0 ? 0 : ((frequency % drift) + drift) % drift,
                           .frequency = frequency,

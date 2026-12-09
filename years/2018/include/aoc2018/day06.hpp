@@ -62,7 +62,7 @@ struct Box {
     std::ranges::for_each(box.points(), [&](const Coordinate point) {
         const auto distances = coordinates
                              | std::views::transform([point](const Coordinate coordinate) {
-                                   return manhattan(point, coordinate);
+                                   return manhattan(point - coordinate);
                                })
                              | std::ranges::to<std::vector>();
         const auto closest = std::ranges::min(distances);
@@ -88,7 +88,8 @@ struct Box {
              | std::views::transform([&](const isize value) {
                    return sum<isize>(
                        coordinates | std::views::transform([&](const Coordinate coordinate) {
-                           return absolute(std::invoke(axis, coordinate) - value);
+                           const auto offset = std::invoke(axis, coordinate) - value;
+                           return offset < 0 ? -offset : offset;
                        })
                    );
                })

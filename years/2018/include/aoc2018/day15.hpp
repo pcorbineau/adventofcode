@@ -176,7 +176,7 @@ constexpr auto attack(
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return *combat(parse_input(input), 3, false);
+    return combat(parse_input(input), 3, false).value_or(0);
 }
 
 // Outcome with the lowest elf attack power keeping every elf alive
@@ -186,7 +186,7 @@ constexpr auto attack(
         = std::views::iota(isize{4})
         | std::views::transform([&](const isize power) { return combat(cave, power, true); })
         | std::views::filter([](const auto& outcome) { return outcome.has_value(); });
-    return **std::ranges::begin(outcomes);
+    return (*std::ranges::begin(outcomes)).value_or(0);
 }
 
 namespace tests {

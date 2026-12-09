@@ -9,9 +9,14 @@
 
 namespace aoc::y2018::day05 {
 
-[[nodiscard]] constexpr auto react(std::ranges::input_range auto&& polymer) -> std::string {
+// Same unit type whatever the polarity
+[[nodiscard]] constexpr auto lower(const char unit) -> char {
+    return unit < 'a' ? static_cast<char>(unit - 'A' + 'a') : unit;
+}
+
+[[nodiscard]] constexpr auto react(std::ranges::input_range auto polymer) -> std::string {
     return std::ranges::fold_left(polymer, std::string{}, [](std::string units, const char unit) {
-        if (not units.empty() and (units.back() ^ unit) == ('a' ^ 'A')) {
+        if (not units.empty() and units.back() != unit and lower(units.back()) == lower(unit)) {
             units.pop_back();
         } else {
             units.push_back(unit);
@@ -31,7 +36,7 @@ namespace aoc::y2018::day05 {
         std::views::iota('a', static_cast<char>('z' + 1))
         | std::views::transform([&](const char type) {
               return std::ssize(react(polymer | std::views::filter([type](const char unit) {
-                                          return (unit | ('a' ^ 'A')) != type;
+                                          return lower(unit) != type;
                                       })));
           })
     );

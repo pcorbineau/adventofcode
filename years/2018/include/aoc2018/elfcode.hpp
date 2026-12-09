@@ -40,17 +40,18 @@ struct Instruction {
     Registers          registers
 ) -> Registers {
     const auto [opcode, a, b, c] = instruction;
-    const auto reg               = [&](const Result index) { return registers.at(usize(index)); };
-    auto&      out               = registers.at(usize(c));
+    const auto reg  = [&](const Result index) { return registers.at(static_cast<usize>(index)); };
+    auto&      out  = registers.at(static_cast<usize>(c));
+    const auto bits = [](const Result value) { return static_cast<u64>(value); };
     switch (opcode) {
     case 0:  out = reg(a) + reg(b); break;
     case 1:  out = reg(a) + b; break;
     case 2:  out = reg(a) * reg(b); break;
     case 3:  out = reg(a) * b; break;
-    case 4:  out = reg(a) & reg(b); break;
-    case 5:  out = reg(a) & b; break;
-    case 6:  out = reg(a) | reg(b); break;
-    case 7:  out = reg(a) | b; break;
+    case 4:  out = static_cast<Result>(bits(reg(a)) & bits(reg(b))); break;
+    case 5:  out = static_cast<Result>(bits(reg(a)) & bits(b)); break;
+    case 6:  out = static_cast<Result>(bits(reg(a)) | bits(reg(b))); break;
+    case 7:  out = static_cast<Result>(bits(reg(a)) | bits(b)); break;
     case 8:  out = reg(a); break;
     case 9:  out = a; break;
     case 10: out = a > reg(b) ? 1 : 0; break;

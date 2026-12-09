@@ -47,15 +47,16 @@ struct Area {
     const auto size = area.acres.size();
     auto       rows = std::vector<u8>(size);
     std::ranges::for_each(std::views::iota(usize{1}, size - 1), [&](const usize i) {
-        rows[i] = static_cast<u8>(
-            (area.acres[i - 1] == kind ? 1 : 0)
-            + (area.acres[i] == kind ? 1 : 0)
-            + (area.acres[i + 1] == kind ? 1 : 0)
+        rows.at(i) = static_cast<u8>(
+            (area.acres.at(i - 1) == kind ? 1 : 0)
+            + (area.acres.at(i) == kind ? 1 : 0)
+            + (area.acres.at(i + 1) == kind ? 1 : 0)
         );
     });
     auto blocks = std::vector<u8>(size);
     std::ranges::for_each(std::views::iota(area.width, size - area.width), [&](const usize i) {
-        blocks[i] = static_cast<u8>(rows[i - area.width] + rows[i] + rows[i + area.width]);
+        blocks.at(i)
+            = static_cast<u8>(rows.at(i - area.width) + rows.at(i) + rows.at(i + area.width));
     });
     return blocks;
 }
@@ -73,10 +74,10 @@ struct Area {
             return;
         }
         // Block counts include the acre itself
-        switch (area.acres[i]) {
-        case '.': next.acres[i] = trees[i] >= 3 ? '|' : '.'; break;
-        case '|': next.acres[i] = lumberyards[i] >= 3 ? '#' : '|'; break;
-        default:  next.acres[i] = lumberyards[i] >= 2 and trees[i] >= 1 ? '#' : '.'; break;
+        switch (area.acres.at(i)) {
+        case '.': next.acres.at(i) = trees.at(i) >= 3 ? '|' : '.'; break;
+        case '|': next.acres.at(i) = lumberyards.at(i) >= 3 ? '#' : '|'; break;
+        default:  next.acres.at(i) = lumberyards.at(i) >= 2 and trees.at(i) >= 1 ? '#' : '.'; break;
         }
     });
     return next;

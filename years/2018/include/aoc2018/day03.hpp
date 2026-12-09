@@ -57,7 +57,8 @@ struct Fabric {
     const auto height = std::ranges::max(claims | std::views::transform([](const Claim& claim) {
                                              return claim.top + claim.height;
                                          }));
-    auto       fabric = Fabric{.width = width, .claims = std::vector<isize>(usize(width * height))};
+    auto       fabric
+        = Fabric{.width = width, .claims = std::vector<isize>(static_cast<usize>(width * height))};
     std::ranges::for_each(claims, [&](const Claim& claim) {
         std::ranges::for_each(fabric.cells(claim), [&](const usize cell) {
             ++fabric.claims.at(cell);

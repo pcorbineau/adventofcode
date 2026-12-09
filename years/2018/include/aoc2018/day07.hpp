@@ -27,8 +27,8 @@ struct Instructions {
         lines(input),
         Instructions{},
         [](Instructions instructions, const std::string_view line) {
-            const auto before                    = usize(line.at(5) - 'A');
-            const auto after                     = usize(line.at(36) - 'A');
+            const auto before                    = static_cast<usize>(line.at(5) - 'A');
+            const auto after                     = static_cast<usize>(line.at(36) - 'A');
             instructions.all                    |= bit(before) | bit(after);
             instructions.requirements.at(after) |= bit(before);
             return instructions;
@@ -49,6 +49,7 @@ struct Assembly {
     std::vector<Job> jobs;
 };
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // Steps done in order by `workers` workers, a step lasting `base` + its rank in the alphabet
 [[nodiscard]] constexpr auto assemble(
     const std::string_view input,
@@ -85,6 +86,7 @@ struct Assembly {
     return assembly;
 }
 
+// NOLINTEND(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> std::string {
     return assemble(input, 1, 0).order;
 }

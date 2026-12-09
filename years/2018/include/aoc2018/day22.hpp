@@ -39,11 +39,13 @@ struct Cave {
     std::ranges::for_each(std::views::iota(usize{0}, erosion.size()), [&](const usize index) {
         const auto column         = index % cave.width;
         const auto row            = index / cave.width;
-        const auto geologic_index = index == 0 or index == cave.target ? 0
-                                  : row == 0                           ? column * 16807
-                                  : column == 0                        ? row * 48271
-                                                : erosion[index - 1] * erosion[index - cave.width];
-        erosion[index]            = (geologic_index + depth) % 20183;
+        const auto geologic_index = [&] -> usize {
+            if (index == 0 or index == cave.target) { return 0; }
+            if (row == 0) { return column * 16807; }
+            if (column == 0) { return row * 48271; }
+            return erosion.at(index - 1) * erosion.at(index - cave.width);
+        }();
+        erosion.at(index) = (geologic_index + depth) % 20183;
     });
     cave.types = erosion
                | std::views::transform([](const usize level) { return static_cast<u8>(level % 3); })
@@ -63,7 +65,7 @@ struct Cave {
     const auto edges = [&](const usize node, const auto& add) {
         const auto region = node / 3;
         const auto tool   = node % 3;
-        const auto other  = 3 - tool - cave.types[region]; // the other tool fitting the region
+        const auto other  = 3 - tool - cave.types.at(region); // the other tool fitting the region
         add((region * 3) + other, 7);
         const auto column = region % cave.width;
         const auto moves  = std::array{
@@ -73,11 +75,11 @@ struct Cave {
             region + cave.width < cave.types.size() ? region + cave.width : region,
         };
         std::ranges::for_each(moves, [&](const usize next) {
-            if (next != region and cave.types[next] != tool) { add((next * 3) + tool, 1); }
+            if (next != region and cave.types.at(next) != tool) { add((next * 3) + tool, 1); }
         });
     };
     const auto target = (cave.target * 3) + 1;
-    return dijkstra(cave.types.size() * 3, edges, 1, target).at(target);
+    return dijkstra_costs(cave.types.size() * 3, edges, {1}).at(target);
 }
 
 namespace tests {

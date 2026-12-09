@@ -13,10 +13,11 @@ template <std::integral T>
 [[nodiscard]] constexpr auto number_text(const T value) -> std::string {
     auto text = std::string{};
     auto rest = value < 0 ? -static_cast<i64>(value) : static_cast<i64>(value);
-    do {
+    if (rest == 0) { text.push_back('0'); }
+    while (rest != 0) {
         text.push_back(static_cast<char>('0' + (rest % 10)));
         rest /= 10;
-    } while (rest != 0);
+    }
     if (value < 0) { text.push_back('-'); }
     std::ranges::reverse(text);
     return text;

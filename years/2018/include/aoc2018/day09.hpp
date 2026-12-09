@@ -22,20 +22,21 @@ namespace aoc::y2018::day09 {
     auto scores   = std::vector<Result>(players);
     std::ranges::for_each(std::views::iota(u32{1}, last + 1), [&](const u32 marble) {
         if (marble % 23 == 0) {
-            const auto removed
-                = previous[previous[previous[previous[previous[previous[previous[current]]]]]]];
-            next[previous[removed]]   = next[removed];
-            previous[next[removed]]   = previous[removed];
-            current                   = next[removed];
-            scores[marble % players] += marble + removed;
+            const auto removed             = previous.at(previous.at(
+                previous.at(previous.at(previous.at(previous.at(previous.at(current)))))
+            ));
+            next.at(previous.at(removed))  = next.at(removed);
+            previous.at(next.at(removed))  = previous.at(removed);
+            current                        = next.at(removed);
+            scores.at(marble % players)   += marble + removed;
         } else {
-            const auto left  = next[current];
-            const auto right = next[left];
-            next[left]       = marble;
-            previous[right]  = marble;
-            next[marble]     = right;
-            previous[marble] = left;
-            current          = marble;
+            const auto left     = next.at(current);
+            const auto right    = next.at(left);
+            next.at(left)       = marble;
+            previous.at(right)  = marble;
+            next.at(marble)     = right;
+            previous.at(marble) = left;
+            current             = marble;
         }
     });
     return std::ranges::max(scores);

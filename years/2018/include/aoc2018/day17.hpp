@@ -32,7 +32,7 @@ struct Ground {
     [[nodiscard]] constexpr auto
     at(const isize x,
        const isize y) -> char& {
-        return cells.at(usize((y * width) + x - left));
+        return cells.at(static_cast<usize>((y * width) + x - left));
     }
 };
 
@@ -41,8 +41,8 @@ struct Ground {
                      | std::views::transform([](const std::string_view line) {
                            const auto values = integers<isize>(line);
                            return line.starts_with('x')
-                                    ? Vein{values.at(0), values.at(0), values.at(1), values.at(2)}
-                                    : Vein{values.at(1), values.at(2), values.at(0), values.at(0)};
+                                    ? Vein{.x_min = values.at(0), .x_max = values.at(0), .y_min = values.at(1), .y_max = values.at(2)}
+                                    : Vein{.x_min = values.at(1), .x_max = values.at(2), .y_min = values.at(0), .y_max = values.at(0)};
                        })
                      | std::ranges::to<std::vector>();
     const auto left   = std::ranges::min(veins | std::views::transform(&Vein::x_min)) - 1;
@@ -53,7 +53,7 @@ struct Ground {
               .width  = right - left + 1,
               .top    = std::ranges::min(veins | std::views::transform(&Vein::y_min)),
               .bottom = bottom,
-              .cells  = std::string(usize((right - left + 1) * (bottom + 1)), '.'),
+              .cells  = std::string(static_cast<usize>((right - left + 1) * (bottom + 1)), '.'),
     };
     std::ranges::for_each(veins, [&](const Vein& vein) {
         std::ranges::for_each(
@@ -71,6 +71,7 @@ struct Ground {
     return cell == '#' or cell == '~';
 }
 
+// NOLINTBEGIN(misc-no-recursion,bugprone-easily-swappable-parameters)
 // Last x reached spreading from `x` in `direction` on row `y`
 [[nodiscard]] constexpr auto spread_end(
     Ground&     ground,
@@ -78,14 +79,44 @@ struct Ground {
     const isize y,
     const isize direction
 ) -> isize {
-    return *std::ranges::find_if(
-               std::views::iota(isize{0}),
-               [&](const isize step) {
-                   const auto at = x + (step * direction);
-                   return ground.at(at + direction, y) == '#' or not is_solid(ground.at(at, y + 1));
-               }
-           ) * direction
+    return (*std::ranges::find_if(
+                std::views::iota(isize{0}),
+                [&](const isize step) {
+                    const auto at = x + (step * direction);
+                    return ground.at(at + direction, y) == '#'
+                        or not is_solid(ground.at(at, y + 1));
+                }
+            )
+            * direction)
          + x;
+}
+
+constexpr auto flow(
+    Ground& ground,
+    isize   x,
+    isize   y
+) -> void;
+
+// Water spreading on row y from x, over clay or settled water
+constexpr auto spread(
+    Ground&     ground,
+    const isize x,
+    const isize y
+) -> void {
+    const auto first   = spread_end(ground, x, y, -1);
+    const auto last    = spread_end(ground, x, y, 1);
+    const auto settled = ground.at(first - 1, y) == '#' and ground.at(last + 1, y) == '#';
+    std::ranges::for_each(std::views::iota(first, last + 1), [&](const isize at) {
+        ground.at(at, y) = settled ? '~' : '|';
+    });
+    if (settled) { return; }
+    // Falls over the open ends, then spreads again if they filled up
+    const auto filled = std::ranges::any_of(std::array{first, last}, [&](const isize end) {
+        if (is_solid(ground.at(end, y + 1)) or ground.at(end, y + 1) == '|') { return false; }
+        flow(ground, end, y + 1);
+        return is_solid(ground.at(end, y + 1));
+    });
+    if (filled) { spread(ground, x, y); }
 }
 
 // Water falling into (x, y)
@@ -97,24 +128,10 @@ constexpr auto flow(
     ground.at(x, y) = '|';
     if (y == ground.bottom) { return; }
     if (ground.at(x, y + 1) == '.') { flow(ground, x, y + 1); }
-    if (not is_solid(ground.at(x, y + 1))) { return; }
-    repeat_until([&] {
-        const auto first   = spread_end(ground, x, y, -1);
-        const auto last    = spread_end(ground, x, y, 1);
-        const auto settled = ground.at(first - 1, y) == '#' and ground.at(last + 1, y) == '#';
-        std::ranges::for_each(std::views::iota(first, last + 1), [&](const isize at) {
-            ground.at(at, y) = settled ? '~' : '|';
-        });
-        if (settled) { return true; }
-        // Falls over the open ends, then spreads again if they filled up
-        return std::ranges::none_of(std::array{first, last}, [&](const isize end) {
-            if (is_solid(ground.at(end, y + 1)) or ground.at(end, y + 1) == '|') { return false; }
-            flow(ground, end, y + 1);
-            return is_solid(ground.at(end, y + 1));
-        });
-    });
+    if (is_solid(ground.at(x, y + 1))) { spread(ground, x, y); }
 }
 
+// NOLINTEND(misc-no-recursion,bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto fill(const std::string_view input) -> Ground {
     auto ground = parse_input(input);
     flow(ground, 500, 0);

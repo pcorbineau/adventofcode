@@ -62,7 +62,7 @@ struct Sample {
     auto candidates = std::array<u32, 16>{};
     candidates.fill(0xFFFFU);
     std::ranges::for_each(parse_samples(input), [&](const Sample& sample) {
-        candidates.at(usize(sample.instruction.front())) &= sample.candidates();
+        candidates.at(static_cast<usize>(sample.instruction.front())) &= sample.candidates();
     });
     // Opcodes with a single candidate rule it out for the others
     repeat_until([&] {
@@ -79,17 +79,19 @@ struct Sample {
             return std::has_single_bit(bits);
         });
     });
-    const auto program = integers<Result>(input.substr(input.find("\n\n\n")));
     return std::ranges::fold_left(
-               program | std::views::chunk(4),
+               lines(input.substr(input.find("\n\n\n"))),
                Registers{},
-               [&](const Registers& registers, const auto chunk) {
-                   const auto opcode = candidates.at(usize(chunk[0]));
+               [&](const Registers& registers, const std::string_view line) {
+                   const auto chunk  = integers<Result>(line);
+                   const auto opcode = candidates.at(static_cast<usize>(chunk.at(0)));
                    return execute(
-                       {.opcode = usize(std::countr_zero(opcode)),
-                        .a      = chunk[1],
-                        .b      = chunk[2],
-                        .c      = chunk[3]},
+                       {
+                           .opcode = static_cast<usize>(std::countr_zero(opcode)),
+                           .a      = chunk.at(1),
+                           .b      = chunk.at(2),
+                           .c      = chunk.at(3),
+                       },
                        registers
                    );
                }

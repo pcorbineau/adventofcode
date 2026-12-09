@@ -15,6 +15,7 @@ namespace aoc::y2018::day11 {
 inline constexpr auto grid_size = isize{300};
 inline constexpr auto stride    = grid_size + 1;
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto power_level(
     const isize x,
     const isize y,
@@ -24,20 +25,22 @@ inline constexpr auto stride    = grid_size + 1;
     return ((((rack_id * y) + serial) * rack_id) / 100 % 10) - 5;
 }
 
+// NOLINTEND(bugprone-easily-swappable-parameters)
 // Summed-area table: entry (x, y) holds the power of the cells up to (x, y), 1-indexed
 [[nodiscard]] constexpr auto summed_area(const isize serial) -> std::vector<isize> {
-    auto table = std::vector<isize>(usize(stride * stride));
+    auto table = std::vector<isize>(static_cast<usize>(stride * stride));
     std::ranges::for_each(
         std::views::cartesian_product(
             std::views::iota(isize{1}, stride),
             std::views::iota(isize{1}, stride)
         ),
         [&](const auto& cell) {
-            const auto [y, x]              = cell;
-            table[usize((y * stride) + x)] = power_level(x, y, serial)
-                                           + table[usize(((y - 1) * stride) + x)]
-                                           + table[usize((y * stride) + x - 1)]
-                                           - table[usize(((y - 1) * stride) + x - 1)];
+            const auto [y, x] = cell;
+            table.at(static_cast<usize>((y * stride) + x))
+                = power_level(x, y, serial)
+                + table.at(static_cast<usize>(((y - 1) * stride) + x))
+                + table.at(static_cast<usize>((y * stride) + x - 1))
+                - table.at(static_cast<usize>(((y - 1) * stride) + x - 1));
         }
     );
     return table;
@@ -59,18 +62,25 @@ struct Square {
     std::ranges::for_each(sizes, [&](const isize size) {
         const auto last = stride - size;
         std::ranges::for_each(std::views::iota(isize{0}, last), [&](const isize top) {
-            const auto above = usize(top * stride);
-            const auto below = usize((top + size) * stride);
-            const auto width = usize(size);
-            std::ranges::for_each(std::views::iota(usize{0}, usize(last)), [&](const usize left) {
-                const auto power = table[below + left + width]
-                                 - table[below + left]
-                                 - table[above + left + width]
-                                 + table[above + left];
-                if (power > best.power) {
-                    best = {.power = power, .x = isize(left) + 1, .y = top + 1, .size = size};
+            const auto above = static_cast<usize>(top * stride);
+            const auto below = static_cast<usize>((top + size) * stride);
+            const auto width = static_cast<usize>(size);
+            std::ranges::for_each(
+                std::views::iota(usize{0}, static_cast<usize>(last)),
+                [&](const usize left) {
+                    const auto power = table.at(below + left + width)
+                                     - table.at(below + left)
+                                     - table.at(above + left + width)
+                                     + table.at(above + left);
+                    if (power > best.power) {
+                        best
+                            = {.power = power,
+                               .x     = static_cast<isize>(left) + 1,
+                               .y     = top + 1,
+                               .size  = size};
+                    }
                 }
-            });
+            );
         });
     });
     return best;

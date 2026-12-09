@@ -13,29 +13,31 @@ namespace aoc::y2018::day14 {
 
 // Scores live in a preallocated buffer: the hot loop avoids push_back
 struct Scoreboard {
-    std::vector<u8> scores = std::vector<u8>(1U << 16U);
+    std::vector<u8> scores = std::vector<u8>(64);
     usize           size   = 2;
     usize           first  = 0;
     usize           second = 1;
 
     constexpr Scoreboard() {
-        scores[0] = 3;
-        scores[1] = 7;
+        scores.at(0) = 3;
+        scores.at(1) = 7;
     }
 
     // Adds the next recipes, returns the sum of their parents
     constexpr auto step() -> usize {
         if (size + 2 > scores.size()) { scores.resize(scores.size() * 2); }
-        const auto total = usize{scores[first]} + scores[second];
+        const usize first_score  = scores.at(first);
+        const usize second_score = scores.at(second);
+        const auto  total        = first_score + second_score;
         if (total >= 10) {
-            scores[size] = 1;
+            scores.at(size) = 1;
             ++size;
         }
-        scores[size] = static_cast<u8>(total % 10);
+        scores.at(size) = static_cast<u8>(total % 10);
         ++size;
-        first += 1U + scores[first];
+        first += 1 + first_score;
         if (first >= size) { first %= size; }
-        second += 1U + scores[second];
+        second += 1 + second_score;
         if (second >= size) { second %= size; }
         return total;
     }
