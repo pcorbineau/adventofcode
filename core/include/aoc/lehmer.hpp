@@ -12,8 +12,8 @@ struct Lehmer {
     u64 factor;
 
     constexpr auto next() noexcept -> u64 {
-        const auto product = value * factor;
-        value              = (product & modulus) + (product >> 31U);
+        const auto next_value = value * factor;
+        value                 = (next_value & modulus) + (next_value >> 31U);
         if (value >= modulus) { value -= modulus; }
         return value;
     }
