@@ -1,0 +1,18 @@
+#include <aoc2023/day25.hpp>
+
+#include <catch2/catch_test_macros.hpp>
+
+using namespace aoc;
+using namespace aoc::y2023;
+using namespace aoc::y2023::day25;
+
+static_assert(part1(tests::input) == tests::expected_result_p1);
+
+TEST_CASE("day25 : part1", "[day25]") {
+    CHECK(part1(tests::input) == tests::expected_result_p1);
+}
+
+// Puzzle input exceeds constexpr limits: runtime only
+TEST_CASE("day25 : puzzle input", "[day25][input]") {
+    CHECK(part1(inputs::day25) == tests::puzzle_expected_p1);
+}
