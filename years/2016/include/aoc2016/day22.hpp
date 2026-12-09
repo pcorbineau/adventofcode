@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/graph.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc/point.hpp>
 #include <aoc2016/inputs/day22.hpp>
 
@@ -59,9 +60,7 @@ struct Node {
     const auto empty     = *std::ranges::find(nodes, 0, &Node::used);
     const auto neighbors = [&](const usize node) {
         const auto from = grid.at(node).position;
-        return std::to_array<Point<i64>>(
-                   {{.x = 1, .y = 0}, {.x = -1, .y = 0}, {.x = 0, .y = 1}, {.x = 0, .y = -1}}
-               )
+        return orthogonal
              | std::views::transform([&](const Point<i64> offset) { return from + offset; })
              | std::views::filter([&](const Point<i64> to) {
                    return to.x >= 0

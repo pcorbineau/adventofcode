@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
+#include <aoc/manhattan.hpp>
 #include <aoc/point.hpp>
 #include <aoc2016/inputs/day01.hpp>
 
@@ -27,12 +28,8 @@ namespace aoc::y2016::day01 {
     return visited;
 }
 
-[[nodiscard]] constexpr auto distance(const Point<i64> point) -> Result {
-    return std::max(point.x, -point.x) + std::max(point.y, -point.y);
-}
-
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return distance(walk(input).back());
+    return manhattan(walk(input).back());
 }
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
@@ -47,7 +44,7 @@ namespace aoc::y2016::day01 {
         const auto index = static_cast<usize>(((point.y - min_y) * width) + point.x - min_x);
         return std::exchange(seen.at(index), 1) == 1;
     });
-    return distance(*twice);
+    return manhattan(*twice);
 }
 
 namespace tests {

@@ -2,6 +2,7 @@
 #include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc2016/inputs/day24.hpp>
 
 #include <algorithm>
@@ -19,16 +20,12 @@ inline constexpr auto wall = '#';
 [[nodiscard]] constexpr auto distances(const Grid& grid) -> std::vector<std::vector<i32>> {
     const auto neighbors = [&](const usize node) {
         const auto from = grid.point_of(static_cast<isize>(node));
-        return std::to_array<Point<isize>>(
-                   {{.x = 1, .y = 0}, {.x = -1, .y = 0}, {.x = 0, .y = 1}, {.x = 0, .y = -1}}
-               )
+        return orthogonal
              | std::views::transform([&](const Point<isize> offset) { return from + offset; })
              | std::views::filter([&](const Point<isize> to) {
                    return grid.contains(to) and grid.at(to) != wall;
                })
-             | std::views::transform([&](const Point<isize> to) {
-                   return static_cast<usize>((to.y * grid.width) + to.x);
-               })
+             | std::views::transform([&](const Point<isize> to) { return cell_index(grid, to); })
              | std::ranges::to<std::vector>();
     };
     auto locations = std::views::iota(usize{0}, grid.cells.size())

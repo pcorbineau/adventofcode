@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/graph.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc/point.hpp>
 #include <aoc2016/inputs/day13.hpp>
 
@@ -30,9 +31,7 @@ inline constexpr auto size = i64{64};
     const auto neighbors = [&](const usize node) {
         const auto from
             = Point<i64>{.x = static_cast<i64>(node) % size, .y = static_cast<i64>(node) / size};
-        return std::to_array<Point<i64>>(
-                   {{.x = 1, .y = 0}, {.x = -1, .y = 0}, {.x = 0, .y = 1}, {.x = 0, .y = -1}}
-               )
+        return orthogonal
              | std::views::transform([&](const Point<i64> offset) { return from + offset; })
              | std::views::filter([&](const Point<i64> to) {
                    return to.x >= 0
