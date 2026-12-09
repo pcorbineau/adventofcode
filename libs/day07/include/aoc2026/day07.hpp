@@ -46,7 +46,7 @@ using InstructionList = std::vector<Instruction>;
     return parse_integer<i32>(str);
 }
 
-// Parses "X,Y" coordinates, accepting an explicit '+' sign.
+// "X,Y" with optional '+' signs
 [[nodiscard]] constexpr auto parse_point(const std::string_view coords) -> Point<i32> {
     const auto comma = coords.find(',');
     if (comma == std::string_view::npos) { return {}; }
@@ -56,7 +56,7 @@ using InstructionList = std::vector<Instruction>;
     };
 }
 
-// Lines that match none of the known forms parse to an empty Instruction, which is ignored.
+// Unknown forms parse to an empty, ignored, Instruction
 [[nodiscard]] constexpr auto parse_line(std::string_view line) -> Instruction {
     line              = strip(line);
     const auto id_end = line.find(" is ");
@@ -95,21 +95,19 @@ using InstructionList = std::vector<Instruction>;
     return {};
 }
 
-// Values below this are treated as zero, to absorb floating point rounding errors. An absolute
-// threshold is fine here: coefficients are small fractions and coordinates are around 1e4.
+// Absolute tolerance: coefficients are small fractions, coordinates around 1e4
 inline constexpr auto zero_epsilon = 1e-9;
 
 [[nodiscard]] constexpr auto is_zero(const f64 value) noexcept -> bool {
     return -zero_epsilon < value and value < zero_epsilon;
 }
 
-// std::lround is not usable in constant expressions with every compiler.
+// Halves away from zero; std::lround is not constexpr everywhere
 [[nodiscard]] constexpr auto round_to_i32(const f64 value) noexcept -> i32 {
     return static_cast<i32>(value < 0.0 ? value - 0.5 : value + 0.5);
 }
 
-// A linear equation: sum(coefficient * location) == constant, solved for x and y at once
-// since every instruction uses the same coefficients on both axes.
+// sum(coefficient * location) == constant, on both axes at once
 struct Equation {
     std::vector<std::pair<usize, f64>> terms;
     Point<f64>                         constant{};
@@ -146,7 +144,7 @@ struct Equation {
     }
 };
 
-// An equation fully reduced against every other pivot, where var has coefficient 1.
+// Fully reduced equation where `var` has coefficient 1
 struct Pivot {
     usize    var;
     Equation equation;
@@ -156,7 +154,7 @@ struct EquationSystem {
     std::vector<std::string> names;
     std::vector<Equation>    equations;
 
-    [[nodiscard]] constexpr auto index_of(const std::string_view name) -> usize {
+    [[nodiscard]] constexpr auto variable(const std::string_view name) -> usize {
         const auto it = std::ranges::find(names, name);
         if (it != names.end()) { return static_cast<usize>(it - names.begin()); }
         names.emplace_back(name);
@@ -165,7 +163,7 @@ struct EquationSystem {
 
     constexpr void add(const Instruction& instruction) {
         if (instruction.id.empty()) { return; }
-        const auto self = index_of(instruction.id);
+        const auto self = variable(instruction.id);
         if (const auto* exact = std::get_if<ExactLocation>(&instruction.location)) {
             // self = location
             equations.push_back({
@@ -178,17 +176,17 @@ struct EquationSystem {
         } else if (const auto* offset = std::get_if<OffsetLocation>(&instruction.location)) {
             // self - reference = offset
             equations.push_back({
-                .terms    = {{self, 1.0}, {index_of(offset->reference_id), -1.0}},
+                .terms    = {{self, 1.0}, {variable(offset->reference_id), -1.0}},
                 .constant = {
                     .x = static_cast<f64>(offset->offset.x),
                     .y = static_cast<f64>(offset->offset.y),
                 },
             });
         } else if (const auto* between = std::get_if<BetweenLocation>(&instruction.location)) {
-            // 2 * self - id1 - id2 = 0, built with subtract so repeated names are merged
+            // 2 * self - id1 - id2 = 0, merging repeated names
             Equation equation{.terms = {{self, 2.0}}, .constant = {}};
-            equation.subtract(1.0, {.terms = {{index_of(between->id1), 1.0}}, .constant = {}});
-            equation.subtract(1.0, {.terms = {{index_of(between->id2), 1.0}}, .constant = {}});
+            equation.subtract(1.0, {.terms = {{variable(between->id1), 1.0}}, .constant = {}});
+            equation.subtract(1.0, {.terms = {{variable(between->id2), 1.0}}, .constant = {}});
             equations.push_back(std::move(equation));
         }
     }
@@ -200,13 +198,12 @@ struct EquationSystem {
     std::ranges::for_each(equations, [&pivots](Equation& equation) {
         std::ranges::for_each(pivots, [&equation](const Pivot& pivot) {
             const auto factor = equation.coefficient(pivot.var);
-            if (!is_zero(factor)) { equation.subtract(factor, pivot.equation); }
+            if (not is_zero(factor)) { equation.subtract(factor, pivot.equation); }
         });
-        // Nothing left: a duplicate definition that adds no information. The input is assumed
-        // consistent, so a contradicting one (0 = non-zero constant) is ignored too.
+        // Redundant definition (input is assumed consistent)
         if (equation.terms.empty()) { return; }
 
-        // Partial pivoting on the largest coefficient keeps rounding errors small.
+        // Largest coefficient as pivot limits rounding errors
         const auto [var, coef]
             = *std::ranges::max_element(equation.terms, {}, [](const auto& term) {
                   return term.second < 0.0 ? -term.second : term.second;
@@ -214,16 +211,15 @@ struct EquationSystem {
         equation.divide(coef);
         std::ranges::for_each(pivots, [&equation, var](Pivot& pivot) {
             const auto factor = pivot.equation.coefficient(var);
-            if (!is_zero(factor)) { pivot.equation.subtract(factor, equation); }
+            if (not is_zero(factor)) { pivot.equation.subtract(factor, equation); }
         });
         pivots.push_back({.var = var, .equation = std::move(equation)});
     });
     return pivots;
 }
 
-// Some locations (like X) are never defined directly and only appear on the right-hand side,
-// and some are defined several times, so following instructions forward is not enough. Treat
-// every instruction as a linear equation and solve the whole system instead.
+// Locations may be defined several times or only referenced (like X): solve
+// all instructions as one linear system. {} when `id` is undetermined.
 [[nodiscard]] constexpr auto solve(
     const std::string_view id,
     const InstructionList& instructions

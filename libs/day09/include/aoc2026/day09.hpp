@@ -16,19 +16,11 @@
 
 namespace aoc2026::day09 {
 
-// Every tile of the mainboard; bit `i` of `Shapes` stands for `tiles[i]`
+// Bit `i` of `Shapes` stands for `tiles[i]`
 inline constexpr std::string_view tiles = "|-F7LJ#";
 
-// Base print time of each tile, in microseconds
-inline constexpr std::array<Result, tiles.size()> base_print_times{
-    2,
-    3,
-    5,
-    7,
-    11,
-    13,
-    0,
-};
+// In microseconds
+inline constexpr std::array<Result, tiles.size()> base_print_times{2, 3, 5, 7, 11, 13, 0};
 
 // Set of tiles a position can still be
 using Shapes = u32;
@@ -42,7 +34,7 @@ using Shapes = u32;
 inline constexpr Shapes any_trace   = shapes_of("|-F7LJ");
 inline constexpr Shapes obstruction = shapes_of("#");
 
-// A move to an adjacent tile, with the traces linking the two tiles together
+// Move to an adjacent tile
 struct Step {
     Point<isize> offset;
     Shapes       outgoing; // traces of the current tile connecting towards the step
@@ -76,7 +68,7 @@ inline constexpr std::array steps{
 }
 
 [[nodiscard]] constexpr auto is_known_trace(const Shapes shapes) noexcept -> bool {
-    return is_known(shapes) && shapes != obstruction;
+    return is_known(shapes) and shapes != obstruction;
 }
 
 [[nodiscard]] constexpr auto tile_of(const Shapes shapes) noexcept -> usize {
@@ -100,13 +92,12 @@ struct Mainboard {
         return shapes.at(static_cast<usize>(position));
     }
 
-    // Adjacent position one `step` away, if it is on the board
     [[nodiscard]] constexpr auto neighbour(
         const isize position,
         const Step& step
     ) const -> std::optional<isize> {
         const auto next = Point<isize>{.x = position % width, .y = position / width} + step.offset;
-        if (next.x < 0 || next.y < 0 || next.x >= width || next.y >= height) {
+        if (next.x < 0 or next.y < 0 or next.x >= width or next.y >= height) {
             return std::nullopt;
         }
         return (next.y * width) + next.x;
@@ -127,7 +118,7 @@ struct Mainboard {
     };
 }
 
-// Mainboard drawn like the puzzle, with '.' for traces that aren't known yet
+// '.' for unknown traces
 [[nodiscard]] constexpr auto to_string(const Mainboard& board) -> std::string {
     return (board.shapes
             | std::views::transform([](const Shapes shapes) {
@@ -139,7 +130,7 @@ struct Mainboard {
          + '\n';
 }
 
-// Keeps the `shapes` whose link through `step` can be matched by the `neighbour`
+// Keeps the `shapes` whose link through `step` the `neighbour` can match
 [[nodiscard]] constexpr auto narrow(
     const Shapes shapes,
     const Step&  step,
@@ -150,15 +141,14 @@ struct Mainboard {
     return shapes & ((can_link ? step.outgoing : 0U) | (can_avoid ? ~step.outgoing : 0U));
 }
 
-// Narrows the neighbours of each `pending` position until nothing changes.
-// Returns false if some position is left without any possible shape.
+// Propagates constraints from `pending` positions; false on a contradiction
 [[nodiscard]] constexpr auto deduce(
     Mainboard&         board,
     std::vector<isize> pending
 ) -> bool {
     bool consistent = true;
     repeat_until([&] {
-        if (pending.empty() || !consistent) { return true; }
+        if (pending.empty() or not consistent) { return true; }
         const auto position = pending.back();
         pending.pop_back();
         std::ranges::for_each(steps, [&](const Step& step) {
@@ -166,7 +156,7 @@ struct Mainboard {
             const auto target = other.value_or(position);
             const auto shapes = other ? narrow(board.at(target), reversed(step), board.at(position))
                                       : narrow(board.at(position), step, obstruction);
-            consistent        = consistent && shapes != 0;
+            consistent        = consistent and shapes != 0;
             if (shapes != board.at(target)) {
                 board.at(target) = shapes;
                 pending.push_back(target);
@@ -177,20 +167,20 @@ struct Mainboard {
     return consistent;
 }
 
-// Part 1: every damaged trace that could only possibly be a single shape
+// Every trace that can only be one shape
 [[nodiscard]] constexpr auto deduced(Mainboard board) -> Mainboard {
     std::ignore = deduce(board, board.positions() | std::ranges::to<std::vector>());
     return board;
 }
 
-// True if known traces already close a loop that leaves other traces outside
+// Known traces close a loop leaving other traces outside
 [[nodiscard]] constexpr auto has_partial_loop(const Mainboard& board) -> bool {
     const auto traces
         = std::ranges::count_if(board.shapes, [](Shapes s) { return s != obstruction; });
     std::vector visited(board.shapes.size(), false);
 
     return std::ranges::any_of(board.positions(), [&](const isize start) {
-        if (visited.at(static_cast<usize>(start)) || !is_known_trace(board.at(start))) {
+        if (visited.at(static_cast<usize>(start)) or not is_known_trace(board.at(start))) {
             return false;
         }
         std::optional<isize> previous;
@@ -202,25 +192,25 @@ struct Mainboard {
             ++length;
             const auto step = *std::ranges::find_if(steps, [&](const Step& s) {
                 return (board.at(current) & s.outgoing) != 0
-                    && board.neighbour(current, s) != previous;
+                   and board.neighbour(current, s) != previous;
             });
             const auto next = board.neighbour(current, step);
             closed          = next == start;
             if (closed
-                || !next
-                || !is_known_trace(board.at(*next))
-                || visited.at(static_cast<usize>(*next))) {
+                or not next
+                or not is_known_trace(board.at(*next))
+                or visited.at(static_cast<usize>(*next))) {
                 return true;
             }
             previous = current;
             current  = *next;
             return false;
         });
-        return closed && length != traces;
+        return closed and length != traces;
     });
 }
 
-// Part 2: guesses the remaining damaged traces until they form a single closed loop
+// Backtracking until every trace is known and forms a single loop
 [[nodiscard]] constexpr auto repaired(Mainboard board) -> std::optional<Mainboard> {
     std::vector<Mainboard>   candidates{std::move(board)};
     std::optional<Mainboard> solution;
@@ -231,7 +221,7 @@ struct Mainboard {
         if (has_partial_loop(current)) { return false; }
 
         auto unknown = current.positions()
-                     | std::views::filter([&](isize p) { return !is_known(current.at(p)); });
+                     | std::views::filter([&](isize p) { return not is_known(current.at(p)); });
         if (std::ranges::empty(unknown)) {
             solution = std::move(current);
             return true;
@@ -256,7 +246,6 @@ struct Mainboard {
     return 1 + y + (1000 * x);
 }
 
-// Total print time of the known traces
 [[nodiscard]] constexpr auto print_time(const Mainboard& board) -> Result {
     return sum(
         board.positions()

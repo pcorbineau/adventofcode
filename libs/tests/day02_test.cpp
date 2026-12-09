@@ -16,7 +16,7 @@ static_assert(part2(tests::input_2_3) == tests::expected_result_p2_3);
 static_assert(part2(tests::input_2_4) == tests::expected_result_p2_4);
 
 static_assert(part1(inputs::day02) == tests::puzzle_expected_p1);
-// part2 on the puzzle input exceeds clang's default constexpr step limit: runtime only.
+// part2 puzzle input exceeds clang's constexpr limits: runtime only
 
 TEST_CASE("day02 : part1", "[day02]") {
     CHECK(part1(tests::input_1_1) == tests::expected_result_p1_1);

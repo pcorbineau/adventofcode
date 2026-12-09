@@ -14,16 +14,13 @@
 
 namespace aoc2026::day06 {
 
-// The manual describes an undirected graph shaped like a square grid. Each line
-// lists one light and some of its neighbours; the union of all lines gives
-// every wire. Part 1 asks for the light in the middle of that grid, and part 2
-// asks where a specific light ends up once the grid is oriented.
+// The manual is an undirected square grid graph; each line lists a light and
+// some of its neighbours.
 
 using LightId     = u16;
 using Coordinates = Point<i32>;
 
-// One non-empty line of the manual: the light ID before the dash, followed by
-// every light directly wired to it.
+// "light-neighbor,neighbor,..."
 struct WireList {
     LightId              light;
     std::vector<LightId> neighbors;
@@ -44,9 +41,9 @@ struct WireList {
 }
 
 struct GridGraph {
-    // Indexed by light ID. IDs that never appear in the manual stay empty.
+    // Indexed by light ID; IDs absent from the manual stay empty
     std::vector<std::vector<LightId>> neighbors_by_light;
-    // Light IDs are not necessarily contiguous: sorted IDs of the lights present.
+    // Sorted IDs of the lights present (not contiguous)
     std::vector<LightId>              lights;
 
     [[nodiscard]] constexpr auto distances_from(const LightId source) const -> std::vector<i32> {
@@ -72,8 +69,7 @@ struct GridGraph {
     if (graph.lights.empty()) { return graph; }
 
     graph.neighbors_by_light.resize(static_cast<usize>(graph.lights.back()) + 1);
-    // Connections are undirected: add the wire in both directions. The
-    // contains check keeps the degree correct if an edge is listed twice.
+    // Undirected, without duplicates: corners are found by their degree of 2
     const auto connect = [&graph](const LightId from, const LightId to) {
         auto& neighbors = graph.neighbors_by_light.at(from);
         if (not std::ranges::contains(neighbors, to)) { neighbors.push_back(to); }
@@ -87,9 +83,7 @@ struct GridGraph {
     return graph;
 }
 
-// In an odd-sized square grid the middle light is the graph centre: the unique
-// light whose greatest distance to any other light (its eccentricity) is as
-// small as possible.
+// The middle light minimises the greatest distance to any other light
 [[nodiscard]] constexpr auto find_middle_light(const GridGraph& graph) -> LightId {
     const auto eccentricity_and_light = [&graph](const LightId light) {
         return std::pair{std::ranges::max(graph.distances_from(light)), light};
@@ -97,7 +91,6 @@ struct GridGraph {
     return std::ranges::min(graph.lights | std::views::transform(eccentricity_and_light)).second;
 }
 
-// Part 1: the ID of the light exactly in the middle of the grid.
 [[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
     return find_middle_light(build_grid_graph(parse_input(input)));
 }
@@ -145,7 +138,7 @@ struct Placement {
     return apply_orientation(placement.orientation, point) + placement.translation;
 }
 
-// A light and the coordinates it must end up at.
+// Light pinned to its final coordinates
 struct Anchor {
     LightId     light;
     Coordinates target;
@@ -153,9 +146,8 @@ struct Anchor {
 
 using OrientationPins = std::array<Anchor, 3>;
 
-// Assigns lattice coordinates to every light, up to a rotation or reflection.
-// Two adjacent corners give the axes: with the origin at (0, 0), a light's
-// distances to those corners invert to its (row, column) position.
+// Lattice coordinates of every light, up to a rotation or reflection: the
+// distances to two adjacent corners give each light's position.
 [[nodiscard]] constexpr auto build_lattice_coordinates(const GridGraph& graph)
     -> std::vector<Coordinates> {
     const auto corners = graph.lights
@@ -186,8 +178,7 @@ using OrientationPins = std::array<Anchor, 3>;
          | std::ranges::to<std::vector>();
 }
 
-// The three pinned lights determine exactly one rotation/reflection and
-// translation. Trying all eight symmetries avoids any orientation case analysis.
+// The only symmetry and translation moving every pin onto its target
 [[nodiscard]] constexpr auto find_placement(
     const std::vector<Coordinates>& coordinates,
     const OrientationPins&          pins
@@ -213,8 +204,7 @@ using OrientationPins = std::array<Anchor, 3>;
     return *it;
 }
 
-// Locates `target_light` after rotating/flipping and translating the grid so
-// that the three pinned lights land on their requested coordinates.
+// Where `target_light` lands once the grid is placed onto the pins
 [[nodiscard]] constexpr auto locate_light(
     std::string_view       input,
     LightId                target_light,
@@ -232,13 +222,17 @@ inline constexpr auto puzzle_orientation_pins = OrientationPins{
     Anchor{.light = 3, .target = Coordinates{.x = 56, .y = 35}},
 };
 
-// Part 2: coordinates of light 2026 once the grid is correctly oriented.
 [[nodiscard]] constexpr auto part2(std::string_view input) -> Coordinates {
     return locate_light(input, 2026, puzzle_orientation_pins)
         .value_or(Coordinates{.x = -1, .y = -1});
 }
 
 namespace tests {
+// Untangled:  4--9--2
+//             |  |  |
+//             1--6--5
+//             |  |  |
+//             3--8--7
 inline constexpr auto input = R"(7-8
 6-9,8
 1-4,6
@@ -263,14 +257,3 @@ inline constexpr auto puzzle_expected_p2 = Coordinates{.x = 27, .y = 54};
 } // namespace tests
 
 } // namespace aoc2026::day06
-
-// The example manual untangles into this 3x3 grid:
-//
-//   4--9--2
-//   |  |  |
-//   1--6--5
-//   |  |  |
-//   3--8--7
-//
-// The middle light is 6. It is the only light at distance 2 from all four
-// corners, i.e. the light with the smallest eccentricity in the graph.

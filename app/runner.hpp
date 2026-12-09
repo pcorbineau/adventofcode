@@ -49,14 +49,13 @@ using Result = std::expected<T, RunnerError>;
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
 
     std::ifstream file(input_file);
-    if (!file.is_open()) { return std::unexpected{RunnerError::InputNotFound}; }
+    if (not file.is_open()) { return std::unexpected{RunnerError::InputNotFound}; }
     return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
 enum class Part : aoc2026::u8 { One = 1, Two = 2 };
 
-// Primary template: any day without a dedicated specialization is
-// unimplemented.
+// Days without AOC_DAY
 template <Day N>
 struct Solver {
     auto operator()(
@@ -67,8 +66,8 @@ struct Solver {
     }
 };
 
-// Registers a day: AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2.
-// A macro is needed to splice the namespace name.
+// AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2 (a macro to
+// splice the namespace name)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define AOC_DAY(N, NS)                                                                             \
     template <>                                                                                    \
@@ -87,8 +86,7 @@ using SolverFn = std::string (*)(
     std::string_view
 );
 
-// Variable template so it is only instantiated where it is used (in main),
-// after every AOC_DAY specialization has been declared.
+// Template, so instantiated in main after every AOC_DAY
 template <aoc2026::usize Count = 25>
 constexpr auto solvers = []<aoc2026::usize... Is>(std::index_sequence<Is...>) consteval {
     return std::array<SolverFn, sizeof...(Is)>{

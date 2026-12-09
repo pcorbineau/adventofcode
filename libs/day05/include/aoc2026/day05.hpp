@@ -28,9 +28,7 @@ inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) 
     const Result       value,
     const Instruction& replace
 ) noexcept -> Result {
-    // The screen is at most four digits wide. Leading zeros are not part of
-    // the displayed number, so they must not be replaced (e.g. replacing 0 in
-    // 0 must leave a single 0): only the displayed places are visited.
+    // Leading zeros are not displayed, so not replaced; 0 itself is displayed
     constexpr auto places    = std::array<Result, 4>{1000, 100, 10, 1};
     const auto     displayed = [value](const Result place) { return place <= value or place == 1; };
     return std::ranges::fold_left(
@@ -43,8 +41,7 @@ inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) 
     );
 }
 
-// Interpret the octal digits of `value` as a decimal number (99 -> 143).
-// Five octal digits cover every value the four-digit screen can hold.
+// Octal digits of `value` read as decimal (99 -> 143); five cover 9999
 [[nodiscard]] constexpr auto as_octal_display(Result value) noexcept -> Result {
     return (((value / 4096) % 8) * 10000)
          + (((value / 512) % 8) * 1000)
@@ -58,8 +55,7 @@ using OperationFunction = Result (*)(
     const Instruction&
 );
 
-// Dispatch table indexed by Operation, so applying a button is one lookup
-// instead of a switch. The order must match the Operation enum.
+// Indexed by Operation: keep in enum order
 inline constexpr std::array<OperationFunction, 7> operation_functions = {
     [](const Result value, const Instruction& instruction) constexpr -> Result {
         return (value * 10) + instruction.value;
@@ -88,50 +84,35 @@ using ButtonList = std::vector<Instruction>;
 
 [[nodiscard]] constexpr auto parse_button(std::string_view button) -> Instruction {
     button = strip(button);
-    if (button.starts_with("[*")) {
-        return Instruction{
-            .op    = Operation::Mul,
-            .value = parse_integer<u8>(button.substr(2, button.size() - 3)),
+    if (not button.starts_with('[') or not button.ends_with(']')) { return {.op = Operation::Nop}; }
+    const auto content = button.substr(1, button.size() - 2);
+    const auto operand = [content] { return parse_integer<u8>(content.substr(1)); };
+
+    if (content.starts_with('*')) { return {.op = Operation::Mul, .value = operand()}; }
+    if (content.starts_with('/')) { return {.op = Operation::Div, .value = operand()}; }
+    if (content == "oct") { return {.op = Operation::Octal}; }
+    if (content == "bksp") { return {.op = Operation::Bksp}; }
+    if (const auto arrow = content.find("->"); arrow != std::string_view::npos) {
+        return {
+            .op    = Operation::Replace,
+            .value = parse_integer<u8>(content.substr(0, arrow)),
+            .to    = parse_integer<u8>(content.substr(arrow + 2)),
         };
-    } else if (button.starts_with("[/")) {
-        return Instruction{
-            .op    = Operation::Div,
-            .value = parse_integer<u8>(button.substr(2, button.size() - 3)),
-        };
-    } else if (button.starts_with('[') && button.ends_with(']')) {
-        const auto content = button.substr(1, button.size() - 2);
-        if (content == "oct") {
-            return Instruction{.op = Operation::Octal};
-        } else if (content == "bksp") {
-            return Instruction{.op = Operation::Bksp};
-        } else if (const auto arrow = content.find("->"); arrow != std::string_view::npos) {
-            return Instruction{
-                .op    = Operation::Replace,
-                .value = parse_integer<u8>(content.substr(0, arrow)),
-                .to    = parse_integer<u8>(content.substr(arrow + 2)),
-            };
-        } else {
-            return Instruction{
-                .op    = Operation::Add,
-                .value = parse_integer<u8>(content),
-            };
-        }
     }
-    return Instruction{.op = Operation::Nop};
+    return {.op = Operation::Add, .value = parse_integer<u8>(content)};
 }
 
 [[nodiscard]] constexpr auto parse_input(std::string_view input) -> ButtonList {
     return split(input, ' ')
          | std::views::transform(parse_button)
-         // Nop means "no press". Keeping it as a button would duplicate sequences,
-         // because the empty sequence already represents doing nothing.
+         // Redundant: the empty sequence already means "no press"
          | std::views::filter([](const Instruction& instruction) {
                return instruction.op != Operation::Nop;
            })
          | std::ranges::to<ButtonList>();
 }
 
-// Apply one button. A press that would overflow the four-digit screen is ignored.
+// A press overflowing the four-digit screen is ignored
 [[nodiscard]] constexpr auto apply_button(
     Result             value,
     const Instruction& button
@@ -141,12 +122,7 @@ using ButtonList = std::vector<Instruction>;
     return next > max_screen_value ? value : next;
 }
 
-// Sum every distinct value reachable from 0.
-// A missing press limit means "keep pressing forever".
-//
-// A breadth-first search expands each reachable value exactly once, which is
-// better than repeatedly re-applying the buttons to values seen in earlier
-// rounds.
+// Sum of the distinct values reachable from 0 (no press limit if nullopt)
 [[nodiscard]] constexpr auto sum_reachable(
     const ButtonList&        buttons,
     const std::optional<i32> max_presses

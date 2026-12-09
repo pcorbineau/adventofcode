@@ -201,7 +201,7 @@ TEST_CASE("day07 : part2", "[day07]") {
     CHECK(part2(tests::input_p2) == tests::expected_result_p2);
 }
 
-// The puzzle input exceeds the default constexpr evaluation limits: runtime only.
+// Puzzle input exceeds constexpr limits: runtime only
 TEST_CASE("day07 : puzzle input", "[day07][input]") {
     CHECK(part1(inputs::day07) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day07) == tests::puzzle_expected_p2);

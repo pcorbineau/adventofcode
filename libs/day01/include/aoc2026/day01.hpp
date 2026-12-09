@@ -29,13 +29,10 @@ namespace aoc2026::day01 {
                   })
                 | std::ranges::to<std::vector>();
 
-    // keep only the 3 most frequent values
-    constexpr isize MAX_COUNT_SORTED = 3;
-
-    // fewer distinct values than MAX_COUNT_SORTED must not sort past the end
-    const auto top   = std::min(MAX_COUNT_SORTED, std::ranges::ssize(counts));
-    const auto begin = std::ranges::begin(counts);
-    const auto end   = std::ranges::end(counts);
+    constexpr isize top_count = 3;
+    const auto      top       = std::min(top_count, std::ranges::ssize(counts));
+    const auto      begin     = std::ranges::begin(counts);
+    const auto      end       = std::ranges::end(counts);
     std::ranges::partial_sort(
         begin,
         begin + top,
@@ -43,7 +40,7 @@ namespace aoc2026::day01 {
         std::forward<decltype(comparator)>(comparator),
         &std::pair<Result, usize>::second
     );
-    return product(counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys);
+    return product(counts | std::views::take(top) | std::views::keys);
 }
 
 [[nodiscard]] constexpr auto part1(std::string_view input) -> Result {

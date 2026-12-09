@@ -10,7 +10,7 @@
 namespace aoc2026::day02 {
 inline constexpr std::string_view word = "roygbv";
 
-// Steps (1 to word.size()) to go from the colour at index `position` of `word` to `target`
+// Steps from `word[position]` to `target`: 1 to 6, a same colour costing a full turn
 [[nodiscard]] constexpr auto distance(
     const usize position,
     const char  target
@@ -34,8 +34,7 @@ inline constexpr std::string_view word = "roygbv";
 
 [[nodiscard]] constexpr auto part2(std::string_view input) -> Result {
     std::string stripped{strip(input)};
-    // we want to rearrange the string so that it each character is in the max
-    // distance from the previous one
+    // Colours farthest from 'r' first maximise the total distance
     std::ranges::sort(stripped, [](const char a, const char b) {
         return distance(0, a) > distance(0, b);
     });
