@@ -33,8 +33,8 @@ struct Knot {
     } else {
         std::ranges::for_each(std::views::iota(usize{0}, length / 2), [&](const usize offset) {
             std::swap(
-                knot.list[(knot.position + offset) % size],
-                knot.list[(knot.position + length - 1 - offset) % size]
+                knot.list.at((knot.position + offset) % size),
+                knot.list.at((knot.position + length - 1 - offset) % size)
             );
         });
     }

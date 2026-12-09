@@ -3,9 +3,11 @@
 #include <aoc2017/inputs/day07.hpp>
 
 #include <algorithm>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc::y2017::day07 {
@@ -35,72 +37,87 @@ struct Program {
 }
 
 struct Tower {
-    std::vector<Program> programs;
+    std::vector<Program>            programs;
+    std::vector<std::vector<usize>> children;
+    std::vector<Result>             totals; // weight of each program with everything above it
 
-    [[nodiscard]] constexpr auto at(const std::string_view name) const -> const Program& {
-        return *std::ranges::find(programs, name, &Program::name);
+    constexpr explicit Tower(std::vector<Program> parsed)
+        : programs{std::move(parsed)},
+          children{
+              programs
+              | std::views::transform([this](const Program& program) {
+                    return program.children
+                         | std::views::transform([this](const std::string_view child) {
+                               return aoc::index_of(
+                                   programs | std::views::transform(&Program::name),
+                                   child
+                               );
+                           })
+                         | std::ranges::to<std::vector>();
+                })
+              | std::ranges::to<std::vector>()
+          },
+          totals(
+              programs.size(),
+              0
+          ) {
+        // Fill the totals from the top, a program once all its children are known
+        repeat_until([this] {
+            std::ranges::for_each(
+                std::views::iota(usize{0}, programs.size()),
+                [this](const usize index) {
+                    const auto weights = child_totals(index);
+                    if (totals.at(index) == 0 and not std::ranges::contains(weights, 0)) {
+                        totals.at(index) = programs.at(index).weight + sum(weights);
+                    }
+                }
+            );
+            return not std::ranges::contains(totals, 0);
+        });
     }
 
-    [[nodiscard]] constexpr auto bottom() const -> std::string_view {
-        const auto children = programs
-                            | std::views::transform(&Program::children)
-                            | std::views::join
-                            | std::ranges::to<std::vector>();
-        return std::ranges::find_if(
-                   programs,
-                   [&](const Program& program) {
-                       return std::ranges::find(children, program.name) == children.end();
-                   }
-        )->name;
+    [[nodiscard]] constexpr auto child_totals(const usize index) const -> std::vector<Result> {
+        return children.at(index)
+             | std::views::transform([this](const usize child) { return totals.at(child); })
+             | std::ranges::to<std::vector>();
     }
 
-    [[nodiscard]] constexpr auto total_weight(const std::string_view name) const -> Result {
-        const auto& program = at(name);
-        return program.weight
-             + sum(program.children | std::views::transform([this](const std::string_view child) {
-                       return total_weight(child);
-                   }));
+    [[nodiscard]] constexpr auto bottom() const -> usize {
+        return static_cast<usize>(std::ranges::max_element(totals) - totals.begin());
     }
 
     // Child whose tower weighs differently from its siblings, if any
-    [[nodiscard]] constexpr auto odd_child(const std::string_view name) const -> std::string_view {
-        const auto& children = at(name).children;
-        const auto  weights  = children
-                           | std::views::transform([this](const std::string_view child) {
-                                 return total_weight(child);
-                             })
-                           | std::ranges::to<std::vector>();
-        const auto odd = std::ranges::find_if(weights, [&](const Result weight) {
+    [[nodiscard]] constexpr auto odd_child(const usize index) const -> std::optional<usize> {
+        const auto weights = child_totals(index);
+        const auto odd     = std::ranges::find_if(weights, [&](const Result weight) {
             return std::ranges::count(weights, weight) == 1;
         });
-        return odd == weights.end() or weights.size() < 3
-                 ? std::string_view{}
-                 : children.at(static_cast<usize>(odd - weights.begin()));
-    }
-
-    // Weight `name` should have, its tower being `excess` too heavy
-    [[nodiscard]] constexpr auto fixed_weight(
-        const std::string_view name,
-        const Result           excess
-    ) const -> Result {
-        const auto odd = odd_child(name);
-        return odd.empty() ? at(name).weight - excess : fixed_weight(odd, excess);
+        if (odd == weights.end() or weights.size() < 3) { return std::nullopt; }
+        return children.at(index).at(static_cast<usize>(odd - weights.begin()));
     }
 };
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> std::string {
-    return std::string{Tower{parse_input(input)}.bottom()};
+    const auto tower = Tower{parse_input(input)};
+    return std::string{tower.programs.at(tower.bottom()).name};
 }
 
+// Climbs the unbalanced towers up to the program of wrong weight
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    const auto tower  = Tower{parse_input(input)};
-    const auto bottom = tower.bottom();
-    const auto odd    = tower.odd_child(bottom);
-    const auto sibling
-        = *std::ranges::find_if(tower.at(bottom).children, [&](const std::string_view child) {
-              return child != odd;
+    const auto tower   = Tower{parse_input(input)};
+    const auto bottom  = tower.bottom();
+    auto       wrong   = *tower.odd_child(bottom);
+    const auto weights = tower.child_totals(bottom);
+    const auto excess
+        = tower.totals.at(wrong) - *std::ranges::find_if(weights, [&](const Result weight) {
+              return weight != tower.totals.at(wrong);
           });
-    return tower.fixed_weight(odd, tower.total_weight(odd) - tower.total_weight(sibling));
+    repeat_until([&] {
+        const auto odd = tower.odd_child(wrong);
+        wrong          = odd.value_or(wrong);
+        return not odd.has_value();
+    });
+    return tower.programs.at(wrong).weight - excess;
 }
 
 namespace tests {

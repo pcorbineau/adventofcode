@@ -18,7 +18,7 @@ namespace aoc::y2017::day05 {
     const auto size    = std::ssize(offsets);
     auto       index   = isize{0};
     return static_cast<Result>(count_until([&] {
-        auto& offset  = offsets[static_cast<usize>(index)];
+        auto& offset  = offsets.at(static_cast<usize>(index));
         index        += offset;
         offset       += change(offset);
         return index < 0 or index >= size;

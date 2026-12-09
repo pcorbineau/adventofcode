@@ -5,7 +5,7 @@
 #include <aoc2017/inputs/day14.hpp>
 
 #include <algorithm>
-#include <bit>
+#include <array>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -15,9 +15,13 @@ namespace aoc::y2017::day14 {
 
 inline constexpr auto side = usize{128};
 
-[[nodiscard]] constexpr auto to_decimal(const usize value) -> std::string {
-    const auto digit = static_cast<char>('0' + (value % 10));
-    return value < 10 ? std::string(1, digit) : to_decimal(value / 10) + digit;
+// Decimal digits of a row number, below 1000
+[[nodiscard]] constexpr auto to_decimal(const usize row) -> std::string {
+    const auto digits
+        = std::array{row / 100, (row / 10) % 10, row % 10}
+        | std::views::transform([](const usize digit) { return static_cast<char>('0' + digit); })
+        | std::ranges::to<std::string>();
+    return digits.substr(std::min(digits.find_first_not_of('0'), digits.size() - 1));
 }
 
 // Used squares, row-major
