@@ -5,6 +5,7 @@
 - No raw loops (`for`, `while`) in days: use `std::ranges` / `std::views`. Loops are only allowed inside generic algorithms of `core/` (e.g. `repeat_until`, `bfs_distances`).
 - Everything is `constexpr`, header-only, with `[[nodiscard]]` and trailing return types.
 - Reusable helpers go to `core/` (shared by every year); never remove its type aliases (`types.hpp`).
+- A `core/` helper must be used by at least two days; otherwise it stays in the day that uses it.
 - No unused code: functions, structs, members, constants.
 - Logical operators are spelled `and`, `or`, `not`.
 
