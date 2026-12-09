@@ -61,7 +61,9 @@ using Screen = std::vector<std::string>;
 }
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> std::string {
-    return ocr(display(input, 50, 6) | std::views::join_with('\n') | std::ranges::to<std::string>());
+    return ocr(
+        display(input, 50, 6) | std::views::join_with('\n') | std::ranges::to<std::string>()
+    );
 }
 
 namespace tests {
