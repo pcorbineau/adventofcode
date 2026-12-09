@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <functional>
+#include <optional>
 #include <ranges>
 #include <string_view>
 #include <vector>
@@ -32,29 +33,36 @@ struct Pair {
          | std::ranges::to<std::vector>();
 }
 
-// Every pair of boxes, closest first
-[[nodiscard]] constexpr auto sorted_pairs(const std::vector<Box>& boxes) -> std::vector<Pair> {
+[[nodiscard]] constexpr auto squared_distance(
+    const Box& lhs,
+    const Box& rhs
+) -> Result {
+    const auto [x, y, z] = lhs;
+    const auto [u, v, w] = rhs;
+    return ((x - u) * (x - u)) + ((y - v) * (y - v)) + ((z - w) * (z - w));
+}
+
+// The `count` closest pairs of boxes, closest first
+[[nodiscard]] constexpr auto closest_pairs(
+    const std::vector<Box>& boxes,
+    const usize             count
+) -> std::vector<Pair> {
     auto pairs = std::views::iota(usize{0}, boxes.size())
                | std::views::transform([&](const usize first) {
                      return std::views::iota(first + 1, boxes.size())
                           | std::views::transform([&boxes, first](const usize second) {
                                 return Pair{
-                                    .distance = sum(
-                                        std::views::zip_transform(
-                                            [](const Result a, const Result b) {
-                                                return (a - b) * (a - b);
-                                            },
-                                            boxes.at(first),
-                                            boxes.at(second)
-                                        )
-                                    ),
-                                    .first  = first,
-                                    .second = second,
+                                    .distance = squared_distance(boxes.at(first), boxes.at(second)),
+                                    .first    = first,
+                                    .second   = second,
                                 };
                             });
                  })
                | std::views::join
                | std::ranges::to<std::vector>();
+    const auto kept = std::min(count, pairs.size());
+    std::ranges::nth_element(pairs, pairs.begin() + static_cast<isize>(kept));
+    pairs.resize(kept);
     std::ranges::sort(pairs);
     return pairs;
 }
@@ -66,10 +74,9 @@ struct Pair {
 ) -> Result {
     const auto boxes    = parse_input(input);
     auto       circuits = DisjointSets{boxes.size()};
-    std::ranges::for_each(
-        sorted_pairs(boxes) | std::views::take(connections),
-        [&](const Pair& pair) { circuits.unite(pair.first, pair.second); }
-    );
+    std::ranges::for_each(closest_pairs(boxes, connections), [&](const Pair& pair) {
+        circuits.unite(pair.first, pair.second);
+    });
     auto sizes = std::views::iota(usize{0}, boxes.size())
                | std::views::filter([&](const usize box) { return circuits.find(box) == box; })
                | std::views::transform([&](const usize box) {
@@ -80,15 +87,39 @@ struct Pair {
     return product(sizes | std::views::take(3));
 }
 
-// Product of the X coordinates of the pair making a single circuit
+// Product of the X coordinates of the pair making a single circuit: the longest edge of the
+// minimum spanning tree (dense Prim)
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    const auto boxes    = parse_input(input);
-    auto       circuits = DisjointSets{boxes.size()};
-    const auto pairs    = sorted_pairs(boxes);
-    const auto last     = std::ranges::find_if(pairs, [&](const Pair& pair) {
-        return circuits.unite(pair.first, pair.second) and circuits.count() == 1;
+    const auto boxes   = parse_input(input);
+    const auto size    = boxes.size();
+    // Closest tree box of each box, none once in the tree
+    auto       closest = std::vector<std::optional<Pair>>(size);
+    auto       longest = Pair{.distance = 0, .first = 0, .second = 0};
+    auto       added   = usize{0};
+    std::ranges::for_each(std::views::iota(usize{1}, size), [&](const usize other) {
+        closest.at(other) = Pair{
+            .distance = squared_distance(boxes.at(added), boxes.at(other)),
+            .first    = added,
+            .second   = other,
+        };
     });
-    return boxes.at(last->first).front() * boxes.at(last->second).front();
+    std::ranges::for_each(std::views::iota(usize{1}, size), [&](usize) {
+        const auto next = *std::ranges::min(closest | std::views::filter([](const auto& pair) {
+                                                return pair.has_value();
+                                            }));
+        longest         = std::max(longest, next);
+        added           = next.second;
+        closest.at(added).reset();
+        std::ranges::for_each(std::views::iota(usize{0}, size), [&](const usize other) {
+            auto& current = closest.at(other);
+            if (not current) { return; }
+            const auto distance = squared_distance(boxes.at(added), boxes.at(other));
+            if (distance < current->distance) {
+                current = Pair{.distance = distance, .first = added, .second = other};
+            }
+        });
+    });
+    return boxes.at(longest.first).front() * boxes.at(longest.second).front();
 }
 
 namespace tests {
