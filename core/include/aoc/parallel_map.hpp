@@ -20,7 +20,8 @@ template <typename F>
         const F&,
         usize>> {
     auto results = std::vector<std::invoke_result_t<const F&, usize>>(count);
-    if consteval {
+    // cppcheck cannot parse `if consteval`
+    if (std::is_constant_evaluated()) { // NOLINT(modernize-use-if-consteval)
         for (usize i = 0; i < count; ++i) { results.at(i) = std::invoke(fn, i); }
     } else {
         const auto workers = std::max(usize{1}, usize{std::thread::hardware_concurrency()});

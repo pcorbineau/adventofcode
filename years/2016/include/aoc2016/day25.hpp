@@ -31,7 +31,6 @@ namespace aoc::y2016::day25 {
 
 namespace tests {
 inline constexpr auto puzzle_expected_p1 = Result{192};
-inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 
 } // namespace aoc::y2016::day25

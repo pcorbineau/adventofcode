@@ -28,6 +28,7 @@ using Screen = std::vector<std::string>;
             const auto cross = words.at(1).find('x');
             const auto wide  = parse_integer<usize>(words.at(1).substr(0, cross));
             const auto tall  = parse_integer<usize>(words.at(1).substr(cross + 1));
+            // cppcheck-suppress constParameterReference
             std::ranges::for_each(screen | std::views::take(tall), [&](std::string& row) {
                 std::ranges::fill(row | std::views::take(wide), lit);
             });

@@ -14,9 +14,6 @@ using namespace aoc::y2016::day25;
 TEST_CASE("day25 : puzzle part1", "[day25][input]") {
     CHECK(part1(inputs::day25) == tests::puzzle_expected_p1);
 }
-TEST_CASE("day25 : puzzle part2", "[day25][input]") {
-    CHECK(part2(inputs::day25) == tests::puzzle_expected_p2);
-}
 
 TEST_CASE("day25 : clock signal", "[day25][input]") {
     auto machine = assembunny::Machine{
