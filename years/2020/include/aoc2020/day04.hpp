@@ -130,8 +130,8 @@ iyr:2010 hgt:158cm hcl:#b6652a ecl:blu byr:1944 eyr:2021 pid:093154719
 )";
 inline constexpr auto expected_result_p2 = Result{4};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{228};
+inline constexpr auto puzzle_expected_p2 = Result{175};
 } // namespace tests
 
 } // namespace aoc::y2020::day04

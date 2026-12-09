@@ -40,7 +40,7 @@ struct Ship {
     case 'N': return {.x = 0, .y = 1};
     case 'S': return {.x = 0, .y = -1};
     case 'E': return {.x = 1, .y = 0};
-    default: return {.x = -1, .y = 0};
+    default:  return {.x = -1, .y = 0};
     }
 }
 
@@ -56,11 +56,17 @@ struct Ship {
         [&](Ship ship, const std::string_view line) {
             const auto action = line.front();
             const auto value  = parse_integer<Result>(line.substr(1));
-            if (action == 'L') { ship.heading = rotated(ship.heading, value); }
-            else if (action == 'R') { ship.heading = rotated(ship.heading, -value); }
-            else if (action == 'F') { ship.position = ship.position + scaled(ship.heading, value); }
-            else if (move_waypoint) { ship.heading = ship.heading + scaled(direction_of(action), value); }
-            else { ship.position = ship.position + scaled(direction_of(action), value); }
+            if (action == 'L') {
+                ship.heading = rotated(ship.heading, value);
+            } else if (action == 'R') {
+                ship.heading = rotated(ship.heading, -value);
+            } else if (action == 'F') {
+                ship.position = ship.position + scaled(ship.heading, value);
+            } else if (move_waypoint) {
+                ship.heading = ship.heading + scaled(direction_of(action), value);
+            } else {
+                ship.position = ship.position + scaled(direction_of(action), value);
+            }
             return ship;
         }
     );
@@ -85,8 +91,8 @@ F11
 inline constexpr auto expected_result_p1 = Result{25};
 inline constexpr auto expected_result_p2 = Result{286};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{1533};
+inline constexpr auto puzzle_expected_p2 = Result{25235};
 } // namespace tests
 
 } // namespace aoc::y2020::day12

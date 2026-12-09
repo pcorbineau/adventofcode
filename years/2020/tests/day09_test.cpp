@@ -6,8 +6,20 @@ using namespace aoc;
 using namespace aoc::y2020;
 using namespace aoc::y2020::day09;
 
-static_assert(part1(tests::input, tests::preamble) == tests::expected_result_p1);
-static_assert(part2(tests::input, tests::preamble) == tests::expected_result_p2);
+static_assert(
+    part1(
+        tests::input,
+        tests::preamble
+    )
+    == tests::expected_result_p1
+);
+static_assert(
+    part2(
+        tests::input,
+        tests::preamble
+    )
+    == tests::expected_result_p2
+);
 
 TEST_CASE("day09 : part1", "[day09]") {
     CHECK(part1(tests::input, tests::preamble) == tests::expected_result_p1);

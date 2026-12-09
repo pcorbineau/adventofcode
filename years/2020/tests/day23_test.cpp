@@ -6,7 +6,13 @@ using namespace aoc;
 using namespace aoc::y2020;
 using namespace aoc::y2020::day23;
 
-static_assert(part1(tests::input, tests::moves) == tests::expected_result_p1);
+static_assert(
+    part1(
+        tests::input,
+        tests::moves
+    )
+    == tests::expected_result_p1
+);
 // 10M moves exceed constexpr limits: runtime only
 static_assert(part1(tests::input) == tests::expected_result_p1_100);
 

@@ -42,8 +42,8 @@ FFFFFFBLLL
 )";
 inline constexpr auto expected_result_p2 = Result{7};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{888};
+inline constexpr auto puzzle_expected_p2 = Result{522};
 } // namespace tests
 
 } // namespace aoc::y2020::day05

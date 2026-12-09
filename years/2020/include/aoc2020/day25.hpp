@@ -28,7 +28,7 @@ inline constexpr auto input              = R"(5764801
 inline constexpr auto expected_result_p1 = Result{14897079};
 inline constexpr auto expected_result_p2 = Result{0};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{9177528};
 inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 

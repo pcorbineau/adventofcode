@@ -31,9 +31,11 @@ namespace aoc::y2020::day18 {
         });
     };
     std::ranges::for_each(expression, [&](const char c) {
-        if (c >= '0' and c <= '9') { values.push_back(c - '0'); }
-        else if (c == '(') { operators.push_back(c); }
-        else if (c == ')') {
+        if (c >= '0' and c <= '9') {
+            values.push_back(c - '0');
+        } else if (c == '(') {
+            operators.push_back(c);
+        } else if (c == ')') {
             apply_while([](const char top) { return top != '('; });
             operators.pop_back();
         } else if (c == '+' or c == '*') {
@@ -70,8 +72,8 @@ inline constexpr auto input              = R"(1 + 2 * 3 + 4 * 5 + 6
 inline constexpr auto expected_result_p1 = Result{71 + 51 + 26 + 437 + 12240 + 13632};
 inline constexpr auto expected_result_p2 = Result{231 + 51 + 46 + 1445 + 669060 + 23340};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{11076907812171};
+inline constexpr auto puzzle_expected_p2 = Result{283729053022731};
 } // namespace tests
 
 } // namespace aoc::y2020::day18

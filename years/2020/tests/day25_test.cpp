@@ -6,7 +6,7 @@ using namespace aoc;
 using namespace aoc::y2020;
 using namespace aoc::y2020::day25;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
+// Baby-step giant-step exceeds constexpr limits: runtime only
 static_assert(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day25 : part1", "[day25]") {

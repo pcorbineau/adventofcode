@@ -14,8 +14,7 @@ struct Instruction {
     isize            argument;
 };
 
-[[nodiscard]] constexpr auto parse_input(const std::string_view input)
-    -> std::vector<Instruction> {
+[[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Instruction> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
                const auto argument = line.substr(4);
@@ -59,16 +58,16 @@ struct Run {
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto program = parse_input(input);
     auto       runs    = std::views::iota(usize{0}, program.size())
-                | std::views::filter([&](const usize index) {
-                      return program.at(index).operation != "acc";
-                  })
-                | std::views::transform([&](const usize index) {
-                      auto  patched = program;
-                      auto& op      = patched.at(index).operation;
-                      op            = op == "jmp" ? "nop" : "jmp";
-                      return run(patched);
-                  })
-                | std::views::filter(&Run::terminated);
+              | std::views::filter([&](const usize index) {
+                    return program.at(index).operation != "acc";
+                })
+              | std::views::transform([&](const usize index) {
+                    auto  patched = program;
+                    auto& op      = patched.at(index).operation;
+                    op            = op == "jmp" ? "nop" : "jmp";
+                    return run(patched);
+                })
+              | std::views::filter(&Run::terminated);
     return (*runs.begin()).accumulator;
 }
 
@@ -86,8 +85,8 @@ acc +6
 inline constexpr auto expected_result_p1 = Result{5};
 inline constexpr auto expected_result_p2 = Result{8};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{2014};
+inline constexpr auto puzzle_expected_p2 = Result{2251};
 } // namespace tests
 
 } // namespace aoc::y2020::day08

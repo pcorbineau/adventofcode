@@ -36,7 +36,9 @@ struct Walk {
                line,
                Walk{.position = {.x = 0, .y = 0}, .pending = '\0'},
                [](const Walk walk, const char c) {
-                   if (c == 'n' or c == 's') { return Walk{.position = walk.position, .pending = c}; }
+                   if (c == 'n' or c == 's') {
+                       return Walk{.position = walk.position, .pending = c};
+                   }
                    return Walk{.position = walk.position + step(walk.pending, c), .pending = '\0'};
                }
     ).position;
@@ -48,7 +50,9 @@ struct Walk {
     std::ranges::sort(tiles);
     return tiles
          | std::views::chunk_by(std::ranges::equal_to{})
-         | std::views::filter([](const auto& flips) { return std::ranges::distance(flips) % 2 == 1; })
+         | std::views::filter([](const auto& flips) {
+               return std::ranges::distance(flips) % 2 == 1;
+           })
          | std::views::transform([](const auto& flips) { return flips.front(); })
          | std::ranges::to<std::vector>();
 }
@@ -61,8 +65,8 @@ struct Walk {
     const std::string_view input,
     const isize            days = 100
 ) -> Result {
-    const auto black  = black_tiles(input);
-    const auto extent = std::ranges::max(black | std::views::transform([](const Hex tile) {
+    const auto black   = black_tiles(input);
+    const auto extent  = std::ranges::max(black | std::views::transform([](const Hex tile) {
                                              return std::max({tile.x, -tile.x, tile.y, -tile.y});
                                          }));
     // The pattern grows by at most one tile per day
@@ -74,15 +78,22 @@ struct Walk {
                            return static_cast<usize>(((tile.y + origin) * side) + tile.x + origin);
                        })
                      | std::ranges::to<std::vector>();
-    return std::ssize(std::ranges::fold_left(
-        std::views::iota(isize{0}, days),
-        alive,
-        [&](const std::vector<usize>& tiles, isize) {
-            return life_step(tiles, offsets, static_cast<usize>(side * side), [](const bool on, const u8 neighbours) {
-                return neighbours == 2 or (on and neighbours == 1);
-            });
-        }
-    ));
+    return std::ssize(
+        std::ranges::fold_left(
+            std::views::iota(isize{0}, days),
+            alive,
+            [&](const std::vector<usize>& tiles, isize) {
+                return life_step(
+                    tiles,
+                    offsets,
+                    static_cast<usize>(side * side),
+                    [](const bool on, const u8 neighbours) {
+                        return neighbours == 2 or (on and neighbours == 1);
+                    }
+                );
+            }
+        )
+    );
 }
 
 namespace tests {
@@ -112,8 +123,8 @@ inline constexpr auto days                       = isize{10};
 inline constexpr auto expected_result_p2_10_days = Result{37};
 inline constexpr auto expected_result_p2         = Result{2208};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{330};
+inline constexpr auto puzzle_expected_p2 = Result{3711};
 } // namespace tests
 
 } // namespace aoc::y2020::day24

@@ -18,9 +18,10 @@ inline constexpr char seat = 'L';
     const Grid& grid,
     const isize reach
 ) -> std::vector<std::vector<usize>> {
-    const auto seats = grid.points()
-                     | std::views::filter([&](const Point<isize> point) { return grid.at(point) == seat; })
-                     | std::ranges::to<std::vector>();
+    const auto seats
+        = grid.points()
+        | std::views::filter([&](const Point<isize> point) { return grid.at(point) == seat; })
+        | std::ranges::to<std::vector>();
     const auto cell_of = [&](const Point<isize> point) {
         return static_cast<usize>((point.y * grid.width) + point.x);
     };
@@ -35,14 +36,24 @@ inline constexpr char seat = 'L';
                     | std::views::transform([&](const Point<isize> direction) {
                           return std::views::iota(isize{1}, reach + 1)
                                | std::views::transform([=](const isize distance) {
-                                     return point + Point<isize>{.x = direction.x * distance, .y = direction.y * distance};
+                                     return point
+                                          + Point<isize>{
+                                              .x = direction.x * distance,
+                                              .y = direction.y * distance
+                                          };
                                  })
-                               | std::views::take_while([&](const Point<isize> next) { return grid.contains(next); })
-                               | std::views::filter([&](const Point<isize> next) { return grid.at(next) == seat; })
+                               | std::views::take_while([&](const Point<isize> next) {
+                                     return grid.contains(next);
+                                 })
+                               | std::views::filter([&](const Point<isize> next) {
+                                     return grid.at(next) == seat;
+                                 })
                                | std::views::take(1);
                       })
                     | std::views::join
-                    | std::views::transform([&](const Point<isize> next) { return numbers.at(cell_of(next)); })
+                    | std::views::transform([&](const Point<isize> next) {
+                          return numbers.at(cell_of(next));
+                      })
                     | std::ranges::to<std::vector>();
            })
          | std::ranges::to<std::vector>();
@@ -56,21 +67,22 @@ inline constexpr char seat = 'L';
 ) -> Result {
     const auto grid     = parse_grid(input);
     const auto visible  = visible_seats(grid, reach);
-    auto       occupied = std::vector<bool>(visible.size(), false);
+    auto       occupied = std::vector<u8>(visible.size(), 0);
+    auto       next     = occupied;
     repeat_until([&] {
-        auto next = std::views::iota(usize{0}, visible.size())
-                  | std::views::transform([&](const usize number) {
-                        const auto around = std::ranges::count_if(visible.at(number), [&](const usize other) {
-                            return occupied.at(other);
-                        });
-                        return occupied.at(number) ? around < tolerance : around == 0;
-                    })
-                  | std::ranges::to<std::vector<bool>>();
-        const auto stable = next == occupied;
-        occupied          = std::move(next);
-        return stable;
+        std::ranges::for_each(std::views::iota(usize{0}, visible.size()), [&](const usize number) {
+            const auto around = std::ranges::fold_left(
+                visible[number],
+                isize{0},
+                [&](const isize count, const usize other) { return count + occupied[other]; }
+            );
+            next[number]
+                = static_cast<u8>(occupied[number] != 0 ? around < tolerance : around == 0);
+        });
+        std::swap(next, occupied);
+        return next == occupied;
     });
-    return std::ranges::count(occupied, true);
+    return std::ranges::count(occupied, u8{1});
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
@@ -96,8 +108,8 @@ L.LLLLL.LL
 inline constexpr auto expected_result_p1 = Result{37};
 inline constexpr auto expected_result_p2 = Result{26};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{2361};
+inline constexpr auto puzzle_expected_p2 = Result{2119};
 } // namespace tests
 
 } // namespace aoc::y2020::day11

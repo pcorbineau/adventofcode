@@ -19,10 +19,9 @@ struct Square {
     usize       side;
     std::string cells;
 
-    [[nodiscard]] constexpr auto at(
-        const usize row,
-        const usize column
-    ) const -> char {
+    [[nodiscard]] constexpr auto
+    at(const usize row,
+       const usize column) const -> char {
         return cells.at((row * side) + column);
     }
 
@@ -60,7 +59,9 @@ struct Square {
 
     [[nodiscard]] constexpr auto orientations() const -> std::vector<Square> {
         return std::views::iota(usize{0}, usize{8})
-             | std::views::transform([this](const usize orientation) { return oriented(orientation); })
+             | std::views::transform([this](const usize orientation) {
+                   return oriented(orientation);
+               })
              | std::ranges::to<std::vector>();
     }
 
@@ -79,7 +80,8 @@ struct Tile {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Tile> {
     return blocks(input)
          | std::views::transform([](const std::string_view block) {
-               const auto rows = lines(block) | std::views::drop(1) | std::ranges::to<std::vector>();
+               const auto rows
+                   = lines(block) | std::views::drop(1) | std::ranges::to<std::vector>();
                return Tile{
                    .id     = parse_integer<Result>(block.substr(5)),
                    .square = {
@@ -98,7 +100,9 @@ struct Tile {
     return std::min(edge, reversed);
 }
 
-[[nodiscard]] constexpr auto edges(const Square& square) -> std::array<std::string, 4> {
+[[nodiscard]] constexpr auto edges(const Square& square) -> std::array<
+    std::string,
+    4> {
     return {
         canonical(square.top()),
         canonical(square.bottom()),
@@ -129,18 +133,21 @@ struct Tile {
     const std::vector<std::string>& all,
     const Tile&                     tile
 ) -> bool {
-    return std::ranges::count_if(edges(tile.square), [&](const std::string& edge) {
-               return is_border(all, edge);
-           })
+    return std::ranges::count_if(
+               edges(tile.square),
+               [&](const std::string& edge) { return is_border(all, edge); }
+           )
         == 2;
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto tiles = parse_input(input);
     const auto all   = all_edges(tiles);
-    return product(tiles
-                   | std::views::filter([&](const Tile& tile) { return is_corner(all, tile); })
-                   | std::views::transform(&Tile::id));
+    return product(
+        tiles
+        | std::views::filter([&](const Tile& tile) { return is_corner(all, tile); })
+        | std::views::transform(&Tile::id)
+    );
 }
 
 // Tiles per row of the square image
@@ -251,8 +258,9 @@ inline constexpr auto monster = std::to_array<std::string_view>({
 
 // Monsters do not overlap
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    const auto sea      = image(assemble(parse_input(input)));
-    const auto monsters = std::ranges::max(sea.orientations() | std::views::transform(count_monsters));
+    const auto sea = image(assemble(parse_input(input)));
+    const auto monsters
+        = std::ranges::max(sea.orientations() | std::views::transform(count_monsters));
     return std::ranges::count(sea.cells, '#') - (monsters * std::ssize(monster_points()));
 }
 
@@ -368,8 +376,8 @@ Tile 3079:
 inline constexpr auto expected_result_p1 = Result{20899048083289};
 inline constexpr auto expected_result_p2 = Result{273};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{11788777383197};
+inline constexpr auto puzzle_expected_p2 = Result{2242};
 } // namespace tests
 
 } // namespace aoc::y2020::day20

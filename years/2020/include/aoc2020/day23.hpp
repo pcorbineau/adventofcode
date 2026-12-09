@@ -70,8 +70,8 @@ inline constexpr auto expected_result_p1     = std::string_view{"92658374"};
 inline constexpr auto expected_result_p1_100 = std::string_view{"67384529"};
 inline constexpr auto expected_result_p2     = Result{149245887792};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"43896725"};
+inline constexpr auto puzzle_expected_p2 = Result{2911418906};
 } // namespace tests
 
 } // namespace aoc::y2020::day23

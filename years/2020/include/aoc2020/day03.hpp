@@ -55,8 +55,8 @@ inline constexpr auto input              = R"(..##.......
 inline constexpr auto expected_result_p1 = Result{7};
 inline constexpr auto expected_result_p2 = Result{336};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{234};
+inline constexpr auto puzzle_expected_p2 = Result{5813773056};
 } // namespace tests
 
 } // namespace aoc::y2020::day03

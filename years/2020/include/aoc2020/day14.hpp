@@ -18,12 +18,16 @@ struct Mask {
 };
 
 [[nodiscard]] constexpr auto parse_mask(const std::string_view bits) -> Mask {
-    return std::ranges::fold_left(bits, Mask{.ones = 0, .floating = 0}, [](const Mask mask, const char bit) {
-        return Mask{
-            .ones     = (mask.ones << 1U) | u64{bit == '1'},
-            .floating = (mask.floating << 1U) | u64{bit == 'X'},
-        };
-    });
+    return std::ranges::fold_left(
+        bits,
+        Mask{.ones = 0, .floating = 0},
+        [](const Mask mask, const char bit) {
+            return Mask{
+                .ones     = (mask.ones << 1U) | u64{bit == '1'},
+                .floating = (mask.floating << 1U) | u64{bit == 'X'},
+            };
+        }
+    );
 }
 
 using Write = std::pair<u64, u64>; // address, value
@@ -34,17 +38,17 @@ struct Program {
 };
 
 // Runs the program, `decode(mask, address, value)` giving the writes of a mem line
-[[nodiscard]] constexpr auto run(
-    const std::string_view input,
-    auto                   decode
-) -> Result {
+[[nodiscard]] constexpr auto
+run(const std::string_view input,
+    auto                   decode) -> Result {
     const auto writes = std::ranges::fold_left(
                             lines(input),
                             Program{.mask = {.ones = 0, .floating = 0}, .writes = {}},
                             [&](Program program, const std::string_view line) {
                                 const auto value = line.substr(line.find(" = ") + 3);
-                                if (line.starts_with("mask")) { program.mask = parse_mask(value); }
-                                else {
+                                if (line.starts_with("mask")) {
+                                    program.mask = parse_mask(value);
+                                } else {
                                     program.writes.append_range(decode(
                                         program.mask,
                                         parse_integer<u64>(line.substr(4)),
@@ -114,8 +118,8 @@ mem[26] = 1
 )";
 inline constexpr auto expected_result_p2 = Result{208};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{7817357407588};
+inline constexpr auto puzzle_expected_p2 = Result{4335927555692};
 } // namespace tests
 
 } // namespace aoc::y2020::day14

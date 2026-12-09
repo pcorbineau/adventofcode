@@ -17,7 +17,10 @@ using Deck = std::string;
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Deck> {
     return blocks(input)
          | std::views::transform([](const std::string_view block) {
-               return lines(block) | std::views::drop(1) | to_integer<char> | std::ranges::to<Deck>();
+               return lines(block)
+                    | std::views::drop(1)
+                    | to_integer<char>
+                    | std::ranges::to<Deck>();
            })
          | std::ranges::to<std::vector>();
 }
@@ -56,11 +59,14 @@ struct Outcome {
             const auto sub1 = deck1.substr(0, static_cast<usize>(card1));
             const auto sub2 = deck2.substr(0, static_cast<usize>(card2));
             // Player 1 cannot lose a subgame holding its highest card
-            player1_wins = std::ranges::max(sub1) > std::ranges::max(sub2)
+            player1_wins    = std::ranges::max(sub1) > std::ranges::max(sub2)
                         or play(sub1, sub2, true).player1_wins;
         }
-        if (player1_wins) { deck1 += {card1, card2}; }
-        else { deck2 += {card2, card1}; }
+        if (player1_wins) {
+            deck1 += {card1, card2};
+        } else {
+            deck2 += {card2, card1};
+        }
         return false;
     });
     const auto player1_wins = loop or deck2.empty();
@@ -68,11 +74,13 @@ struct Outcome {
 }
 
 [[nodiscard]] constexpr auto score(const Deck& deck) -> Result {
-    return sum(std::views::zip_transform(
-        [](const char card, const Result rank) { return card * rank; },
-        deck,
-        std::views::iota(Result{1}, std::ssize(deck) + 1) | std::views::reverse
-    ));
+    return sum(
+        std::views::zip_transform(
+            [](const char card, const Result rank) { return card * rank; },
+            deck,
+            std::views::iota(Result{1}, std::ssize(deck) + 1) | std::views::reverse
+        )
+    );
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
@@ -103,8 +111,8 @@ Player 2:
 inline constexpr auto expected_result_p1 = Result{306};
 inline constexpr auto expected_result_p2 = Result{291};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{35370};
+inline constexpr auto puzzle_expected_p2 = Result{36246};
 } // namespace tests
 
 } // namespace aoc::y2020::day22

@@ -84,7 +84,7 @@ struct Rules {
 }
 
 namespace tests {
-inline constexpr auto input              = R"(light red bags contain 1 bright white bag, 2 muted yellow bags.
+inline constexpr auto input = R"(light red bags contain 1 bright white bag, 2 muted yellow bags.
 dark orange bags contain 3 bright white bags, 4 muted yellow bags.
 bright white bags contain 1 shiny gold bag.
 muted yellow bags contain 2 shiny gold bags, 9 faded blue bags.
@@ -97,8 +97,8 @@ dotted black bags contain no other bags.
 inline constexpr auto expected_result_p1 = Result{4};
 inline constexpr auto expected_result_p2 = Result{32};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{115};
+inline constexpr auto puzzle_expected_p2 = Result{1250};
 } // namespace tests
 
 } // namespace aoc::y2020::day07

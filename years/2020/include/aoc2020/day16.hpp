@@ -53,7 +53,9 @@ struct Notes {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Notes {
     const auto sections = blocks(input) | std::ranges::to<std::vector>();
     return {
-        .rules  = lines(sections.at(0)) | std::views::transform(parse_rule) | std::ranges::to<std::vector>(),
+        .rules = lines(sections.at(0))
+               | std::views::transform(parse_rule)
+               | std::ranges::to<std::vector>(),
         .mine   = parse_ticket(*std::ranges::next(lines(sections.at(1)).begin())),
         .nearby = lines(sections.at(2))
                 | std::views::drop(1)
@@ -90,29 +92,34 @@ struct Notes {
                        })
                      | std::ranges::to<std::vector>();
     // Bit p of candidates[r]: rule r fits position p of every valid ticket
-    const auto candidates
-        = notes.rules
-        | std::views::transform([&](const Rule& rule) {
-              return std::ranges::fold_left(
-                  std::views::iota(usize{0}, notes.mine.size()),
-                  u64{0},
-                  [&](const u64 mask, const usize position) {
-                      const auto fits = std::ranges::all_of(valid, [&](const Ticket& ticket) {
-                          return rule.accepts(ticket.at(position));
-                      });
-                      return mask | (u64{fits} << position);
-                  }
-              );
-          })
-        | std::ranges::to<std::vector>();
+    const auto candidates = notes.rules
+                          | std::views::transform([&](const Rule& rule) {
+                                return std::ranges::fold_left(
+                                    std::views::iota(usize{0}, notes.mine.size()),
+                                    u64{0},
+                                    [&](const u64 mask, const usize position) {
+                                        const auto fits
+                                            = std::ranges::all_of(valid, [&](const Ticket& ticket) {
+                                                  return rule.accepts(ticket.at(position));
+                                              });
+                                        return mask | (u64{fits} << position);
+                                    }
+                                );
+                            })
+                          | std::ranges::to<std::vector>();
     // Each rule fits exactly one more position than the previous one
     auto order = std::views::iota(usize{0}, notes.rules.size()) | std::ranges::to<std::vector>();
-    std::ranges::sort(order, {}, [&](const usize rule) { return std::popcount(candidates.at(rule)); });
+    std::ranges::sort(order, {}, [&](const usize rule) {
+        return std::popcount(candidates.at(rule));
+    });
     auto taken = u64{0};
     return product(order | std::views::transform([&](const usize rule) {
-                       const auto position = static_cast<usize>(std::countr_zero(candidates.at(rule) & ~taken));
+                       const auto position
+                           = static_cast<usize>(std::countr_zero(candidates.at(rule) & ~taken));
                        taken |= u64{1} << position;
-                       return notes.rules.at(rule).name.starts_with(prefix) ? notes.mine.at(position) : 1;
+                       return notes.rules.at(rule).name.starts_with(prefix)
+                                ? notes.mine.at(position)
+                                : 1;
                    }));
 }
 
@@ -147,8 +154,8 @@ nearby tickets:
 inline constexpr auto prefix             = std::string_view{"s"};
 inline constexpr auto expected_result_p2 = Result{13};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{28873};
+inline constexpr auto puzzle_expected_p2 = Result{2587271823407};
 } // namespace tests
 
 } // namespace aoc::y2020::day16

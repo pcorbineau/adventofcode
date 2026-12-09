@@ -28,10 +28,10 @@ inline constexpr Result target = 2020;
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto entries = parse_input(input);
     auto       pairs   = std::views::cartesian_product(entries, entries)
-                     | std::views::filter([&](const auto& pair) {
-                           const auto [a, b] = pair;
-                           return a < b and std::ranges::binary_search(entries, target - a - b);
-                       });
+               | std::views::filter([&](const auto& pair) {
+                     const auto [a, b] = pair;
+                     return a < b and std::ranges::binary_search(entries, target - a - b);
+                 });
     const auto [a, b] = pairs.front();
     return a * b * (target - a - b);
 }
@@ -47,8 +47,8 @@ inline constexpr auto input              = R"(1721
 inline constexpr auto expected_result_p1 = Result{514579};
 inline constexpr auto expected_result_p2 = Result{241861950};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{800139};
+inline constexpr auto puzzle_expected_p2 = Result{59885340};
 } // namespace tests
 
 } // namespace aoc::y2020::day01

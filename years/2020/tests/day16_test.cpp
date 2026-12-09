@@ -7,7 +7,13 @@ using namespace aoc::y2020;
 using namespace aoc::y2020::day16;
 
 static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input_p2, tests::prefix) == tests::expected_result_p2);
+static_assert(
+    part2(
+        tests::input_p2,
+        tests::prefix
+    )
+    == tests::expected_result_p2
+);
 
 TEST_CASE("day16 : part1", "[day16]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

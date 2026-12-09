@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc::y2020::day19 {
@@ -19,12 +20,13 @@ struct Rule {
 [[nodiscard]] constexpr auto parse_body(const std::string_view body) -> Rule {
     if (body.front() == '"') { return {.letter = body.at(1), .alternatives = {}}; }
     return {
-        .letter       = '\0',
-        .alternatives = split(body, '|')
-                      | std::views::transform([](const std::string_view sequence) {
-                            return split(sequence, ' ') | to_integer<usize> | std::ranges::to<std::vector>();
-                        })
-                      | std::ranges::to<std::vector>(),
+        .letter = '\0',
+        .alternatives
+        = split(body, '|')
+        | std::views::transform([](const std::string_view sequence) {
+              return split(sequence, ' ') | to_integer<usize> | std::ranges::to<std::vector>();
+          })
+        | std::ranges::to<std::vector>(),
     };
 }
 
@@ -39,6 +41,28 @@ struct Rule {
 }
 
 // Positions where a match of `rule` starting at `start` can end
+[[nodiscard]] constexpr auto match_ends(
+    const std::vector<Rule>& rules,
+    usize                    rule,
+    std::string_view         message,
+    usize                    start
+) -> std::vector<usize>;
+
+// Positions where a match of `rule` starting at any of `starts` can end
+[[nodiscard]] constexpr auto advance(
+    const std::vector<Rule>&  rules,
+    const usize               rule,
+    const std::string_view    message,
+    const std::vector<usize>& starts
+) -> std::vector<usize> {
+    return starts
+         | std::views::transform([&](const usize from) {
+               return match_ends(rules, rule, message, from);
+           })
+         | std::views::join
+         | std::ranges::to<std::vector>();
+}
+
 [[nodiscard]] constexpr auto match_ends(
     const std::vector<Rule>& rules,
     const usize              rule,
@@ -56,12 +80,7 @@ struct Rule {
                    sequence,
                    std::vector{start},
                    [&](const std::vector<usize>& starts, const usize part) {
-                       return starts
-                            | std::views::transform([&](const usize from) {
-                                  return match_ends(rules, part, message, from);
-                              })
-                            | std::views::join
-                            | std::ranges::to<std::vector>();
+                       return advance(rules, part, message, starts);
                    }
                );
            })
@@ -71,30 +90,43 @@ struct Rule {
 
 [[nodiscard]] constexpr auto count_matches(
     const std::string_view input,
-    auto                   patch
+    auto                   matches
 ) -> Result {
     const auto sections = blocks(input) | std::ranges::to<std::vector>();
-    auto       rules    = parse_rules(sections.at(0));
-    patch(rules);
+    const auto rules    = parse_rules(sections.at(0));
     return std::ranges::count_if(lines(sections.at(1)), [&](const std::string_view message) {
-        return std::ranges::contains(match_ends(rules, 0, message, 0), message.size());
+        return matches(rules, message);
     });
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return count_matches(input, [](std::vector<Rule>&) {});
+    return count_matches(input, [](const std::vector<Rule>& rules, const std::string_view message) {
+        return std::ranges::contains(match_ends(rules, 0, message, 0), message.size());
+    });
 }
 
-// Every rule consumes a letter, so the loops end with the message
+// With the loops, rule 0 is n times rule 42 then m < n times rule 31
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    return count_matches(input, [](std::vector<Rule>& rules) {
-        rules.at(8)  = parse_body("42 | 42 8");
-        rules.at(11) = parse_body("42 31 | 42 11 31");
+    return count_matches(input, [](const std::vector<Rule>& rules, const std::string_view message) {
+        // Ends after n = 0, 1, 2... matches of rule 42 (each one consumes a letter)
+        auto after_42 = std::vector<std::vector<usize>>(1, std::vector<usize>{0});
+        repeat_until([&] {
+            auto next = advance(rules, 42, message, after_42.back());
+            after_42.push_back(std::move(next));
+            return after_42.back().empty();
+        });
+        return std::ranges::any_of(std::views::iota(usize{2}, after_42.size()), [&](const usize n) {
+            auto ends = after_42.at(n);
+            return std::ranges::any_of(std::views::iota(usize{1}, n), [&](usize) {
+                ends = advance(rules, 31, message, ends);
+                return std::ranges::contains(ends, message.size());
+            });
+        });
     });
 }
 
 namespace tests {
-inline constexpr auto input              = R"(0: 4 1 5
+inline constexpr auto input                    = R"(0: 4 1 5
 1: 2 3 | 3 2
 2: 4 4 | 5 5
 3: 4 5 | 5 4
@@ -107,8 +139,8 @@ abbbab
 aaabbb
 aaaabbb
 )";
-inline constexpr auto expected_result_p1 = Result{2};
-inline constexpr auto input_p2           = R"(42: 9 14 | 10 1
+inline constexpr auto expected_result_p1       = Result{2};
+inline constexpr auto input_p2                 = R"(42: 9 14 | 10 1
 9: 14 27 | 1 26
 10: 23 14 | 28 1
 1: "a"
@@ -159,8 +191,8 @@ aabbbbbaabbbaaaaaabbbbbababaaaaabbaaabba
 inline constexpr auto expected_result_p1_large = Result{3};
 inline constexpr auto expected_result_p2       = Result{12};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{180};
+inline constexpr auto puzzle_expected_p2 = Result{323};
 } // namespace tests
 
 } // namespace aoc::y2020::day19

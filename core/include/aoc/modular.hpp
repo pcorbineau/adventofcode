@@ -14,8 +14,8 @@ namespace aoc {
     u64       exponent,
     const u64 modulus
 ) noexcept -> u64 {
-    u64 result = 1 % modulus;
-    base %= modulus;
+    u64 result  = 1 % modulus;
+    base       %= modulus;
     while (exponent > 0) {
         if ((exponent & 1U) != 0) { result = result * base % modulus; }
         base       = base * base % modulus;

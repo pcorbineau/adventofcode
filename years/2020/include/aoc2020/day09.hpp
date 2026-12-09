@@ -58,9 +58,8 @@ namespace aoc::y2020::day09 {
     const auto target  = first_invalid(numbers, preamble);
     auto       prefix  = std::vector<Result>(numbers.size() + 1, 0);
     std::inclusive_scan(numbers.begin(), numbers.end(), prefix.begin() + 1);
-    const auto end_of = [&](const usize first) {
-        return index_of(prefix, prefix.at(first) + target);
-    };
+    const auto end_of
+        = [&](const usize first) { return index_of(prefix, prefix.at(first) + target); };
     const auto first
         = *std::ranges::find_if(std::views::iota(usize{0}, numbers.size()), [&](const usize i) {
               const auto last = end_of(i);
@@ -96,8 +95,8 @@ inline constexpr auto preamble           = usize{5};
 inline constexpr auto expected_result_p1 = Result{127};
 inline constexpr auto expected_result_p2 = Result{62};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{70639851};
+inline constexpr auto puzzle_expected_p2 = Result{8249240};
 } // namespace tests
 
 } // namespace aoc::y2020::day09

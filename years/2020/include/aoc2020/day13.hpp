@@ -51,9 +51,10 @@ struct Sieve {
                                     return sieve.time + (k * sieve.step);
                                 });
                    return Sieve{
-                       .time = *std::ranges::find_if(times, [&](const Result time) {
-                           return (time + bus.offset) % bus.id == 0;
-                       }),
+                       .time = *std::ranges::find_if(
+                           times,
+                           [&](const Result time) { return (time + bus.offset) % bus.id == 0; }
+                       ),
                        .step = sieve.step * bus.id,
                    };
                }
@@ -67,8 +68,8 @@ inline constexpr auto input              = R"(939
 inline constexpr auto expected_result_p1 = Result{295};
 inline constexpr auto expected_result_p2 = Result{1068781};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{115};
+inline constexpr auto puzzle_expected_p2 = Result{756261495958122};
 } // namespace tests
 
 } // namespace aoc::y2020::day13

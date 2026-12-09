@@ -51,8 +51,8 @@ b
 inline constexpr auto expected_result_p1 = Result{11};
 inline constexpr auto expected_result_p2 = Result{6};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{6768};
+inline constexpr auto puzzle_expected_p2 = Result{3489};
 } // namespace tests
 
 } // namespace aoc::y2020::day06

@@ -7,8 +7,14 @@ using namespace aoc::y2020;
 using namespace aoc::y2020::day24;
 
 static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
-static_assert(part2(tests::input, tests::days) == tests::expected_result_p2_10_days);
+// 100 days exceed constexpr limits: runtime only
+static_assert(
+    part2(
+        tests::input,
+        tests::days
+    )
+    == tests::expected_result_p2_10_days
+);
 
 TEST_CASE("day24 : part1", "[day24]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);
