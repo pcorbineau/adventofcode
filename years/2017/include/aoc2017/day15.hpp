@@ -1,8 +1,8 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/count.hpp>
+#include <aoc/integers.hpp>
 #include <aoc/lehmer.hpp>
-#include <aoc/numbers.hpp>
 #include <aoc2017/inputs/day15.hpp>
 
 #include <string_view>
