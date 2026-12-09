@@ -19,7 +19,7 @@ namespace aoc::y2022::day06 {
     const auto marker  = std::ranges::find_if(windows, [size](const auto window) {
         const auto letters
             = std::ranges::fold_left(window, u32{0}, [](const u32 set, const char c) {
-                  return set | (u32{1} << (c - 'a'));
+                  return set | (u32{1} << static_cast<u32>(c - 'a'));
               });
         return std::cmp_equal(std::popcount(letters), size);
     });

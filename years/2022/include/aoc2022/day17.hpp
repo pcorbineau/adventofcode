@@ -16,13 +16,13 @@ using Row  = u8;               // bit 6 is the leftmost column
 using Rock = std::vector<Row>; // bottom row first
 
 // clang-format off
-inline constexpr auto rock_shapes = std::array<std::array<Row, 4>, 5>{{
+inline constexpr auto rock_shapes = std::to_array<std::array<Row, 4>>({
     {0b0011110, 0, 0, 0},
     {0b0001000, 0b0011100, 0b0001000, 0},
     {0b0011100, 0b0000100, 0b0000100, 0},
     {0b0010000, 0b0010000, 0b0010000, 0b0010000},
     {0b0011000, 0b0011000, 0, 0},
-}};
+});
 // clang-format on
 
 // Rows compared to recognise a state already seen
@@ -107,7 +107,7 @@ struct Snapshot {
             slot = Snapshot{
                 .dropped = chamber.dropped,
                 .height  = height,
-                .surface = std::move(surface)
+                .surface = std::move(surface),
             };
         }
         return false;

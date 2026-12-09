@@ -17,10 +17,12 @@ inline constexpr auto digits = std::string_view{"=-012"};
     });
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto to_snafu(const Result value) -> std::string {
     if (value == 0) { return ""; }
     return to_snafu((value + 2) / 5) + digits.at(static_cast<usize>((value + 2) % 5));
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> std::string {
     return to_snafu(sum(lines(input) | std::views::transform(from_snafu)));

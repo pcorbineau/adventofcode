@@ -26,12 +26,12 @@ struct Blueprint {
                const auto v = extract_integers<Result>(line);
                return Blueprint{
                    .id    = v.at(0),
-                   .costs = {{
+                   .costs = std::to_array<Amounts>({
                        {v.at(1), 0, 0, 0},
                        {v.at(2), 0, 0, 0},
                        {v.at(3), v.at(4), 0, 0},
                        {v.at(5), 0, v.at(6), 0},
-                   }},
+                   }),
                };
            })
          | std::ranges::to<std::vector>();
@@ -63,6 +63,7 @@ struct Blueprint {
 }
 
 // Depth-first on the next robot to build, pruned by an optimistic bound
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto max_geodes(
     const Blueprint& blueprint,
     const Result     minutes
@@ -119,6 +120,7 @@ struct Blueprint {
     search(minutes, Amounts{1, 0, 0, 0}, Amounts{});
     return best;
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return sum(parse_blueprints(input) | std::views::transform([](const Blueprint& blueprint) {
@@ -142,7 +144,7 @@ inline constexpr auto input
 Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsidian robot costs 3 ore and 8 clay. Each geode robot costs 3 ore and 12 obsidian.
 )";
 inline constexpr auto expected_result_p1 = Result{33};
-inline constexpr auto expected_result_p2 = Result{56 * 62};
+inline constexpr auto expected_result_p2 = Result{3472};
 
 inline constexpr auto puzzle_expected_p1 = Result{1192};
 inline constexpr auto puzzle_expected_p2 = Result{14725};

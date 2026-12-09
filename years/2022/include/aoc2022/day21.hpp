@@ -11,11 +11,11 @@ namespace aoc::y2022::day21 {
 
 // A monkey yelling `value`, or `left op right`
 struct Monkey {
-    std::string_view name{};
+    std::string_view name;
     Result           value{0};
-    std::string_view left{};
+    std::string_view left;
     char             op{};
-    std::string_view right{};
+    std::string_view right;
 
     constexpr auto operator<=>(const Monkey& other) const noexcept { return name <=> other.name; }
 
@@ -24,6 +24,7 @@ struct Monkey {
     }
 };
 
+// NOLINTBEGIN(misc-no-recursion)
 class Troop {
   public:
     constexpr explicit Troop(const std::string_view input)
@@ -34,14 +35,17 @@ class Troop {
                     if (job.front() >= '0' and job.front() <= '9') {
                         return Monkey{
                             .name  = line.substr(0, 4),
-                            .value = parse_integer<Result>(job)
+                            .value = parse_integer<Result>(job),
+                            .left  = {},
+                            .op    = '\0',
+                            .right = {},
                         };
                     }
                     return Monkey{
                         .name  = line.substr(0, 4),
                         .left  = job.substr(0, 4),
                         .op    = job.at(5),
-                        .right = job.substr(7, 4)
+                        .right = job.substr(7, 4),
                     };
                 })
               | std::ranges::to<std::vector>()
@@ -101,6 +105,7 @@ class Troop {
   private:
     std::vector<Monkey> monkeys_;
 };
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return Troop{input}.yell("root");

@@ -89,6 +89,7 @@ class Valley {
              & inside_;
     }
 
+    // NOLINTBEGIN(bugprone-easily-swappable-parameters)
     [[nodiscard]] constexpr auto blocked(
         const usize  y,
         const Result time
@@ -99,6 +100,7 @@ class Valley {
              | downs_.at((y + height_ - (t % height_)) % height_)
              | ups_.at((y + t) % height_);
     }
+    // NOLINTEND(bugprone-easily-swappable-parameters)
 };
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

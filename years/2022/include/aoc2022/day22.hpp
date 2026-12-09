@@ -54,7 +54,7 @@ template <typename Wrap>
     const auto path      = strip(input.substr(separator));
     auto       walker    = Walker{
                  .position = {.x = static_cast<isize>(index_of(board.rows.front(), '.')), .y = 0},
-                 .facing   = 0
+                 .facing   = 0,
     };
     const auto is_digit = [](const char chr) { return chr >= '0' and chr <= '9'; };
     std::ranges::for_each(
@@ -74,7 +74,7 @@ template <typename Wrap>
                         if (blocked) { return; }
                         auto next = Walker{
                             .position = walker.position + steps.at(walker.facing),
-                            .facing   = walker.facing
+                            .facing   = walker.facing,
                         };
                         if (board.at(next.position) == ' ') { next = wrap(board, walker); }
                         blocked = board.at(next.position) == '#';
@@ -105,13 +105,13 @@ template <typename Wrap>
 using Vector = std::array<isize, 3>;
 
 [[nodiscard]] constexpr auto operator-(const Vector& vector) noexcept -> Vector {
-    return {-vector[0], -vector[1], -vector[2]};
+    return {-vector.at(0), -vector.at(1), -vector.at(2)};
 }
 
 [[nodiscard]] constexpr auto
 dot(const Vector& lhs,
     const Vector& rhs) noexcept -> isize {
-    return (lhs[0] * rhs[0]) + (lhs[1] * rhs[1]) + (lhs[2] * rhs[2]);
+    return (lhs.at(0) * rhs.at(0)) + (lhs.at(1) * rhs.at(1)) + (lhs.at(2) * rhs.at(2));
 }
 
 // Where a face of the net lies on the folded cube: outward normal, then its right and down axes
@@ -162,7 +162,8 @@ class Cube {
                        + move.at(k)
                        - face.normal.at(k);
               });
-        const auto point = Vector{local[0], local[1], local[2]};
+        auto point = Vector{};
+        std::ranges::copy(local, point.begin());
         const auto target
             = static_cast<isize>(index_of(faces_ | std::views::transform(&Face::normal), move));
         const auto& next = faces_.at(static_cast<usize>(target));
@@ -200,6 +201,7 @@ class Cube {
     }
 
     // Rolls the cube over each edge of the net
+    // NOLINTBEGIN(misc-no-recursion)
     constexpr auto place(
         const Board&       board,
         const Point<isize> at,
@@ -215,25 +217,26 @@ class Cube {
         faces_.at(index(at)) = face;
         place(
             board,
-            at + steps[0],
+            at + steps.at(0),
             {.placed = true, .normal = face.right, .right = -face.normal, .down = face.down}
         );
         place(
             board,
-            at + steps[1],
+            at + steps.at(1),
             {.placed = true, .normal = face.down, .right = face.right, .down = -face.normal}
         );
         place(
             board,
-            at + steps[2],
+            at + steps.at(2),
             {.placed = true, .normal = -face.right, .right = face.normal, .down = face.down}
         );
         place(
             board,
-            at + steps[3],
+            at + steps.at(3),
             {.placed = true, .normal = -face.down, .right = face.right, .down = face.normal}
         );
     }
+    // NOLINTEND(misc-no-recursion)
 };
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {

@@ -27,7 +27,7 @@ inline constexpr auto directions = std::to_array<Point<isize>>({
          | std::views::transform([=](const isize step) {
                return Point<isize>{
                    .x = tree.x + (step * direction.x),
-                   .y = tree.y + (step * direction.y)
+                   .y = tree.y + (step * direction.y),
                };
            })
          | std::views::take_while([&grid](const Point<isize> point) {

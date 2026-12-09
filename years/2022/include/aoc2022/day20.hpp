@@ -18,6 +18,7 @@ class Ring {
     }
 
     // Moves `id` forward by `offset` places
+    // NOLINTBEGIN(bugprone-easily-swappable-parameters)
     constexpr auto move(
         const usize  id,
         const Result offset
@@ -44,6 +45,7 @@ class Ring {
         target.insert(target.begin() + static_cast<isize>(to - start), id);
         block_of_.at(id) = *block;
     }
+    // NOLINTEND(bugprone-easily-swappable-parameters)
 
     [[nodiscard]] constexpr auto order() const -> std::vector<usize> {
         return blocks_ | std::views::join | std::ranges::to<std::vector>();
@@ -76,6 +78,7 @@ class Ring {
     }
 };
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto grove_coordinates(
     const std::string_view input,
     const Result           key,
@@ -100,6 +103,7 @@ class Ring {
         })
     );
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return grove_coordinates(input, 1, 1);

@@ -18,7 +18,10 @@ inline constexpr auto columns = usize{256};
 using Row                     = std::bitset<columns>;
 
 // Rules in their initial order
-enum Direction : u8 { north, south, west, east };
+inline constexpr auto north = usize{0};
+inline constexpr auto south = usize{1};
+inline constexpr auto west  = usize{2};
+inline constexpr auto east  = usize{3};
 
 class Grove {
   public:
@@ -49,9 +52,10 @@ class Grove {
                 up | (up << 1) | (up >> 1),
                 down | (down << 1) | (down >> 1),
                 column << 1,
-                column >> 1
+                column >> 1,
             };
-            auto waiting = rows_.at(y) & (blocked[0] | blocked[1] | blocked[2] | blocked[3]);
+            auto waiting
+                = rows_.at(y) & (blocked.at(0) | blocked.at(1) | blocked.at(2) | blocked.at(3));
             std::ranges::for_each(
                 std::views::iota(first_rule_, first_rule_ + 4),
                 [&](const usize index) {

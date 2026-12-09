@@ -20,6 +20,7 @@ namespace aoc::y2022::day13 {
     return split_top_level(packet.substr(1, packet.size() - 2), ',', '[', ']');
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto compare(
     const std::string_view left,
     const std::string_view right
@@ -38,6 +39,7 @@ namespace aoc::y2022::day13 {
     }
     return lhs.size() <=> rhs.size();
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return sum(

@@ -41,7 +41,7 @@ struct Cave {
                            return extract_integers<isize>(line)
                                 | std::views::chunk(2)
                                 | std::views::transform([](const auto pair) {
-                                      return Point<isize>{.x = pair[0], .y = pair[1]};
+                                      return Point<isize>{.x = pair.front(), .y = pair.back()};
                                   })
                                 | std::ranges::to<std::vector>();
                        })
@@ -80,7 +80,7 @@ struct Cave {
     repeat_until([&] {
         const auto sand = path.back();
         if (not has_floor and sand.y > cave.lowest_rock) { return true; }
-        const auto fall = std::ranges::find_if(falls, [&](const Point<isize> offset) {
+        const auto* const fall = std::ranges::find_if(falls, [&](const Point<isize> offset) {
             const auto next = sand + offset;
             return next.y < floor_y and not cave.at(next);
         });

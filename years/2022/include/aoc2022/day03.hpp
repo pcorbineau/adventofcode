@@ -16,7 +16,7 @@ namespace aoc::y2022::day03 {
 // Priority of the item found in every one of `groups`
 [[nodiscard]] constexpr auto common_priority(const std::vector<std::string_view>& groups)
     -> Result {
-    const auto item = std::ranges::find_if(groups.front(), [&](const char candidate) {
+    const auto* const item = std::ranges::find_if(groups.front(), [&](const char candidate) {
         return std::ranges::all_of(groups | std::views::drop(1), [&](const std::string_view group) {
             return group.contains(candidate);
         });

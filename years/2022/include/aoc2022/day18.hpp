@@ -25,7 +25,7 @@ struct Droplet {
                    const auto coordinate = (cube / stride) % side;
                    return std::array{
                        coordinate > 0 ? cube - stride : -1,
-                       coordinate + 1 < side ? cube + stride : -1
+                       coordinate + 1 < side ? cube + stride : -1,
                    };
                })
              | std::views::join

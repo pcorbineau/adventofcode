@@ -103,7 +103,7 @@ struct Interval {
              | std::views::transform([&](const Sensor& sensor) {
                    return std::array{
                        offset(sensor) - sensor.range - 1,
-                       offset(sensor) + sensor.range + 1
+                       offset(sensor) + sensor.range + 1,
                    };
                })
              | std::views::join

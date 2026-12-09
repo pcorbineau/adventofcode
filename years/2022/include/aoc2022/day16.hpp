@@ -19,10 +19,10 @@ struct Network {
     // Valve names in each line: its own one, then its tunnels
     const auto is_name = [](const std::string_view token) {
         return token.size() >= 2
-           and token[0] >= 'A'
-           and token[0] <= 'Z'
-           and token[1] >= 'A'
-           and token[1] <= 'Z';
+           and token.at(0) >= 'A'
+           and token.at(0) <= 'Z'
+           and token.at(1) >= 'A'
+           and token.at(1) <= 'Z';
     };
     const auto rows = lines(input)
                     | std::views::transform([&](const std::string_view line) {
@@ -76,6 +76,7 @@ struct Network {
 }
 
 // Most pressure released in `minutes` by opening exactly each set of useful valves
+// NOLINTBEGIN(misc-no-recursion,bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto best_by_opened(
     const Network& network,
     const i32      minutes
@@ -103,6 +104,7 @@ struct Network {
     visit(valves, minutes, 0, 0);
     return best;
 }
+// NOLINTEND(misc-no-recursion,bugprone-easily-swappable-parameters)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return std::ranges::max(best_by_opened(parse_network(input), 30));
