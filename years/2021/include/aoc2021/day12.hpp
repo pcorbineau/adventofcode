@@ -3,6 +3,7 @@
 #include <aoc2021/inputs/day12.hpp>
 
 #include <algorithm>
+#include <functional>
 #include <ranges>
 #include <string_view>
 #include <vector>
@@ -39,6 +40,7 @@ struct Caves {
 inline constexpr auto start = usize{0};
 inline constexpr auto end   = usize{1};
 
+// NOLINTBEGIN(misc-no-recursion, readability-suspicious-call-argument)
 // Memoised on (cave, visited small caves, revisit still allowed)
 [[nodiscard]] constexpr auto count_paths(
     const std::string_view input,
@@ -54,22 +56,26 @@ inline constexpr auto end   = usize{1};
         if (cave == end) { return 1; }
         auto& cached = memo.at((((visited << 1U) | static_cast<usize>(revisit)) * count) + cave);
         if (cached < 0) {
-            cached = sum(
-                caves.links.at(cave)
-                | std::views::filter([](const usize next) { return next != start; })
-                | std::views::transform([&](const usize next) -> Result {
-                      const auto bit   = usize{1} << next;
-                      const auto small = caves.names.at(next).front() >= 'a';
-                      if (not small) { return self(next, visited, revisit); }
-                      if ((visited & bit) == 0) { return self(next, visited | bit, revisit); }
-                      return revisit ? self(next, visited, false) : 0;
-                  })
+            cached = std::ranges::fold_left(
+                caves.links.at(cave) | std::views::filter([](const usize next) {
+                    return next != start;
+                }) | std::views::transform([&](const usize next) -> Result {
+                    const auto bit   = usize{1} << next;
+                    const auto small = caves.names.at(next).front() >= 'a';
+                    if (not small) { return self(next, visited, revisit); }
+                    if ((visited & bit) == 0) { return self(next, visited | bit, revisit); }
+                    return revisit ? self(next, visited, false) : 0;
+                }),
+                Result{0},
+                std::plus{}
             );
         }
         return cached;
     };
     return paths(start, 0, allow_revisit);
 }
+
+// NOLINTEND(misc-no-recursion, readability-suspicious-call-argument)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return count_paths(input, false);

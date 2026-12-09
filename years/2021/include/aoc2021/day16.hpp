@@ -6,6 +6,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc::y2021::day16 {
@@ -15,17 +16,19 @@ struct Packet {
     Result value;
 };
 
+// NOLINTBEGIN(misc-no-recursion)
 class Decoder {
   public:
     constexpr explicit Decoder(const std::string_view hex)
         : bits_{
               hex
               | std::views::transform([](const char digit) {
-                    const auto nibble = digit <= '9' ? digit - '0' : digit - 'A' + 10;
-                    return std::views::iota(0, 4)
+                    const auto nibble
+                        = static_cast<u32>(digit <= '9' ? digit - '0' : digit - 'A' + 10);
+                    return std::views::iota(0U, 4U)
                          | std::views::reverse
-                         | std::views::transform([nibble](const i32 bit) {
-                               return ((nibble >> bit) & 1) != 0;
+                         | std::views::transform([nibble](const u32 bit) {
+                               return ((nibble >> bit) & 1U) != 0;
                            });
                 })
               | std::views::join
@@ -41,10 +44,7 @@ class Decoder {
         if (read(1) == 0) {
             const auto length = static_cast<usize>(read(15));
             const auto end    = position_ + length;
-            repeat_until([&] {
-                subpackets.push_back(packet());
-                return position_ >= end;
-            });
+            subpackets        = packets_until(end, {});
         } else {
             subpackets = std::views::iota(Result{0}, read(11))
                        | std::views::transform([this](const Result) { return packet(); })
@@ -57,6 +57,15 @@ class Decoder {
     }
 
   private:
+    [[nodiscard]] constexpr auto packets_until(
+        const usize         end,
+        std::vector<Packet> packets
+    ) -> std::vector<Packet> {
+        if (position_ >= end) { return packets; }
+        packets.push_back(packet());
+        return packets_until(end, std::move(packets));
+    }
+
     [[nodiscard]] constexpr auto read(const usize count) -> Result {
         const auto value = std::ranges::fold_left(
             bits_ | std::views::drop(position_) | std::views::take(count),
@@ -87,15 +96,17 @@ class Decoder {
         case 1:  return product(values);
         case 2:  return std::ranges::min(values);
         case 3:  return std::ranges::max(values);
-        case 5:  return static_cast<Result>(values[0] > values[1]);
-        case 6:  return static_cast<Result>(values[0] < values[1]);
-        default: return static_cast<Result>(values[0] == values[1]);
+        case 5:  return static_cast<Result>(subpackets.at(0).value > subpackets.at(1).value);
+        case 6:  return static_cast<Result>(subpackets.at(0).value < subpackets.at(1).value);
+        default: return static_cast<Result>(subpackets.at(0).value == subpackets.at(1).value);
         }
     }
 
     std::vector<bool> bits_;
     usize             position_{};
 };
+
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return Decoder{strip(input)}.packet().version_sum;

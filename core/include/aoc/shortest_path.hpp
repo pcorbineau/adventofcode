@@ -7,16 +7,20 @@
 
 namespace aoc {
 
+struct Endpoints {
+    usize source;
+    usize target;
+};
+
 // Dijkstra with a bucket queue (Dial), for small integer weights 1..max_weight.
 // `edges(node, relax)` calls `relax(next, weight)` for each edge out of `node`.
-// Returns the distance from `source` to `target`, or -1 if unreachable.
+// Returns the distance between the endpoints, or -1 if unreachable.
 template <typename EdgesFn>
 [[nodiscard]] constexpr auto bucket_shortest_distance(
-    const usize    node_count,
-    const EdgesFn& edges,
-    const usize    source,
-    const usize    target,
-    const usize    max_weight
+    const usize     node_count,
+    const EdgesFn&  edges,
+    const Endpoints endpoints,
+    const usize     max_weight
 ) -> i64 {
     constexpr auto unseen    = std::numeric_limits<i64>::max();
     const auto     ring      = max_weight + 1;
@@ -24,8 +28,8 @@ template <typename EdgesFn>
     auto           buckets   = std::vector<std::vector<usize>>(ring);
     auto           pending   = usize{1};
 
-    distances.at(source) = 0;
-    buckets.front().push_back(source);
+    distances.at(endpoints.source) = 0;
+    buckets.front().push_back(endpoints.source);
     for (i64 distance = 0; pending > 0; ++distance) {
         auto& bucket = buckets.at(static_cast<usize>(distance) % ring);
         while (not bucket.empty()) {
@@ -33,7 +37,7 @@ template <typename EdgesFn>
             bucket.pop_back();
             --pending;
             if (distances.at(node) != distance) { continue; }
-            if (node == target) { return distance; }
+            if (node == endpoints.target) { return distance; }
             edges(node, [&](const usize next, const usize weight) {
                 const auto candidate = distance + static_cast<i64>(weight);
                 if (candidate < distances.at(next)) {

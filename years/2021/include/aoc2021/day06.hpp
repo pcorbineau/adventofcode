@@ -21,7 +21,7 @@ using Population = std::array<Result, 9>;
         ++population.at(timer);
     });
     std::ranges::for_each(std::views::iota(0, days), [&](const i32) {
-        std::ranges::rotate(population, population.begin() + 1);
+        std::ranges::rotate(population, std::next(population.begin()));
         population.at(6) += population.at(8);
     });
     return sum(population);

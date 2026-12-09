@@ -24,9 +24,14 @@ struct Target {
         .x_min = values.at(0),
         .x_max = values.at(1),
         .y_min = values.at(2),
-        .y_max = values.at(3)
+        .y_max = values.at(3),
     };
 }
+
+struct Span {
+    Result low;
+    Result high;
+};
 
 struct Steps {
     Result first;
@@ -42,19 +47,18 @@ struct Steps {
     return (velocity * step) - (step * (step - 1) / 2);
 }
 
-// Steps 1..max_step whose position lies in [low, high]; contiguous as the trajectory is monotonic
+// Steps 1..max_step whose position lies in `span`; contiguous as the trajectory is monotonic
 // there
 template <typename Position>
 [[nodiscard]] constexpr auto steps_inside(
     const Position& position,
-    const Result    low,
-    const Result    high,
+    const Span      span,
     const Result    max_step
 ) -> std::optional<Steps> {
     auto inside
         = std::views::iota(Result{1}, max_step + 1) | std::views::filter([&](const Result step) {
               const auto value = position(step);
-              return low <= value and value <= high;
+              return span.low <= value and value <= span.high;
           });
     if (inside.empty()) { return std::nullopt; }
     return Steps{.first = *std::ranges::begin(inside), .last = std::ranges::max(inside)};
@@ -75,8 +79,7 @@ template <typename Position>
         | std::views::transform([&](const Result velocity) {
               return steps_inside(
                   [&](const Result step) { return travelled(velocity, std::min(step, velocity)); },
-                  target.x_min,
-                  target.x_max,
+                  Span{.low = target.x_min, .high = target.x_max},
                   max_step
               );
           })
@@ -86,8 +89,7 @@ template <typename Position>
                        | std::views::transform([&](const Result velocity) {
                              return steps_inside(
                                  [&](const Result step) { return travelled(velocity, step); },
-                                 target.y_min,
-                                 target.y_max,
+                                 Span{.low = target.y_min, .high = target.y_max},
                                  max_step
                              );
                          })

@@ -34,7 +34,7 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
     const auto edges = [&](const usize node, const auto& relax) {
         const auto point = Point<isize>{
             .x = static_cast<isize>(node) % width,
-            .y = static_cast<isize>(node) / width
+            .y = static_cast<isize>(node) / width,
         };
         std::ranges::for_each(orthogonal, [&](const Point<isize> offset) {
             const auto next = point + offset;
@@ -46,8 +46,7 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
     return bucket_shortest_distance(
         static_cast<usize>(width * height),
         edges,
-        0,
-        static_cast<usize>((width * height) - 1),
+        Endpoints{.source = 0, .target = static_cast<usize>((width * height) - 1)},
         9
     );
 }

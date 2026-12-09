@@ -44,11 +44,15 @@ namespace aoc::y2021::day08 {
             const auto with_four = std::popcount(static_cast<u8>(digit & four));
             const auto decoded   = [&] -> Result {
                 switch (std::popcount(digit)) {
-                case 2:  return 1;
-                case 3:  return 7;
-                case 4:  return 4;
-                case 5:  return with_four == 2 ? 2 : (with_one == 2 ? 3 : 5);
-                case 6:  return with_four == 4 ? 9 : (with_one == 2 ? 0 : 6);
+                case 2: return 1;
+                case 3: return 7;
+                case 4: return 4;
+                case 5:
+                    if (with_four == 2) { return 2; }
+                    return with_one == 2 ? 3 : 5;
+                case 6:
+                    if (with_four == 4) { return 9; }
+                    return with_one == 2 ? 0 : 6;
                 default: return 8;
                 }
             }();

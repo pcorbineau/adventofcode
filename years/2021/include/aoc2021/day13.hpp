@@ -39,7 +39,7 @@ struct Manual {
                      const auto equal = line.find('=');
                      return Fold{
                          .axis = line.at(equal - 1),
-                         .line = parse_integer<isize>(line.substr(equal + 1))
+                         .line = parse_integer<isize>(line.substr(equal + 1)),
                      };
                  })
                | std::ranges::to<std::vector>(),

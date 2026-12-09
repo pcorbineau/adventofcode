@@ -62,7 +62,7 @@ struct Segment {
                 [&](const isize index) {
                     const auto point = Point<isize>{
                         .x = segment.from.x + (index * step.x),
-                        .y = segment.from.y + (index * step.y)
+                        .y = segment.from.y + (index * step.y),
                     };
                     ++covers.at(static_cast<usize>((point.y * size) + point.x));
                 }
