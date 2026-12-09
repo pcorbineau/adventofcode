@@ -20,6 +20,8 @@ env:
   GCC_VERSION: 15
   CC: gcc-15
   CXX: g++-15
+  # matus-chochlik/ctcache, pinned
+  CTCACHE_COMMIT: 2cb1c2bdd86f5e56a9044908f7c36a8a04a30ca2
 
 jobs:
   format:
@@ -82,10 +84,29 @@ jobs:
           path: ~/apt-archives
           key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
+      # clang-tidy results cache: unchanged translation units are not re-analysed
+      - name: Install ctcache
+        id: ctcache
+        run: |
+          git clone --quiet https://github.com/matus-chochlik/ctcache ~/ctcache
+          git -C ~/ctcache checkout --quiet ${CTCACHE_COMMIT}
+          echo "CTCACHE_CLANG_TIDY=$(command -v clang-tidy-${LLVM_VERSION})" >> "$GITHUB_ENV"
+          echo "CTCACHE_DIR=$HOME/.ctcache" >> "$GITHUB_ENV"
+          # The LLVM snapshot changes daily: a new clang-tidy starts a new cache
+          echo "version=$(clang-tidy-${LLVM_VERSION} --version | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore clang-tidy cache
+        id: ctcache-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.ctcache
+          key: ctcache-${{ steps.ctcache.outputs.version }}-${{ github.run_id }}
+          restore-keys: ctcache-${{ steps.ctcache.outputs.version }}-
+
       - name: Configure
         run: >
           cmake --preset conan-debug
-          -DCLANG_TIDY_EXE="$(command -v clang-tidy-${LLVM_VERSION})"
+          -DCLANG_TIDY_EXE="$HOME/ctcache/clang-tidy"
           -DRUN_CLANG_TIDY_EXE="$(command -v run-clang-tidy-${LLVM_VERSION})"
           -DCPPCHECK_EXE="$(command -v cppcheck)"
 
@@ -95,6 +116,14 @@ jobs:
 
       - name: Static analysis
         run: cmake --build --preset conan-debug --target static-analysis
+
+      # Saved even when analysis fails: the clean translation units stay cached
+      - name: Save clang-tidy cache
+        if: always() && steps.ctcache-cache.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.ctcache
+          key: ${{ steps.ctcache-cache.outputs.cache-primary-key }}
 
 
   test:
