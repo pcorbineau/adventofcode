@@ -3,10 +3,8 @@
 #include <aoc/types.hpp>
 
 #include <array>
-#include <bit>
 #include <string>
 #include <string_view>
-#include <utility>
 
 namespace aoc {
 
@@ -37,30 +35,17 @@ inline constexpr auto sines = std::to_array<u32>({
 using Block = std::array<u32, 16>;
 using State = std::array<u32, 4>;
 
-template <usize I>
-constexpr auto round(
-    State&       s,
-    const Block& m
-) noexcept -> void {
-    constexpr auto group = I / 16;
-    auto [a, b, c, d]    = s;
-    u32 f                = 0;
-    if constexpr (group == 0) {
-        f = (b & c) | (~b & d);
-    } else if constexpr (group == 1) {
-        f = (d & b) | (~d & c);
-    } else if constexpr (group == 2) {
-        f = b ^ c ^ d;
-    } else {
-        f = c ^ (b | ~d);
-    }
-    constexpr auto index
-        = std::to_array<usize>({I, (5 * I) + 1, (3 * I) + 5, 7 * I}).at(group) % 16;
-    f += a + std::get<I>(sines) + std::get<index>(m);
-    s  = {d, b + std::rotl(f, std::get<I>(shifts)), b, c};
-}
+// clang-format off
+inline constexpr auto word_order = std::to_array<u8>({
+    0, 1, 2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15,
+    1, 6, 11, 0,  5,  10, 15, 4,  9,  14, 3,  8,  13, 2,  7,  12,
+    5, 8, 11, 14, 1,  4,  7,  10, 13, 0,  3,  6,  9,  12, 15, 2,
+    0, 7, 14, 5,  12, 3,  10, 1,  8,  15, 6,  13, 4,  11, 2,  9,
+});
+// clang-format on
 
-// Hot in brute-force searches: optimised even in Debug builds
+// Hot in brute-force searches: optimised even in Debug builds, where raw pointers and shifts
+// leave no call in the loop
 #if defined(__GNUC__) and not defined(__clang__)
 [[gnu::optimize("O2")]]
 #endif
@@ -68,15 +53,38 @@ constexpr auto compress(
     State&       state,
     const Block& m
 ) noexcept -> void {
-    auto s = state;
-    [&]<usize... I>(std::index_sequence<I...>) {
-        (round<I>(s, m), ...);
-    }(std::make_index_sequence<64>{});
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    const u32* const words = m.data();
+    const u32* const sine  = sines.data();
+    const int* const shift = shifts.data();
+    const u8* const  order = word_order.data();
+    u32              a     = std::get<0>(state);
+    u32              b     = std::get<1>(state);
+    u32              c     = std::get<2>(state);
+    u32              d     = std::get<3>(state);
+    for (usize i = 0; i < 64; ++i) {
+        const usize group = i / 16;
+        u32         f     = c ^ (b | ~d);
+        if (group == 0) {
+            f = (b & c) | (~b & d);
+        } else if (group == 1) {
+            f = (d & b) | (~d & c);
+        } else if (group == 2) {
+            f = b ^ c ^ d;
+        }
+        const u32 mixed  = a + f + sine[i] + words[order[i]];
+        const u32 count  = static_cast<u32>(shift[i]);
+        a                = d;
+        d                = c;
+        c                = b;
+        b               += (mixed << count) | (mixed >> (32U - count));
+    }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     state = {
-        std::get<0>(state) + std::get<0>(s),
-        std::get<1>(state) + std::get<1>(s),
-        std::get<2>(state) + std::get<2>(s),
-        std::get<3>(state) + std::get<3>(s),
+        std::get<0>(state) + a,
+        std::get<1>(state) + b,
+        std::get<2>(state) + c,
+        std::get<3>(state) + d,
     };
 }
 

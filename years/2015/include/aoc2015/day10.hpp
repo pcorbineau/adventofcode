@@ -1,6 +1,5 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/look_and_say.hpp>
 #include <aoc2015/inputs/day10.hpp>
 
 #include <algorithm>
@@ -9,6 +8,22 @@
 #include <string_view>
 
 namespace aoc::y2015::day10 {
+
+// Next term ("1211" -> "111221"). std::string members do the scanning: they stay fast in
+// unoptimised builds.
+[[nodiscard]] constexpr auto look_and_say(const std::string& digits) -> std::string {
+    auto said = std::string{};
+    said.reserve(digits.size() * 2);
+    auto start = usize{0};
+    repeat_until([&] {
+        const auto end = std::min(digits.find_first_not_of(digits.at(start), start), digits.size());
+        said.push_back(static_cast<char>('0' + (end - start)));
+        said.push_back(digits.at(start));
+        start = end;
+        return start == digits.size();
+    });
+    return said;
+}
 
 // Length of the sequence after `rounds` look-and-say rounds
 [[nodiscard]] constexpr auto length_after(
