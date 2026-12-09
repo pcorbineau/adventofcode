@@ -104,7 +104,7 @@ struct Tower {
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto tower   = Tower{parse_input(input)};
     const auto bottom  = tower.bottom();
-    auto       wrong   = tower.odd_child(bottom).value();
+    auto       wrong   = tower.odd_child(bottom).value_or(bottom);
     const auto weights = tower.child_totals(bottom);
     const auto excess
         = tower.totals.at(wrong) - *std::ranges::find_if(weights, [&](const Result weight) {
