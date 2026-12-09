@@ -45,7 +45,7 @@ namespace aoc::y2016::day16 {
     const i64              disk_size
 ) -> std::string {
     const auto seed  = strip(input);
-    const auto chunk = i64{1} << std::countr_zero(static_cast<u64>(disk_size));
+    const auto chunk = static_cast<i64>(u64{1} << std::countr_zero(static_cast<u64>(disk_size)));
     return std::views::iota(i64{0}, disk_size / chunk)
          | std::views::transform([&](const i64 index) {
                const auto ones

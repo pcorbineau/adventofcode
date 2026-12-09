@@ -54,12 +54,10 @@ constexpr auto round(
     } else {
         f = c ^ (b | ~d);
     }
-    constexpr auto index  = group == 0 ? I
-                          : group == 1 ? ((5 * I) + 1) % 16
-                          : group == 2 ? ((3 * I) + 5) % 16
-                                       : (7 * I) % 16;
-    f                    += a + std::get<I>(sines) + std::get<index>(m);
-    s                     = {d, b + std::rotl(f, std::get<I>(shifts)), b, c};
+    constexpr auto index
+        = std::to_array<usize>({I, (5 * I) + 1, (3 * I) + 5, 7 * I}).at(group) % 16;
+    f += a + std::get<I>(sines) + std::get<index>(m);
+    s  = {d, b + std::rotl(f, std::get<I>(shifts)), b, c};
 }
 
 // Hot in brute-force searches: optimised even in Debug builds
@@ -124,11 +122,10 @@ constexpr auto compress(
 
 // Decimal digits of `number`
 [[nodiscard]] constexpr auto to_decimal(u64 number) -> std::string {
-    auto digits = std::string{};
-    do {
+    auto digits = std::string(1, static_cast<char>('0' + (number % 10)));
+    for (number /= 10; number != 0; number /= 10) {
         digits.insert(digits.begin(), static_cast<char>('0' + (number % 10)));
-        number /= 10;
-    } while (number != 0);
+    }
     return digits;
 }
 
