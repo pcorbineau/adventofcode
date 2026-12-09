@@ -174,11 +174,8 @@ struct FreePresses {
         return system.rows.at(row).at(system.pivots.at(row));
     }
 
-    // Lower bound of the total presses from `index`, times `scale`
-    [[nodiscard]] constexpr auto scaled_bound(
-        const usize  index,
-        const Result pressed
-    ) const -> Result {
+    // Lower bound of the presses left from `index`, times `scale`
+    [[nodiscard]] constexpr auto scaled_bound(const usize index) const -> Result {
         const auto pivots = sum(pivot_rows() | std::views::transform([&](const usize row) {
                                     return remaining.at(row) * (scale / coefficient(row));
                                 }));
@@ -192,7 +189,7 @@ struct FreePresses {
                 return std::min(Result{0}, weight) * system.maximum.at(column);
             })
         );
-        return (pressed * scale) + pivots + free;
+        return pivots + free;
     }
 
     // Some pivot press stays negative whatever the free buttons from `index`
@@ -215,7 +212,8 @@ struct FreePresses {
         const usize  index,
         const Result pressed
     ) -> void {
-        if (unreachable(index) or (fewest and scaled_bound(index, pressed) >= *fewest * scale)) {
+        if (unreachable(index)
+            or (fewest and (pressed * scale) + scaled_bound(index) >= *fewest * scale)) {
             return;
         }
         if (index == system.free.size()) {
