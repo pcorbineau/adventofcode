@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc2020/inputs/day16.hpp>
 
 #include <algorithm>
@@ -51,7 +51,7 @@ struct Notes {
 }
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Notes {
-    const auto sections = blocks(input) | std::ranges::to<std::vector>();
+    const auto sections = paragraphs(input) | std::ranges::to<std::vector>();
     return {
         .rules = lines(sections.at(0))
                | std::views::transform(parse_rule)

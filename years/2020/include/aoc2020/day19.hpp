@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc2020/inputs/day19.hpp>
 
 #include <algorithm>
@@ -94,7 +94,7 @@ struct Rule {
     const std::string_view input,
     auto                   matches
 ) -> Result {
-    const auto sections = blocks(input) | std::ranges::to<std::vector>();
+    const auto sections = paragraphs(input) | std::ranges::to<std::vector>();
     const auto rules    = parse_rules(sections.at(0));
     return std::ranges::count_if(lines(sections.at(1)), [&](const std::string_view message) {
         return matches(rules, message);

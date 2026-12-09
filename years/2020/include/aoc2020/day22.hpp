@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc2020/inputs/day22.hpp>
 
 #include <algorithm>
@@ -16,7 +16,7 @@ namespace aoc::y2020::day22 {
 using Deck = std::string;
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Deck> {
-    return blocks(input)
+    return paragraphs(input)
          | std::views::transform([](const std::string_view block) {
                return lines(block)
                     | std::views::drop(1)

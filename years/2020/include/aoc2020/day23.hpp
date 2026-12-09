@@ -32,15 +32,15 @@ namespace aoc::y2020::day23 {
         const auto third       = next.at(second);
         // Skips at most the 3 picked cups; inlined arithmetic for Debug speed
         auto       destination = current == 1 ? count : current - 1;
-        destination          = destination == first or destination == second or destination == third
-                                 ? (destination == 1 ? count : destination - 1)
-                                 : destination;
-        destination          = destination == first or destination == second or destination == third
-                                 ? (destination == 1 ? count : destination - 1)
-                                 : destination;
-        destination          = destination == first or destination == second or destination == third
-                                 ? (destination == 1 ? count : destination - 1)
-                                 : destination;
+        if (destination == first or destination == second or destination == third) {
+            destination = destination == 1 ? count : destination - 1;
+        }
+        if (destination == first or destination == second or destination == third) {
+            destination = destination == 1 ? count : destination - 1;
+        }
+        if (destination == first or destination == second or destination == third) {
+            destination = destination == 1 ? count : destination - 1;
+        }
         next.at(current)     = next.at(third);
         next.at(third)       = next.at(destination);
         next.at(destination) = first;

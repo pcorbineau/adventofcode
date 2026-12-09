@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc2020/inputs/day04.hpp>
 
 #include <algorithm>
@@ -72,7 +72,7 @@ inline constexpr auto required_fields = 7;
     const std::string_view input,
     auto                   count_field
 ) -> Result {
-    return std::ranges::count_if(blocks(input), [&](const std::string_view passport) {
+    return std::ranges::count_if(paragraphs(input), [&](const std::string_view passport) {
         return std::ranges::count_if(fields(passport), count_field) == required_fields;
     });
 }

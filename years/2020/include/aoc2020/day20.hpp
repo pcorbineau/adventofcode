@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc/point.hpp>
 #include <aoc2020/inputs/day20.hpp>
 
@@ -78,7 +78,7 @@ struct Tile {
 };
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Tile> {
-    return blocks(input)
+    return paragraphs(input)
          | std::views::transform([](const std::string_view block) {
                const auto rows
                    = lines(block) | std::views::drop(1) | std::ranges::to<std::vector>();

@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/blocks.hpp>
 #include <aoc/core.hpp>
+#include <aoc/paragraphs.hpp>
 #include <aoc2020/inputs/day06.hpp>
 
 #include <algorithm>
@@ -14,7 +14,7 @@ namespace aoc::y2020::day06 {
     const std::string_view input,
     auto                   combine
 ) -> Result {
-    return sum(blocks(input) | std::views::transform([&](const std::string_view group) {
+    return sum(paragraphs(input) | std::views::transform([&](const std::string_view group) {
                    return std::ranges::count_if(std::views::iota('a', '{'), [&](const char q) {
                        return combine(lines(group), [q](const std::string_view person) {
                            return person.contains(q);
