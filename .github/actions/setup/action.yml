@@ -20,13 +20,21 @@ runs:
         path: ~/apt-archives-gcc
         key: apt-${{ runner.os }}-gcc${{ env.GCC_VERSION }}
 
+    # Adding the PPA (Launchpad key + apt update) is the slow part: skip it when the
+    # .deb files are cached and install them directly
     - name: Install GCC
       shell: bash
+      env:
+        CACHE_HIT: ${{ steps.gcc-cache.outputs.cache-hit }}
       run: |
-        mkdir -p ~/apt-archives-gcc/partial
-        sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
-        sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives-gcc" g++-${GCC_VERSION}
-        sudo chown -R "$USER" ~/apt-archives-gcc
+        if [ "$CACHE_HIT" = "true" ]; then
+          sudo apt-get install --yes --no-download ~/apt-archives-gcc/*.deb
+        else
+          mkdir -p ~/apt-archives-gcc/partial
+          sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
+          sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives-gcc" g++-${GCC_VERSION}
+          sudo chown -R "$USER" ~/apt-archives-gcc
+        fi
 
     - name: Save GCC packages
       if: steps.gcc-cache.outputs.cache-hit != 'true'
