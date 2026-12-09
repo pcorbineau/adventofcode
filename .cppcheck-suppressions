@@ -1,0 +1,10 @@
+# Standard library and Conan headers are not analysed
+missingIncludeSystem
+*:*/.conan2/*
+*:*/build/*
+
+# Header-only days: functions are used by app/ and tests/, not where defined
+unusedFunction
+
+# A suppression that matches nothing is not an error
+unmatchedSuppression
