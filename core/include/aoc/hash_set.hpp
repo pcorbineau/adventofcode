@@ -32,8 +32,10 @@ class WordsSet {
     usize                         size_    = 0;
 
     [[nodiscard]] constexpr auto index_of(const Key& key) const noexcept -> usize {
-        u64 hash = 0xcbf29ce484222325ULL;
-        for (const u64 word : key) { hash = (hash ^ word) * 0x100000001b3ULL; }
+        auto hash
+            = std::ranges::fold_left(key, 0xcbf29ce484222325ULL, [](const u64 acc, const u64 word) {
+                  return (acc ^ word) * 0x100000001b3ULL;
+              });
         hash ^= hash >> 29U;
         return static_cast<usize>(hash % buckets_.size());
     }
