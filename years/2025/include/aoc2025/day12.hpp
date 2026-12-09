@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
+#include <aoc/hash_set.hpp>
 #include <aoc/point.hpp>
 #include <aoc2025/inputs/day12.hpp>
 
@@ -133,6 +134,25 @@ struct Packing {
     std::vector<bool>        occupied;
     std::vector<Result>      quantities; // presents left
     Result                   spare;      // cells that can still be left empty
+    WordsSet                 failed{};   // states known not to pack
+
+    // Cells after `free_cell` a present anchored there or before can reach
+    [[nodiscard]] constexpr auto state(const isize free_cell) const -> WordsSet::Key {
+        auto key = WordsSet::Key{static_cast<u64>(free_cell), static_cast<u64>(spare)};
+        key.append_range(quantities | std::views::transform([](Result q) {
+                             return static_cast<u64>(q);
+                         }));
+        const auto window = std::ranges::subrange(
+            occupied.begin() + free_cell,
+            occupied.begin() + std::min(std::ssize(occupied), free_cell + (2 * width) + 3)
+        );
+        key.append_range(window | std::views::chunk(64) | std::views::transform([](auto bits) {
+                             return std::ranges::fold_left(bits, u64{0}, [](u64 acc, bool bit) {
+                                 return (acc << 1U) | static_cast<u64>(bit);
+                             });
+                         }));
+        return key;
+    }
 
     // Packs the presents left from `cell`
     [[nodiscard]] constexpr auto pack(const isize cell) -> bool {
@@ -142,8 +162,10 @@ struct Packing {
         const auto first_free = std::ranges::find(occupied.begin() + cell, occupied.end(), false);
         if (first_free == occupied.end()) { return false; }
         const auto free_cell = static_cast<isize>(first_free - occupied.begin());
-        const auto anchor    = Cell{.x = free_cell % width, .y = free_cell / width};
-        const auto index     = [&](const Cell offset) {
+        auto       key       = state(free_cell);
+        if (failed.contains(key)) { return false; }
+        const auto anchor = Cell{.x = free_cell % width, .y = free_cell / width};
+        const auto index  = [&](const Cell offset) {
             return static_cast<usize>(((anchor.y + offset.y) * width) + anchor.x + offset.x);
         };
         const auto fits_at = [&](const Orientation& orientation) {
@@ -178,10 +200,14 @@ struct Packing {
                 );
             }
         );
-        if (placed or spare == 0) { return placed; }
-        --spare;
-        const auto packed = pack(free_cell + 1);
-        ++spare;
+        if (placed) { return true; }
+        auto packed = false;
+        if (spare != 0) {
+            --spare;
+            packed = pack(free_cell + 1);
+            ++spare;
+        }
+        if (not packed) { failed.insert(std::move(key)); }
         return packed;
     }
 };
@@ -205,8 +231,9 @@ struct Packing {
     if (needed > area) { return false; }
     auto packing = Packing{
         .presents   = farm.presents,
-        .width      = region.width,
-        .height     = region.height,
+        // Presents rotate: the narrow side keeps the frontier short
+        .width      = std::min(region.width, region.height),
+        .height     = std::max(region.width, region.height),
         .occupied   = std::vector<bool>(static_cast<usize>(area), false),
         .quantities = region.quantities,
         .spare      = area - needed,

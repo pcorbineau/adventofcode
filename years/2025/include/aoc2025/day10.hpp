@@ -158,56 +158,81 @@ struct Equations {
     return result;
 }
 
-// Total presses when the free buttons are pressed `presses` times, if valid
-[[nodiscard]] constexpr auto total_presses(
-    const Equations&           system,
-    const std::vector<Result>& presses
-) -> std::optional<Result> {
-    const auto pivot_presses
-        = std::views::iota(usize{0}, system.pivots.size())
-        | std::views::transform([&](const usize index) {
-              const auto& row       = system.rows.at(index);
-              const auto  remaining = row.back()
-                                   - sum(std::views::zip_transform(
-                                       [&](const usize column, const Result count) {
-                                           return row.at(column) * count;
-                                       },
-                                       system.free,
-                                       presses
-                                   ));
-              const auto coefficient = row.at(system.pivots.at(index));
-              return remaining % coefficient == 0 ? remaining / coefficient : Result{-1};
-          })
-        | std::ranges::to<std::vector>();
-    if (std::ranges::any_of(pivot_presses, [](const Result count) { return count < 0; })) {
-        return std::nullopt;
-    }
-    return sum(pivot_presses) + sum(presses);
-}
+// Depth-first search on the presses of the free buttons, pruning unreachable counters
+// NOLINTBEGIN(misc-no-recursion)
+struct FreePresses {
+    const Equations&      system;
+    std::vector<Result>   remaining; // joltage of each pivot row minus the free presses
+    std::optional<Result> fewest;
 
-// Tries every number of presses of the free buttons
+    [[nodiscard]] constexpr auto pivot_rows() const {
+        return std::views::iota(usize{0}, system.pivots.size());
+    }
+
+    [[nodiscard]] constexpr auto coefficient(const usize row) const -> Result {
+        return system.rows.at(row).at(system.pivots.at(row));
+    }
+
+    // Some pivot press stays negative whatever the free buttons from `index`
+    [[nodiscard]] constexpr auto unreachable(const usize index) const -> bool {
+        return std::ranges::any_of(pivot_rows(), [&](const usize row) {
+            const auto sign  = coefficient(row) > 0 ? Result{1} : Result{-1};
+            const auto least = sum(
+                system.free
+                | std::views::drop(index)
+                | std::views::transform([&](const usize column) {
+                      return std::min(Result{0}, sign * system.rows.at(row).at(column))
+                           * system.maximum.at(column);
+                  })
+            );
+            return sign * remaining.at(row) < least;
+        });
+    }
+
+    constexpr auto search(
+        const usize  index,
+        const Result pressed
+    ) -> void {
+        if (unreachable(index)) { return; }
+        if (index == system.free.size()) {
+            const auto valid = std::ranges::all_of(pivot_rows(), [&](const usize row) {
+                return remaining.at(row) % coefficient(row) == 0;
+            });
+            if (not valid) { return; }
+            const auto total = pressed + sum(pivot_rows() | std::views::transform([&](usize row) {
+                                                 return remaining.at(row) / coefficient(row);
+                                             }));
+            fewest           = std::min(fewest.value_or(total), total);
+            return;
+        }
+        const auto column = system.free.at(index);
+        const auto shift  = [&](const Result presses) {
+            std::ranges::for_each(pivot_rows(), [&](const usize row) {
+                remaining.at(row) -= system.rows.at(row).at(column) * presses;
+            });
+        };
+        const auto maximum = system.maximum.at(column);
+        std::ranges::for_each(std::views::iota(Result{0}, maximum + 1), [&](const Result count) {
+            search(index + 1, pressed + count);
+            shift(1);
+        });
+        shift(-(maximum + 1));
+    }
+};
+// NOLINTEND(misc-no-recursion)
+
 [[nodiscard]] constexpr auto fewest_presses_joltages(const Machine& machine) -> Result {
     const auto system = equations(machine);
-    const auto radixes
-        = system.free
-        | std::views::transform([&](const usize column) { return system.maximum.at(column) + 1; })
-        | std::ranges::to<std::vector>();
-    return std::ranges::min(
-        std::views::iota(Result{0}, product(radixes))
-        | std::views::transform([&](const Result combination) {
-              auto       rest    = combination;
-              const auto presses = radixes
-                                 | std::views::transform([&](const Result radix) {
-                                       const auto count  = rest % radix;
-                                       rest             /= radix;
-                                       return count;
-                                   })
-                                 | std::ranges::to<std::vector>();
-              return total_presses(system, presses);
-          })
-        | std::views::filter([](const auto& total) { return total.has_value(); })
-        | std::views::transform([](const auto& total) { return *total; })
-    );
+    auto       search = FreePresses{
+              .system = system,
+              .remaining
+        = std::views::iota(usize{0}, system.pivots.size())
+        | std::views::transform([&](const usize row) { return system.rows.at(row).back(); })
+        | std::ranges::to<std::vector>(),
+              .fewest = std::nullopt,
+    };
+    search.search(0, 0);
+    return search.fewest.value_or(0);
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

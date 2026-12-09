@@ -173,66 +173,83 @@ struct Mainboard {
     return board;
 }
 
-// Known traces close a loop leaving other traces outside
-[[nodiscard]] constexpr auto has_partial_loop(const Mainboard& board) -> bool {
-    const auto traces
-        = std::ranges::count_if(board.shapes, [](Shapes s) { return s != obstruction; });
-    std::vector visited(board.shapes.size(), false);
+// Board being repaired, with the chains of linked known traces
+struct Repair {
+    Mainboard          board;
+    std::vector<isize> ends;  // other end of the chain of a chain end, -1 if not linked yet
+    isize              links; // between known traces
+};
 
-    return std::ranges::any_of(board.positions(), [&](const isize start) {
-        if (visited.at(static_cast<usize>(start)) or not is_known_trace(board.at(start))) {
-            return false;
-        }
-        std::optional<isize> previous;
-        isize                current = start;
-        isize                length  = 0;
-        bool                 closed  = false;
-        repeat_until([&] {
-            visited.at(static_cast<usize>(current)) = true;
-            ++length;
-            const auto step = *std::ranges::find_if(steps, [&](const Step& s) {
-                return (board.at(current) & s.outgoing) != 0
-                   and board.neighbour(current, s) != previous;
-            });
-            const auto next = board.neighbour(current, step);
-            closed          = next == start;
-            if (closed
-                or not next
-                or not is_known_trace(board.at(*next))
-                or visited.at(static_cast<usize>(*next))) {
-                return true;
-            }
-            previous = current;
-            current  = *next;
-            return false;
-        });
-        return closed and length != traces;
+// Links two chain ends; false when it closes a loop leaving other traces outside
+[[nodiscard]] constexpr auto link(
+    Repair&     repair,
+    const isize traces,
+    const isize lhs,
+    const isize rhs
+) -> bool {
+    const auto lhs_end = repair.ends.at(static_cast<usize>(lhs));
+    const auto rhs_end = repair.ends.at(static_cast<usize>(rhs));
+    ++repair.links;
+    if (lhs_end == rhs) { return repair.links == traces; }
+    repair.ends.at(static_cast<usize>(lhs_end)) = rhs_end;
+    repair.ends.at(static_cast<usize>(rhs_end)) = lhs_end;
+    return true;
+}
+
+// Links a newly known trace to its linked neighbours; false on a partial loop
+[[nodiscard]] constexpr auto attach(
+    Repair&     repair,
+    const isize traces,
+    const isize position
+) -> bool {
+    repair.ends.at(static_cast<usize>(position)) = position;
+    return std::ranges::all_of(steps, [&](const Step& step) {
+        if ((repair.board.at(position) & step.outgoing) == 0) { return true; }
+        const auto other = repair.board.neighbour(position, step);
+        return not other
+            or repair.ends.at(static_cast<usize>(*other)) < 0
+            or link(repair, traces, position, *other);
     });
 }
 
 // Backtracking until every trace is known and forms a single loop
 [[nodiscard]] constexpr auto repaired(Mainboard board) -> std::optional<Mainboard> {
-    std::vector<Mainboard>   candidates{std::move(board)};
+    const auto traces
+        = std::ranges::count_if(board.shapes, [](Shapes s) { return s != obstruction; });
+    const auto unknown = board.positions()
+                       | std::views::filter([&](isize p) { return not is_known(board.at(p)); })
+                       | std::ranges::to<std::vector>();
+    const auto size = board.shapes.size();
+    auto root = Repair{.board = std::move(board), .ends = std::vector<isize>(size, -1), .links = 0};
+    const auto attached = std::ranges::all_of(root.board.positions(), [&](const isize p) {
+        return not is_known_trace(root.board.at(p)) or attach(root, traces, p);
+    });
+    if (not attached) { return std::nullopt; }
+
+    std::vector<Repair>      candidates{std::move(root)};
     std::optional<Mainboard> solution;
     repeat_until([&] {
         if (candidates.empty()) { return true; }
         auto current = std::move(candidates.back());
         candidates.pop_back();
-        if (has_partial_loop(current)) { return false; }
 
-        auto unknown = current.positions()
-                     | std::views::filter([&](isize p) { return not is_known(current.at(p)); });
-        if (std::ranges::empty(unknown)) {
-            solution = std::move(current);
+        auto open = unknown
+                  | std::views::filter([&](isize p) { return not is_known(current.board.at(p)); });
+        if (std::ranges::empty(open)) {
+            solution = std::move(current.board);
             return true;
         }
-        const auto position = *std::ranges::min_element(unknown, {}, [&](isize p) {
-            return std::popcount(current.at(p));
+        const auto position = *std::ranges::min_element(open, {}, [&](isize p) {
+            return std::popcount(current.board.at(p));
         });
-        std::ranges::for_each(tile_indices(current.at(position)), [&](const usize tile) {
-            auto guess         = current;
-            guess.at(position) = Shapes{1} << tile;
-            if (deduce(guess, {position})) { candidates.push_back(std::move(guess)); }
+        std::ranges::for_each(tile_indices(current.board.at(position)), [&](const usize tile) {
+            auto guess               = current;
+            guess.board.at(position) = Shapes{1} << tile;
+            if (not deduce(guess.board, {position})) { return; }
+            const auto consistent = std::ranges::all_of(open, [&](const isize p) {
+                return not is_known_trace(guess.board.at(p)) or attach(guess, traces, p);
+            });
+            if (consistent) { candidates.push_back(std::move(guess)); }
         });
         return false;
     });
