@@ -1,22 +1,72 @@
 #pragma once
 #include <aoc/core.hpp>
+#include <aoc/disjoint_sets.hpp>
+#include <aoc2017/day10.hpp>
 #include <aoc2017/inputs/day14.hpp>
 
+#include <algorithm>
+#include <bit>
+#include <ranges>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace aoc::y2017::day14 {
 
-constexpr auto part1([[maybe_unused]] std::string_view input) -> Result { return 0; }
-constexpr auto part2([[maybe_unused]] std::string_view input) -> Result { return 0; }
+inline constexpr auto side = usize{128};
+
+[[nodiscard]] constexpr auto to_decimal(const usize value) -> std::string {
+    const auto digit = static_cast<char>('0' + (value % 10));
+    return value < 10 ? std::string(1, digit) : to_decimal(value / 10) + digit;
+}
+
+// Used squares, row-major
+[[nodiscard]] constexpr auto disk(const std::string_view input) -> std::vector<bool> {
+    const auto key = std::string{strip(input)} + '-';
+    return std::views::iota(usize{0}, side)
+         | std::views::transform([&](const usize row) {
+               return day10::knot_hash(key + to_decimal(row));
+           })
+         | std::views::join
+         | std::views::transform([](const u8 byte) {
+               return std::views::iota(0, 8) | std::views::transform([byte](const int bit) {
+                          return ((byte >> (7 - bit)) & 1) == 1;
+                      });
+           })
+         | std::views::join
+         | std::ranges::to<std::vector>();
+}
+
+[[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
+    return std::ranges::count(disk(input), true);
+}
+
+[[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
+    const auto used    = disk(input);
+    auto       regions = DisjointSets{used.size()};
+    // Every used square joins its used right and bottom neighbours
+    std::ranges::for_each(
+        std::views::iota(usize{0}, used.size())
+            | std::views::filter([&](const usize square) { return used.at(square); }),
+        [&](const usize square) {
+            if (square % side + 1 < side and used.at(square + 1)) {
+                regions.unite(square, square + 1);
+            }
+            if (square + side < used.size() and used.at(square + side)) {
+                regions.unite(square, square + side);
+            }
+        }
+    );
+    return static_cast<Result>(regions.count()) - std::ranges::count(used, false);
+}
 
 namespace tests {
-inline constexpr auto input              = R"()";
-inline constexpr auto expected_result_p1 = Result{0};
-inline constexpr auto expected_result_p2 = Result{0};
+inline constexpr auto input              = "flqrgnkx\n";
+inline constexpr auto expected_result_p1 = Result{8108};
+inline constexpr auto expected_result_p2 = Result{1242};
 
-// Uncomment once the puzzle answers are known
-// inline constexpr auto puzzle_expected_p1 = Result{0};
-// inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{8190};
+inline constexpr auto puzzle_expected_p2 = Result{1134};
 } // namespace tests
 
 } // namespace aoc::y2017::day14

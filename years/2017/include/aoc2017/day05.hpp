@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
+#include <aoc/count.hpp>
 #include <aoc2017/inputs/day05.hpp>
 
 #include <ranges>
@@ -16,15 +17,12 @@ namespace aoc::y2017::day05 {
     auto       offsets = lines(input) | to_integer<isize> | std::ranges::to<std::vector>();
     const auto size    = std::ssize(offsets);
     auto       index   = isize{0};
-    auto       steps   = Result{0};
-    repeat_until([&] {
+    return static_cast<Result>(count_until([&] {
         auto& offset  = offsets[static_cast<usize>(index)];
         index        += offset;
         offset       += change(offset);
-        ++steps;
         return index < 0 or index >= size;
-    });
-    return steps;
+    }));
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
