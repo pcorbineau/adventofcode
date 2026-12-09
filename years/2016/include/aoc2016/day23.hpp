@@ -17,7 +17,7 @@ namespace aoc::y2016::day23 {
         .registers = {eggs, 0, 0, 0},
     };
     std::ignore = machine.run();
-    return machine.registers[0];
+    return machine.registers.at(0);
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

@@ -4,6 +4,7 @@
 
 #include <array>
 #include <bit>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -73,7 +74,12 @@ constexpr auto compress(
     [&]<usize... I>(std::index_sequence<I...>) {
         (round<I>(s, m), ...);
     }(std::make_index_sequence<64>{});
-    state = {state[0] + s[0], state[1] + s[1], state[2] + s[2], state[3] + s[3]};
+    state = {
+        std::get<0>(state) + std::get<0>(s),
+        std::get<1>(state) + std::get<1>(s),
+        std::get<2>(state) + std::get<2>(s),
+        std::get<3>(state) + std::get<3>(s),
+    };
 }
 
 } // namespace md5_detail
@@ -90,7 +96,7 @@ constexpr auto compress(
     for (usize i = 0; i < padded_size; ++i) {
         u32 byte = 0;
         if (i < size) {
-            byte = static_cast<u8>(message[i]);
+            byte = static_cast<u8>(message.at(i));
         } else if (i == size) {
             byte = 0x80;
         } else if (i >= padded_size - 8) {
@@ -112,8 +118,18 @@ constexpr auto compress(
     const Md5Digest& digest,
     const usize      index
 ) -> char {
-    const auto nibble = (digest.at(index / 2) >> (index % 2 == 0 ? 4U : 0U)) & 0xfU;
+    const auto nibble = (u32{digest.at(index / 2)} >> (index % 2 == 0 ? 4U : 0U)) & 0xfU;
     return static_cast<char>(nibble < 10 ? '0' + nibble : 'a' + nibble - 10);
+}
+
+// Decimal digits of `number`
+[[nodiscard]] constexpr auto to_decimal(u64 number) -> std::string {
+    auto digits = std::string{};
+    do {
+        digits.insert(digits.begin(), static_cast<char>('0' + (number % 10)));
+        number /= 10;
+    } while (number != 0);
+    return digits;
 }
 
 [[nodiscard]] constexpr auto to_hex(const Md5Digest& digest) -> std::array<

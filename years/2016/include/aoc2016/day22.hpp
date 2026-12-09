@@ -27,10 +27,10 @@ struct Node {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Node{
                    .position
-                   = {.x = parse_integer<i64>(words[0].substr(words[0].find("-x") + 2)),
-                      .y = parse_integer<i64>(words[0].substr(words[0].find("-y") + 2))},
-                   .size = parse_integer<i64>(words[1]),
-                   .used = parse_integer<i64>(words[2]),
+                   = {.x = parse_integer<i64>(words.at(0).substr(words.at(0).find("-x") + 2)),
+                      .y = parse_integer<i64>(words.at(0).substr(words.at(0).find("-y") + 2)),},
+                   .size = parse_integer<i64>(words.at(1)),
+                   .used = parse_integer<i64>(words.at(2)),
                };
            })
          | std::ranges::to<std::vector>();

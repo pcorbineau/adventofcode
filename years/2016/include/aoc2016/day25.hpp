@@ -15,12 +15,12 @@ namespace aoc::y2016::day25 {
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     auto machine      = assembunny::Machine{.program = assembunny::parse_program(input)};
     std::ignore       = machine.run();
-    const auto offset = machine.registers[3];
+    const auto offset = machine.registers.at(3);
     const auto clocks = std::views::iota(0) | std::views::transform([](const int pairs) {
                             return std::ranges::fold_left(
                                 std::views::iota(0, pairs),
                                 i64{0},
-                                [](const i64 bits, int) { return (bits << 2) | 2; }
+                                [](const i64 bits, int) { return (bits * 4) + 2; }
                             );
                         });
     return *std::ranges::find_if(clocks, [&](const i64 bits) { return bits > offset; }) - offset;

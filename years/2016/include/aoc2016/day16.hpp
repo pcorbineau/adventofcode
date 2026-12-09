@@ -3,18 +3,21 @@
 #include <aoc2016/inputs/day16.hpp>
 
 #include <algorithm>
+#include <bit>
 #include <ranges>
 #include <string>
 #include <string_view>
 
 namespace aoc::y2016::day16 {
 
+// NOLINTBEGIN(misc-no-recursion)
 // Ones among the first `count` separators of the dragon curve: the regular paperfolding
 // sequence, where bit n = 2^k * (2j + 1) is j mod 2
 [[nodiscard]] constexpr auto separator_ones(const i64 count) -> i64 {
     if (count == 0) { return 0; }
     return ((((count - 1) / 2) + 1) / 2) + separator_ones(count / 2);
 }
+// NOLINTEND(misc-no-recursion)
 
 // Ones in the first `length` bits of a, s1, b, s2, a, s3, b... where b reverses and flips a
 [[nodiscard]] constexpr auto ones_before(
@@ -42,7 +45,7 @@ namespace aoc::y2016::day16 {
     const i64              disk_size
 ) -> std::string {
     const auto seed  = strip(input);
-    const auto chunk = disk_size & -disk_size;
+    const auto chunk = i64{1} << std::countr_zero(static_cast<u64>(disk_size));
     return std::views::iota(i64{0}, disk_size / chunk)
          | std::views::transform([&](const i64 index) {
                const auto ones

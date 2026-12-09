@@ -25,25 +25,31 @@ namespace aoc::y2016::day03 {
         3> sides
 ) -> bool {
     std::ranges::sort(sides);
-    return sides[0] + sides[1] > sides[2];
+    return sides.at(0) + sides.at(1) > sides.at(2);
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return std::ranges::count_if(parse_input(input) | std::views::chunk(3), [](const auto sides) {
-        return is_triangle({sides[0], sides[1], sides[2]});
-    });
+    const auto sides = parse_input(input);
+    return static_cast<Result>(std::ranges::count_if(
+        std::views::iota(usize{0}, sides.size() / 3),
+        [&](const usize triangle) {
+            return is_triangle(
+                {sides.at(3 * triangle), sides.at((3 * triangle) + 1), sides.at((3 * triangle) + 2)}
+            );
+        }
+    ));
 }
 
 // Each group of three rows holds three triangles, one per column
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    return std::ranges::count_if(
-        parse_input(input) | std::views::chunk(9) | std::views::transform([](const auto rows) {
-            return std::views::iota(0, 3) | std::views::transform([rows](const int column) {
-                       return std::array{rows[column], rows[column + 3], rows[column + 6]};
-                   });
-        }) | std::views::join,
-        is_triangle
-    );
+    const auto sides = parse_input(input);
+    return static_cast<Result>(std::ranges::count_if(
+        std::views::iota(usize{0}, sides.size() / 3),
+        [&](const usize triangle) {
+            const auto first = (9 * (triangle / 3)) + (triangle % 3);
+            return is_triangle({sides.at(first), sides.at(first + 3), sides.at(first + 6)});
+        }
+    ));
 }
 
 namespace tests {

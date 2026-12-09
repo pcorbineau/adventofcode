@@ -6,6 +6,7 @@
 
 namespace aoc::y2016::day09 {
 
+// NOLINTBEGIN(misc-no-recursion)
 // Decompressed length; markers inside repeated data are expanded only when `nested`
 [[nodiscard]] constexpr auto decompressed_size(
     const std::string_view data,
@@ -23,6 +24,7 @@ namespace aoc::y2016::day09 {
          + (times * size)
          + decompressed_size(data.substr(close + 1 + length), nested);
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return decompressed_size(strip(input), false);

@@ -57,15 +57,15 @@ struct Factory {
     auto factory = Factory{};
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
         const auto words = split(line, ' ') | std::ranges::to<std::vector>();
-        if (words[0] == "value") {
+        if (words.at(0) == "value") {
             factory.give(
-                {.is_output = false, .id = parse_integer<usize>(words[5])},
-                parse_integer<i64>(words[1])
+                {.is_output = false, .id = parse_integer<usize>(words.at(5))},
+                parse_integer<i64>(words.at(1))
             );
         } else {
-            factory.rules.at(parse_integer<usize>(words[1])) = {
-                .low  = parse_target(words[5], words[6]),
-                .high = parse_target(words[10], words[11]),
+            factory.rules.at(parse_integer<usize>(words.at(1))) = {
+                .low  = parse_target(words.at(5), words.at(6)),
+                .high = parse_target(words.at(10), words.at(11)),
             };
         }
     });

@@ -13,9 +13,11 @@ namespace aoc::y2016::day19 {
     return static_cast<Result>((2 * (elves - std::bit_floor(elves))) + 1);
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto largest_power_of_three(const i64 limit) -> i64 {
     return limit < 3 ? 1 : 3 * largest_power_of_three(limit / 3);
 }
+// NOLINTEND(misc-no-recursion)
 
 // Stealing across the circle: past each power of three p the winner restarts at 1, climbs
 // by one up to p, then by two

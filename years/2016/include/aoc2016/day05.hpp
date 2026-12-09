@@ -5,7 +5,6 @@
 #include <aoc2016/inputs/day05.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <iterator>
 #include <optional>
 #include <ranges>
@@ -16,10 +15,10 @@
 namespace aoc::y2016::day05 {
 
 inline constexpr auto password_size = usize{8};
-inline constexpr auto batch_size    = usize{1} << 16;
+inline constexpr auto batch_size    = usize{1} << 16U;
 
 [[nodiscard]] constexpr auto starts_with_five_zeroes(const Md5Digest& digest) -> bool {
-    return digest[0] == 0 and digest[1] == 0 and digest[2] < 0x10;
+    return digest.at(0) == 0 and digest.at(1) == 0 and digest.at(2) < 0x10;
 }
 
 // Hashes of `door` + index starting with five zeroes, in index order, until `done(hashes)`
@@ -32,12 +31,7 @@ template <typename Done>
     usize start  = 0;
     repeat_until([&] {
         const auto batch = parallel_map(batch_size, [&](const usize offset) {
-            auto key = std::string(door.size() + 20, '\0');
-            std::ranges::copy(door, key.begin());
-            const auto end
-                = std::to_chars(key.data() + door.size(), key.data() + key.size(), start + offset)
-                      .ptr;
-            const auto digest = md5({key.data(), end});
+            const auto digest = md5(std::string{door} + to_decimal(start + offset));
             return starts_with_five_zeroes(digest) ? std::optional{digest} : std::nullopt;
         });
         std::ranges::copy(

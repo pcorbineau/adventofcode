@@ -55,7 +55,7 @@ inline constexpr auto letter_glyphs = std::to_array<std::pair<char, std::string_
                          return pixel == '#' ? '#' : '.';
                      })
                    | std::ranges::to<std::string>();
-               const auto glyph = std::ranges::find(
+               const auto* const glyph = std::ranges::find(
                    letter_glyphs,
                    cell,
                    &std::pair<char, std::string_view>::second

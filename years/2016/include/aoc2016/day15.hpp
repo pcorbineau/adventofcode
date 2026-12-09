@@ -25,8 +25,8 @@ struct Sieve {
          | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Disc{
-                   .positions = parse_integer<i64>(words[3]),
-                   .start     = parse_integer<i64>(words[11])
+                   .positions = parse_integer<i64>(words.at(3)),
+                   .start     = parse_integer<i64>(words.at(11)),
                };
            })
          | std::ranges::to<std::vector>();

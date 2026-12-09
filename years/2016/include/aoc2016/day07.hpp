@@ -34,8 +34,10 @@ struct Address {
 }
 
 [[nodiscard]] constexpr auto has_abba(const std::string_view part) -> bool {
-    return std::ranges::any_of(part | std::views::slide(4), [](const auto window) {
-        return window[0] == window[3] and window[1] == window[2] and window[0] != window[1];
+    return std::ranges::any_of(part | std::views::slide(4) | to_string_view, [](const auto window) {
+        return window.at(0) == window.at(3)
+           and window.at(1) == window.at(2)
+           and window.at(0) != window.at(1);
     });
 }
 
@@ -46,14 +48,17 @@ struct Address {
 
 [[nodiscard]] constexpr auto supports_ssl(const Address& address) -> bool {
     return std::ranges::any_of(address.supernets, [&](const std::string_view supernet) {
-        return std::ranges::any_of(supernet | std::views::slide(3), [&](const auto aba) {
-            const auto bab = std::string{aba[1], aba[0], aba[1]};
-            return aba[0] == aba[2]
-               and aba[0] != aba[1]
-               and std::ranges::any_of(address.hypernets, [&](const std::string_view hypernet) {
-                       return hypernet.contains(bab);
-                   });
-        });
+        return std::ranges::any_of(
+            supernet | std::views::slide(3) | to_string_view,
+            [&](const auto aba) {
+                const auto bab = std::string{aba.at(1), aba.at(0), aba.at(1)};
+                return aba.at(0) == aba.at(2)
+                   and aba.at(0) != aba.at(1)
+                   and std::ranges::any_of(address.hypernets, [&](const std::string_view hypernet) {
+                           return hypernet.contains(bab);
+                       });
+            }
+        );
     });
 }
 

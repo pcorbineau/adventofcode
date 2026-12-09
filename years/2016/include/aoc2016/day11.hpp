@@ -23,11 +23,11 @@ using Key = u64;
     const u8     elevator,
     const Items& items
 ) -> Key {
-    auto pairs
-        = items
-        | std::views::chunk(2)
-        | std::views::transform([](const auto pair) { return Key{pair[0]} | (Key{pair[1]} << 2U); })
-        | std::ranges::to<std::vector>();
+    auto pairs = std::views::iota(usize{0}, items.size() / 2)
+               | std::views::transform([&](const usize pair) {
+                     return Key{items.at(2 * pair)} | (Key{items.at((2 * pair) + 1)} << 2U);
+                 })
+               | std::ranges::to<std::vector>();
     std::ranges::sort(pairs);
     return std::ranges::fold_left(pairs, Key{elevator}, [](const Key key, const Key pair) {
         return (key << 4U) | pair;

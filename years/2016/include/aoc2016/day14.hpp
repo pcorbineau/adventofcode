@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <iterator>
 #include <optional>
 #include <ranges>
@@ -23,7 +22,7 @@ inline constexpr auto batch_size  = usize{2048};
 // What matters in a hash: its first tripled digit and the set of quintupled ones
 struct Runs {
     std::optional<usize> triple;
-    u16                  quintuples;
+    u16                  quintuples{};
 };
 
 [[nodiscard]] constexpr auto runs(
@@ -33,35 +32,35 @@ struct Runs {
 ) -> Runs {
     const auto digit
         = [](const char c) { return static_cast<usize>(c <= '9' ? c - '0' : c - 'a' + 10); };
-    const auto triples = hex | std::views::slide(3);
-    const auto first   = std::ranges::find_if(triples, [](const auto run) {
-        return run[0] == run[1] and run[1] == run[2];
+    const auto triples
+        = std::string_view{hex.data(), hex.size()} | std::views::slide(3) | to_string_view;
+    const auto first = std::ranges::find_if(triples, [](const auto run) {
+        return run.at(0) == run.at(1) and run.at(1) == run.at(2);
     });
     auto       quintuples
-        = hex | std::views::slide(5) | std::views::filter([](const auto run) {
-              return std::ranges::all_of(run, [&](const char c) { return c == run[0]; });
+        = std::string_view{hex.data(), hex.size()}
+        | std::views::slide(5)
+        | to_string_view
+        | std::views::filter([](const auto run) {
+              return std::ranges::all_of(run, [&](const char c) { return c == run.at(0); });
           });
     return {
-        .triple = first == triples.end() ? std::nullopt : std::optional{digit((*first)[0])},
+        .triple = first == triples.end() ? std::nullopt : std::optional{digit((*first).at(0))},
         .quintuples
         = std::ranges::fold_left(quintuples, u16{0}, [&](const u16 set, const auto run) {
-              return static_cast<u16>(set | (1U << digit(run[0])));
+              return static_cast<u16>(set | (1U << digit(run.at(0))));
           }),
     };
 }
 
 [[nodiscard]] constexpr auto stretched_hash(
-    const std::string_view salt,
-    const usize            index,
-    const i64              stretch
+    const std::string& key,
+    const i64          stretch
 )
     -> std::array<
         char,
         32> {
-    auto key = std::string(salt.size() + 20, '\0');
-    std::ranges::copy(salt, key.begin());
-    const auto end = std::to_chars(key.data() + salt.size(), key.data() + key.size(), index).ptr;
-    auto       hex = to_hex(md5({key.data(), end}));
+    auto hex = to_hex(md5(key));
     std::ranges::for_each(std::views::iota(i64{0}, stretch), [&](i64) {
         hex = to_hex(md5({hex.data(), hex.size()}));
     });
@@ -76,7 +75,7 @@ struct Runs {
     return triple.has_value()
        and std::ranges::any_of(
                hashes | std::views::drop(index + 1) | std::views::take(window),
-               [&](const Runs& next) { return ((next.quintuples >> *triple) & 1U) != 0; }
+               [&](const Runs& next) { return ((u32{next.quintuples} >> *triple) & 1U) != 0; }
        );
 }
 
@@ -95,7 +94,9 @@ struct Runs {
             parallel_map(
                 batch_size,
                 [&](const usize offset) {
-                    return runs(stretched_hash(salt, start + offset, stretch));
+                    return runs(
+                        stretched_hash(std::string{salt} + to_decimal(start + offset), stretch)
+                    );
                 }
             ),
             std::back_inserter(hashes)

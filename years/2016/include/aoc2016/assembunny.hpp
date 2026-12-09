@@ -49,9 +49,9 @@ using Registers = std::array<i64, 4>;
          | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Instruction{
-                   .op = parse_op(words[0]),
-                   .x  = parse_operand(words[1]),
-                   .y  = words.size() > 2 ? parse_operand(words[2])
+                   .op = parse_op(words.at(0)),
+                   .x  = parse_operand(words.at(1)),
+                   .y  = words.size() > 2 ? parse_operand(words.at(2))
                                           : Operand{.is_register = false, .value = 0},
                };
            })
@@ -89,17 +89,18 @@ struct Machine {
 
     // `inc/dec a; inc/dec b; jnz b -2`: runs the whole loop at once
     [[nodiscard]] constexpr auto fused_add() -> bool {
-        const auto first   = at(0);
-        const auto second  = at(1);
-        const auto jump    = matches(2, Op::jnz);
-        const auto counter = [](const std::optional<Instruction>& instruction) {
-            return instruction.has_value()
-               and (instruction->op == Op::inc or instruction->op == Op::dec)
-               and instruction->x.is_register;
+        const auto first  = at(0);
+        const auto second = at(1);
+        const auto jump   = matches(2, Op::jnz);
+        if (not first.has_value() or not second.has_value() or not jump.has_value()) {
+            return false;
+        }
+        const auto counter = [](const Instruction& instruction) {
+            return (instruction.op == Op::inc or instruction.op == Op::dec)
+               and instruction.x.is_register;
         };
-        if (not counter(first)
-            or not counter(second)
-            or not jump.has_value()
+        if (not counter(*first)
+            or not counter(*second)
             or jump->x != second->x
             or jump->y != back_two
             or first->x == second->x) {

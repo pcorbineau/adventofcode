@@ -24,7 +24,7 @@ template <typename Compare>
                    return std::ranges::count(
                        messages,
                        letter,
-                       [column](const std::string_view message) { return message[column]; }
+                       [column](const std::string_view message) { return message.at(column); }
                    );
                };
                return std::ranges::min(

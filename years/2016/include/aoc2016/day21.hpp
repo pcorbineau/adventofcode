@@ -35,14 +35,18 @@ namespace aoc::y2016::day21 {
     return rotate_right(text, 1 + index + (index >= 4 ? 1 : 0));
 }
 
+struct Move {
+    usize from;
+    usize to;
+};
+
 [[nodiscard]] constexpr auto move(
     std::string text,
-    const usize from,
-    const usize to
+    const Move  positions
 ) -> std::string {
-    const auto letter = text.at(from);
-    text.erase(from, 1);
-    text.insert(to, 1, letter);
+    const auto letter = text.at(positions.from);
+    text.erase(positions.from, 1);
+    text.insert(positions.to, 1, letter);
     return text;
 }
 
@@ -57,28 +61,29 @@ namespace aoc::y2016::day21 {
     if (operation.starts_with("swap position")) {
         std::swap(text.at(number(2)), text.at(number(5)));
     } else if (operation.starts_with("swap letter")) {
-        std::ranges::replace(text, words[2][0], '_');
-        std::ranges::replace(text, words[5][0], words[2][0]);
-        std::ranges::replace(text, '_', words[5][0]);
+        std::ranges::replace(text, words.at(2).front(), '_');
+        std::ranges::replace(text, words.at(5).front(), words.at(2).front());
+        std::ranges::replace(text, '_', words.at(5).front());
     } else if (operation.starts_with("rotate based")) {
-        if (not inverse) { return rotate_on_letter(text, words[6][0]); }
+        if (not inverse) { return rotate_on_letter(text, words.at(6).front()); }
         // Not always unique for short texts: the first candidate wins
         const auto candidates
             = std::views::iota(usize{0}, text.size())
             | std::views::transform([&](const usize steps) { return rotate_left(text, steps); });
         return *std::ranges::find_if(candidates, [&](const std::string& before) {
-            return rotate_on_letter(before, words[6][0]) == text;
+            return rotate_on_letter(before, words.at(6).front()) == text;
         });
     } else if (operation.starts_with("rotate")) {
-        return (words[1] == "left") != inverse ? rotate_left(text, number(2))
-                                               : rotate_right(text, number(2));
+        return (words.at(1) == "left") != inverse ? rotate_left(text, number(2))
+                                                  : rotate_right(text, number(2));
     } else if (operation.starts_with("reverse")) {
         std::ranges::reverse(
             text.begin() + static_cast<isize>(number(2)),
             text.begin() + static_cast<isize>(number(4) + 1)
         );
     } else {
-        return inverse ? move(text, number(5), number(2)) : move(text, number(2), number(5));
+        return inverse ? move(text, {.from = number(5), .to = number(2)})
+                       : move(text, {.from = number(2), .to = number(5)});
     }
     return text;
 }

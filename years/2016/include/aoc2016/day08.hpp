@@ -24,18 +24,18 @@ using Screen = std::vector<std::string>;
     auto screen = Screen(height, std::string(width, '.'));
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
         const auto words = split(line, ' ') | std::ranges::to<std::vector>();
-        if (words[0] == "rect") {
-            const auto cross = words[1].find('x');
-            const auto wide  = parse_integer<usize>(words[1].substr(0, cross));
-            const auto tall  = parse_integer<usize>(words[1].substr(cross + 1));
+        if (words.at(0) == "rect") {
+            const auto cross = words.at(1).find('x');
+            const auto wide  = parse_integer<usize>(words.at(1).substr(0, cross));
+            const auto tall  = parse_integer<usize>(words.at(1).substr(cross + 1));
             std::ranges::for_each(screen | std::views::take(tall), [&](std::string& row) {
                 std::ranges::fill(row | std::views::take(wide), lit);
             });
             return;
         }
-        const auto index = parse_integer<usize>(words[2].substr(2));
-        const auto by    = parse_integer<usize>(words[4]);
-        if (words[1] == "row") {
+        const auto index = parse_integer<usize>(words.at(2).substr(2));
+        const auto by    = parse_integer<usize>(words.at(4));
+        if (words.at(1) == "row") {
             auto& row = screen.at(index);
             std::ranges::rotate(row, row.end() - static_cast<isize>(by % width));
             return;

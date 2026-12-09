@@ -32,7 +32,9 @@ inline constexpr auto diamond_keypad = std::to_array<std::string_view>({
                     and point.y < std::ssize(keypad)
                     and point.x >= 0
                     and point.x < std::ssize(keypad.front());
-    return inside ? keypad[static_cast<usize>(point.y)][static_cast<usize>(point.x)] : ' ';
+    return inside
+             ? keypad.subspan(static_cast<usize>(point.y)).front().at(static_cast<usize>(point.x))
+             : ' ';
 }
 
 [[nodiscard]] constexpr auto offset(const char move) -> Point<isize> {
