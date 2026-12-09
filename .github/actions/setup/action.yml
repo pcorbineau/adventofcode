@@ -28,7 +28,7 @@ runs:
         CACHE_HIT: ${{ steps.gcc-cache.outputs.cache-hit }}
       run: |
         if [ "$CACHE_HIT" = "true" ]; then
-          sudo apt-get install --yes --no-download ~/apt-archives-gcc/*.deb
+          sudo dpkg --install ~/apt-archives-gcc/*.deb
         else
           mkdir -p ~/apt-archives-gcc/partial
           sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
