@@ -16,8 +16,8 @@ TEST_CASE("day19 : part2", "[day19]") {
     CHECK(part2(tests::input) == tests::expected_result_p2);
 }
 
-// Uncomment once the puzzle answers are known (see tests::puzzle_expected_p1/p2)
-// TEST_CASE("day19 : puzzle input", "[day19][input]") {
-//   CHECK(part1(inputs::day19) == tests::puzzle_expected_p1);
-//   CHECK(part2(inputs::day19) == tests::puzzle_expected_p2);
-// }
+// Puzzle input exceeds constexpr limits: runtime only
+TEST_CASE("day19 : puzzle input", "[day19][input]") {
+    CHECK(part1(inputs::day19) == tests::puzzle_expected_p1);
+    CHECK(part2(inputs::day19) == tests::puzzle_expected_p2);
+}

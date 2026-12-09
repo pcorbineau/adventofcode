@@ -20,6 +20,15 @@ template <std::predicate F>
     return count;
 }
 
+// Calls `step()` `calls` times (a plain loop, for hot paths)
+template <std::invocable F>
+constexpr auto repeat_n(
+    const usize calls,
+    F           step
+) -> void {
+    for (usize call = 0; call < calls; ++call) { step(); }
+}
+
 // Number of calls of `step()` up to the first one returning true, included
 template <std::predicate F>
 [[nodiscard]] constexpr auto count_until(F step) -> usize {
