@@ -73,11 +73,12 @@ struct Square {
                                      - table.at(above + left + width)
                                      + table.at(above + left);
                     if (power > best.power) {
-                        best
-                            = {.power = power,
-                               .x     = static_cast<isize>(left) + 1,
-                               .y     = top + 1,
-                               .size  = size};
+                        best = {
+                            .power = power,
+                            .x     = static_cast<isize>(left) + 1,
+                            .y     = top + 1,
+                            .size  = size,
+                        };
                     }
                 }
             );

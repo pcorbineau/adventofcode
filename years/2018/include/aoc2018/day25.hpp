@@ -38,10 +38,10 @@ namespace aoc::y2018::day25 {
     auto       constellations = DisjointSets{points.size()};
     std::ranges::for_each(std::views::iota(usize{0}, points.size()), [&](const usize first) {
         // Sorted on the first coordinate: later points are too far once it differs by more than 3
-        auto near = std::views::iota(first + 1, points.size())
-                  | std::views::take_while([&](const usize second) {
-                        return points.at(second).front() - points.at(first).front() <= 3;
-                    });
+        const auto near = std::views::iota(first + 1, points.size())
+                        | std::views::take_while([&](const usize second) {
+                              return points.at(second).front() - points.at(first).front() <= 3;
+                          });
         std::ranges::for_each(near, [&](const usize second) {
             if (distance(points.at(first), points.at(second)) <= 3) {
                 constellations.unite(first, second);
@@ -100,7 +100,6 @@ inline constexpr auto input_8            = R"(1,-1,-1,-2
 )";
 
 inline constexpr auto puzzle_expected_p1 = Result{338};
-inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 
 } // namespace aoc::y2018::day25
