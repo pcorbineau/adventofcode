@@ -43,14 +43,14 @@ struct Rotation {
     }
 };
 
-// The 24 proper rotations: odd permutations need an odd number of sign flips
+// The 24 proper rotations: odd axis_orders need an odd number of sign flips
 [[nodiscard]] constexpr auto rotations() -> std::vector<Rotation> {
-    constexpr auto permutations = std::to_array<std::array<usize, 3>>(
+    constexpr auto axis_orders = std::to_array<std::array<usize, 3>>(
         {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {0, 2, 1}, {2, 1, 0}, {1, 0, 2}}
     );
     constexpr auto parities = std::array<Result, 6>{1, 1, 1, -1, -1, -1};
     return std::views::cartesian_product(
-               std::views::iota(usize{0}, permutations.size()),
+               std::views::iota(usize{0}, axis_orders.size()),
                std::views::iota(0U, 8U)
            )
          | std::views::transform([&](const auto pair) {
@@ -58,7 +58,7 @@ struct Rotation {
                return std::pair{
                    parities.at(permutation),
                    Rotation{
-                       .axes  = permutations.at(permutation),
+                       .axes  = axis_orders.at(permutation),
                        .signs = {
                            (flips & 1U) != 0 ? -1 : 1,
                            (flips & 2U) != 0 ? -1 : 1,
