@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2025/inputs/day07.hpp>
 
 #include <algorithm>
@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day07 {
+namespace aoc::y2025::day07 {
 
 struct Beams {
     std::vector<Result> timelines; // per column
@@ -75,4 +75,4 @@ inline constexpr auto puzzle_expected_p1 = Result{1524};
 inline constexpr auto puzzle_expected_p2 = Result{32982105837605};
 } // namespace tests
 
-} // namespace aoc2025::day07
+} // namespace aoc::y2025::day07

@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc2025/core.hpp>
-#include <aoc2025/disjoint_sets.hpp>
+#include <aoc/core.hpp>
+#include <aoc/disjoint_sets.hpp>
 #include <aoc2025/inputs/day08.hpp>
 
 #include <algorithm>
@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day08 {
+namespace aoc::y2025::day08 {
 
 using Box = std::array<Result, 3>;
 
@@ -121,4 +121,4 @@ inline constexpr auto puzzle_expected_p1 = Result{127551};
 inline constexpr auto puzzle_expected_p2 = Result{2347225200};
 } // namespace tests
 
-} // namespace aoc2025::day08
+} // namespace aoc::y2025::day08

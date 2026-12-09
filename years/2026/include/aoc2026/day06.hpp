@@ -1,8 +1,8 @@
 #pragma once
-#include <aoc2026/core.hpp>
-#include <aoc2026/graph.hpp>
+#include <aoc/core.hpp>
+#include <aoc/graph.hpp>
+#include <aoc/point.hpp>
 #include <aoc2026/inputs/day06.hpp>
-#include <aoc2026/point.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026::day06 {
+namespace aoc::y2026::day06 {
 
 // The manual is an undirected square grid graph; each line lists a light and
 // some of its neighbours.
@@ -256,4 +256,4 @@ inline constexpr auto puzzle_expected_p1 = Result{1625};
 inline constexpr auto puzzle_expected_p2 = Coordinates{.x = 27, .y = 54};
 } // namespace tests
 
-} // namespace aoc2026::day06
+} // namespace aoc::y2026::day06

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <aoc2026/types.hpp>
+#include <aoc/types.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -11,7 +11,7 @@
 #include <string_view>
 #include <utility>
 
-namespace aoc2026 {
+namespace aoc {
 using Result = i64;
 
 // Contiguous range of characters (e.g. a split chunk) -> std::string_view
@@ -79,4 +79,4 @@ template <typename T = Result>
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{1}, std::multiplies{});
 }
 
-} // namespace aoc2026
+} // namespace aoc

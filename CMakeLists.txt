@@ -10,7 +10,7 @@ enable_testing()
 find_package(Catch2 CONFIG REQUIRED)
 include(Catch)
 
-include(cmake/options.cmake)
+add_subdirectory(core)
 include(cmake/years.cmake)
 
 # Every years/<year> directory is a year of puzzles

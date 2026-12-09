@@ -2,8 +2,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aoc2025;
-using namespace aoc2025::day12;
+using namespace aoc;
+using namespace aoc::y2025;
+using namespace aoc::y2025::day12;
 
 // part1 example exceeds constexpr limits: runtime only
 // part2 is constant: compile time only

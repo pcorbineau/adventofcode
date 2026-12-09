@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
 #include <aoc2025/inputs/day12.hpp>
-#include <aoc2025/point.hpp>
 
 #include <algorithm>
 #include <array>
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2025::day12 {
+namespace aoc::y2025::day12 {
 
 using Cell = Point<isize>;
 
@@ -267,4 +267,4 @@ inline constexpr auto expected_result_p2 = Result{0};
 inline constexpr auto puzzle_expected_p1 = Result{599};
 } // namespace tests
 
-} // namespace aoc2025::day12
+} // namespace aoc::y2025::day12

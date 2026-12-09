@@ -153,7 +153,7 @@ AlignTrailingComments:
 #
 #   #include "local.hpp"
 #
-#   #include <aoc2025/core.hpp>
+#   #include <aoc/core.hpp>
 #
 #   #include <fmt/format.h>
 #
@@ -166,8 +166,8 @@ IncludeCategories:
   # local "..."
   - Regex: '^"'
     Priority: 1
-  # project <aocYYYY/...>
-  - Regex: '^<aoc[0-9]{4}/'
+  # project <aoc/...>, <aocYYYY/...>
+  - Regex: '^<aoc[0-9]*/'
     Priority: 2
   # third-party <x/...>
   - Regex: '^<.*/'

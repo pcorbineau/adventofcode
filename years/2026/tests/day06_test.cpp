@@ -2,8 +2,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aoc2026;
-using namespace aoc2026::day06;
+using namespace aoc;
+using namespace aoc::y2026;
+using namespace aoc::y2026::day06;
 
 namespace Catch {
 template <>

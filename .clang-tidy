@@ -33,7 +33,7 @@ Checks:
   - -cppcoreguidelines-macro-to-enum
 
 WarningsAsErrors: '*'
-HeaderFilterRegex: '.*/(app|years)/.*'
+HeaderFilterRegex: '.*/(app|core|years)/.*'
 FormatStyle: file
 
 # ---------------------------------------------------------------------------

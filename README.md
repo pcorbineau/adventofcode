@@ -31,8 +31,8 @@ ctest --preset conan-release -R "^2025" # tests of 2025
 ## Layout
 
 ```
-years/<year>/include/aoc<year>/dayNN.hpp   solution of a day (namespace aoc<year>::dayNN)
-years/<year>/include/aoc<year>/*.hpp       core helpers of the year (namespace aoc<year>)
+core/include/aoc/*.hpp                     helpers shared by every year (namespace aoc)
+years/<year>/include/aoc<year>/dayNN.hpp   solution of a day (namespace aoc::y<year>::dayNN)
 years/<year>/tests/dayNN_test.cpp          tests of a day
 app/                                       the `aoc` runner
 cmake/                                     input download, formatting and static analysis
@@ -46,7 +46,7 @@ Years and days are discovered by CMake: there is nothing to register by hand.
 python3 scripts/new_day.py 2025 2
 ```
 
-It creates `dayNN.hpp` and `dayNN_test.cpp` from the templates in `scripts/templates/` (a new year also gets a copy of the latest year's core headers). Then fill in the puzzle example and expected results in the `tests` namespace of the new header, implement `part1` / `part2`, and re-run CMake configure.
+It creates `dayNN.hpp` and `dayNN_test.cpp` from the templates in `scripts/templates/`. Then fill in the puzzle example and expected results in the `tests` namespace of the new header, implement `part1` / `part2`, and re-run CMake configure.
 
 ## Formatting and static analysis
 

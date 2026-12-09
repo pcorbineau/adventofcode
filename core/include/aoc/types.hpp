@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace aoc2026 {
+namespace aoc {
 
 using u8  = std::uint8_t;
 using u16 = std::uint16_t;
@@ -21,4 +21,4 @@ using isize = std::ptrdiff_t;
 using f32 = float;
 using f64 = double;
 
-} // namespace aoc2026
+} // namespace aoc

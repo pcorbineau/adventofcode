@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc2025/core.hpp>
-#include <aoc2025/grid.hpp>
+#include <aoc/core.hpp>
+#include <aoc/grid.hpp>
 #include <aoc2025/inputs/day04.hpp>
 
 #include <algorithm>
@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day04 {
+namespace aoc::y2025::day04 {
 
 inline constexpr char roll  = '@';
 inline constexpr char empty = '.';
@@ -65,4 +65,4 @@ inline constexpr auto puzzle_expected_p1 = Result{1437};
 inline constexpr auto puzzle_expected_p2 = Result{8765};
 } // namespace tests
 
-} // namespace aoc2025::day04
+} // namespace aoc::y2025::day04

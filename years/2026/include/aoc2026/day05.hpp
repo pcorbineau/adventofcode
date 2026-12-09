@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc2026/core.hpp>
-#include <aoc2026/graph.hpp>
+#include <aoc/core.hpp>
+#include <aoc/graph.hpp>
 #include <aoc2026/inputs/day05.hpp>
 
 #include <algorithm>
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026::day05 {
+namespace aoc::y2026::day05 {
 
 enum class Operation : u8 { Add, Mul, Div, Replace, Octal, Bksp, Nop };
 
@@ -159,4 +159,4 @@ inline constexpr auto puzzle_expected_p2 = Result{38080805};
 
 } // namespace tests
 
-} // namespace aoc2026::day05
+} // namespace aoc::y2026::day05

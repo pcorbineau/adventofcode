@@ -2,8 +2,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aoc2026;
-using namespace aoc2026::day05;
+using namespace aoc;
+using namespace aoc::y2026;
+using namespace aoc::y2026::day05;
 
 static_assert(part1(tests::input) == tests::expected_result_p1);
 static_assert(part1(inputs::day05) == tests::puzzle_expected_p1);

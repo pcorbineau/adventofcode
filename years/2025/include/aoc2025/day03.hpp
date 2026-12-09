@@ -1,12 +1,12 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2025/inputs/day03.hpp>
 
 #include <algorithm>
 #include <ranges>
 #include <string_view>
 
-namespace aoc2025::day03 {
+namespace aoc::y2025::day03 {
 
 struct Joltage {
     usize  next; // index of the first battery still available
@@ -64,4 +64,4 @@ inline constexpr auto puzzle_expected_p1 = Result{17095};
 inline constexpr auto puzzle_expected_p2 = Result{168794698570517};
 } // namespace tests
 
-} // namespace aoc2025::day03
+} // namespace aoc::y2025::day03

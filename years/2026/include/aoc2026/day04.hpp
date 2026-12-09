@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2026/inputs/day04.hpp>
 
 #include <algorithm>
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace aoc2026::day04 {
+namespace aoc::y2026::day04 {
 
 inline constexpr auto illegible = '?';
 
@@ -97,4 +97,4 @@ inline constexpr auto puzzle_expected_p2 = Result{1765};
 
 } // namespace tests
 
-} // namespace aoc2026::day04
+} // namespace aoc::y2026::day04

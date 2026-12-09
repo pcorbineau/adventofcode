@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2026/inputs/day02.hpp>
 
 #include <algorithm>
@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace aoc2026::day02 {
+namespace aoc::y2026::day02 {
 inline constexpr std::string_view word = "roygbv";
 
 // Steps from `word[position]` to `target`: 1 to 6, a same colour costing a full turn
@@ -68,4 +68,4 @@ inline constexpr auto puzzle_expected_p2 = Result{5629};
 
 } // namespace tests
 
-} // namespace aoc2026::day02
+} // namespace aoc::y2026::day02

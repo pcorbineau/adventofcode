@@ -39,10 +39,10 @@ jobs:
 
       # Same file sets as cmake/format.cmake (format-check needs Conan to configure)
       - name: clang-format
-        run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'years/*.cpp' 'years/*.hpp')
+        run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'core/*.hpp' 'years/*.cpp' 'years/*.hpp')
 
       - name: gersemi
-        run: gersemi --check CMakeLists.txt app/CMakeLists.txt cmake/*.cmake
+        run: gersemi --check CMakeLists.txt app/CMakeLists.txt core/CMakeLists.txt cmake/*.cmake
 
       - name: ruff
         run: ruff format --check scripts
