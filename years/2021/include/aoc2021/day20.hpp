@@ -62,7 +62,7 @@ struct Image {
         Image{
             .size       = std::ssize(rows),
             .pixels     = rows | std::views::join | is_lit | std::ranges::to<std::vector>(),
-            .background = 0
+            .background = 0,
         },
         [&](const Image& current, const i32) { return enhance(algorithm, current); }
     );

@@ -22,17 +22,17 @@ class Decoder {
     constexpr explicit Decoder(const std::string_view hex)
         : bits_{
               hex
-              | std::views::transform([](const char digit) {
-                    const auto nibble
-                        = static_cast<u32>(digit <= '9' ? digit - '0' : digit - 'A' + 10);
-                    return std::views::iota(0U, 4U)
-                         | std::views::reverse
-                         | std::views::transform([nibble](const u32 bit) {
-                               return ((nibble >> bit) & 1U) != 0;
-                           });
-                })
-              | std::views::join
-              | std::ranges::to<std::vector>()
+                  | std::views::transform([](const char digit) {
+                        const auto nibble
+                            = static_cast<u32>(digit <= '9' ? digit - '0' : digit - 'A' + 10);
+                        return std::views::iota(0U, 4U)
+                             | std::views::reverse
+                             | std::views::transform([nibble](const u32 bit) {
+                                   return ((nibble >> bit) & 1U) != 0;
+                               });
+                    })
+                  | std::views::join
+                  | std::ranges::to<std::vector>(),
           } {}
 
     [[nodiscard]] constexpr auto packet() -> Packet {

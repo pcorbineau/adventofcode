@@ -57,11 +57,12 @@ struct Wins {
     Result other;
 };
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto start = parse_start(input);
     // Wins of the player to move, memoised on (positions, scores)
-    auto       memo  = std::vector<Wins>(10 * 10 * 21 * 21, Wins{.current = -1, .other = -1});
-    const auto wins  = [&](this const auto& self,
+    auto       memo = std::vector<Wins>(usize{10} * 10 * 21 * 21, Wins{.current = -1, .other = -1});
+    const auto wins = [&](this const auto& self,
                           const Result     position,
                           const Result     other_position,
                           const Result     score,
@@ -83,8 +84,8 @@ struct Wins {
                     }
                     const auto after = self(other_position, next, other_score, score + next);
                     return Wins{
-                         .current = total.current + (ways * after.other),
-                         .other   = total.other + (ways * after.current)
+                        .current = total.current + (ways * after.other),
+                        .other   = total.other + (ways * after.current),
                     };
                 }
             );
@@ -94,6 +95,7 @@ struct Wins {
     const auto result = wins(start.first, start.second, 0, 0);
     return std::max(result.current, result.other);
 }
+// NOLINTEND(misc-no-recursion)
 
 namespace tests {
 inline constexpr auto input              = R"(Player 1 starting position: 4

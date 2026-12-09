@@ -1,11 +1,12 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/math.hpp>
-#include <aoc/shortest_path.hpp>
+#include <aoc/u64_map.hpp>
 #include <aoc2021/inputs/day23.hpp>
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -32,11 +33,12 @@ inline constexpr auto step_costs = std::array<Result, 4>{1, 10, 100, 1000};
     });
 }
 
-[[nodiscard]] constexpr auto decode(usize code) -> Cells {
+[[nodiscard]] constexpr auto decode(const usize code) -> Cells {
     auto cells = Cells{};
+    auto rest  = code;
     std::ranges::for_each(cells | std::views::reverse, [&](usize& cell) {
-        cell  = code % 5;
-        code /= 5;
+        cell  = rest % 5;
+        rest /= 5;
     });
     return cells;
 }
@@ -84,25 +86,27 @@ struct Burrow {
                   });
             if (settled) { return; }
             const auto from = cell(room, *top);
+            const auto move = [&](const usize stop) {
+                const auto steps
+                    = static_cast<Result>(*top) + 1 + absolute(stops.at(stop) - entrance(room));
+                auto next = cells;
+                std::swap(next.at(stop), next.at(from));
+                relax(encode(next), steps * step_costs.at(cells.at(from) - 1));
+            };
+            // Walk away from the entrance on each side until blocked
+            const auto free
+                = std::views::take_while([&](const usize stop) { return cells.at(stop) == 0; });
             std::ranges::for_each(
-                std::views::iota(usize{0}, stops.size())
-                    | std::views::filter([&](const usize stop) {
-                          return cells.at(stop) == 0 and hallway_clear(cells, stops.at(stop), room);
-                      }),
-                [&](const usize stop) {
-                    const auto steps
-                        = static_cast<Result>(*top) + 1 + absolute(stops.at(stop) - entrance(room));
-                    auto next = cells;
-                    std::swap(next.at(stop), next.at(from));
-                    relax(encode(next), steps * step_costs.at(cells.at(from) - 1));
-                }
+                std::views::iota(usize{0}, room + 2) | std::views::reverse | free,
+                move
             );
+            std::ranges::for_each(std::views::iota(room + 2, stops.size()) | free, move);
         });
     }
 
     // Returns whether some amphipod can go home
     template <typename Relax>
-    constexpr auto enter_rooms(
+    [[nodiscard]] constexpr auto enter_rooms(
         const Cells& cells,
         const Relax& relax
     ) const -> bool {
@@ -152,15 +156,42 @@ struct Burrow {
             target.at(burrow.cell(room, level)) = room + 1;
         }
     );
-    const auto edges = [&](const usize code, const auto& relax) {
-        const auto cells = decode(code);
-        // Going home as soon as possible never costs more
-        if (not burrow.enter_rooms(cells, relax)) { burrow.leave_rooms(cells, relax); }
+    const auto goal = encode(target);
+    // Dijkstra over encoded burrows
+    using Entry     = std::pair<Result, u64>;
+    auto best       = U64Map<Result>{};
+    auto heap       = std::vector<Entry>{{0, encode(start)}};
+    auto least      = Result{-1};
+    best.set(encode(start), 0);
+    const auto relax = [&](const Result energy) {
+        return [&, energy](const u64 next, const Result cost) {
+            const auto known = best.find(next);
+            if (not known.has_value() or energy + cost < *known) {
+                best.set(next, energy + cost);
+                heap.emplace_back(energy + cost, next);
+                std::ranges::push_heap(heap, std::greater{});
+            }
+        };
     };
-    return state_shortest_distance(
-        edges,
-        Endpoints{.source = encode(start), .target = encode(target)}
-    );
+    repeat_until([&] {
+        std::ranges::pop_heap(heap, std::greater{});
+        const auto [spent, code] = heap.back();
+        heap.pop_back();
+        const auto energy = *best.find(code);
+        if (code == goal) {
+            least = energy;
+            return true;
+        }
+        if (spent == energy) {
+            const auto cells = decode(code);
+            // Going home as soon as possible never costs more
+            if (not burrow.enter_rooms(cells, relax(energy))) {
+                burrow.leave_rooms(cells, relax(energy));
+            }
+        }
+        return heap.empty();
+    });
+    return least;
 }
 
 [[nodiscard]] constexpr auto room_rows(const std::string_view input)

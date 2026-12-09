@@ -2,6 +2,7 @@
 #include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc2021/inputs/day09.hpp>
 
 #include <algorithm>
@@ -12,12 +13,6 @@
 #include <vector>
 
 namespace aoc::y2021::day09 {
-
-// clang-format off
-inline constexpr auto orthogonal = std::to_array<Point<isize>>({
-    {.x = 0, .y = -1}, {.x = -1, .y = 0}, {.x = 1, .y = 0}, {.x = 0, .y = 1},
-});
-// clang-format on
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto grid = parse_grid(input);
@@ -37,10 +32,8 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
 
 // Basins are the connected components of non-9 cells
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    const auto grid     = parse_grid(input);
-    const auto index_of = [&](const Point<isize> point) {
-        return static_cast<usize>((point.y * grid.width) + point.x);
-    };
+    const auto grid    = parse_grid(input);
+    const auto cell_of = [&](const Point<isize> point) { return cell_index(grid, point); };
     const auto in_basin
         = [&](const Point<isize> point) { return grid.contains(point) and grid.at(point) != '9'; };
     auto basins = DisjointSets{grid.cells.size()};
@@ -48,10 +41,10 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
         grid.points() | std::views::filter(in_basin),
         [&](const Point<isize> point) {
             std::ranges::for_each(
-                std::array{orthogonal.at(2), orthogonal.at(3)},
+                std::array{orthogonal.at(1), orthogonal.at(2)},
                 [&](const Point<isize> offset) {
                     if (in_basin(point + offset)) {
-                        basins.unite(index_of(point), index_of(point + offset));
+                        basins.unite(cell_of(point), cell_of(point + offset));
                     }
                 }
             );
@@ -60,10 +53,10 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
     auto sizes = grid.points()
                | std::views::filter(in_basin)
                | std::views::filter([&](const Point<isize> point) {
-                     return basins.find(index_of(point)) == index_of(point);
+                     return basins.find(cell_of(point)) == cell_of(point);
                  })
                | std::views::transform([&](const Point<isize> point) {
-                     return static_cast<Result>(basins.size_of(index_of(point)));
+                     return static_cast<Result>(basins.size_of(cell_of(point)));
                  })
                | std::ranges::to<std::vector>();
     std::ranges::sort(sizes, std::greater{});

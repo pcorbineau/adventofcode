@@ -75,9 +75,10 @@ add(Number        lhs,
                        }
                        const auto right = stack.back();
                        stack.pop_back();
-                       stack.back()
-                           = {.value = (3 * stack.back().value) + (2 * right.value),
-                              .depth = right.depth - 1};
+                       stack.back() = {
+                           .value = (3 * stack.back().value) + (2 * right.value),
+                           .depth = right.depth - 1,
+                       };
                        return false;
                    });
                    return stack;

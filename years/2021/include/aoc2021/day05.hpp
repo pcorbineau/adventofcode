@@ -11,6 +11,10 @@
 
 namespace aoc::y2021::day05 {
 
+[[nodiscard]] constexpr auto sign(const isize value) noexcept -> isize {
+    return static_cast<isize>(value > 0) - static_cast<isize>(value < 0);
+}
+
 struct Segment {
     Point<isize> from;
     Point<isize> to;

@@ -1,7 +1,8 @@
 #pragma once
 #include <aoc/core.hpp>
+#include <aoc/dijkstra.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/shortest_path.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc2021/inputs/day15.hpp>
 
 #include <algorithm>
@@ -10,12 +11,6 @@
 #include <string_view>
 
 namespace aoc::y2021::day15 {
-
-// clang-format off
-inline constexpr auto orthogonal = std::to_array<Point<isize>>({
-    {.x = 0, .y = -1}, {.x = -1, .y = 0}, {.x = 1, .y = 0}, {.x = 0, .y = 1},
-});
-// clang-format on
 
 // The cave is the map repeated `tiles` times each way, risks increasing by tile distance
 [[nodiscard]] constexpr auto lowest_risk(
@@ -39,16 +34,11 @@ inline constexpr auto orthogonal = std::to_array<Point<isize>>({
         std::ranges::for_each(orthogonal, [&](const Point<isize> offset) {
             const auto next = point + offset;
             if (next.x >= 0 and next.y >= 0 and next.x < width and next.y < height) {
-                relax(static_cast<usize>((next.y * width) + next.x), risk(next));
+                relax(static_cast<usize>((next.y * width) + next.x), static_cast<i64>(risk(next)));
             }
         });
     };
-    return bucket_shortest_distance(
-        static_cast<usize>(width * height),
-        edges,
-        Endpoints{.source = 0, .target = static_cast<usize>((width * height) - 1)},
-        9
-    );
+    return dijkstra_costs(static_cast<usize>(width * height), edges, {0}).back();
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

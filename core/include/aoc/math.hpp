@@ -10,9 +10,4 @@ template <std::signed_integral T>
     return value < 0 ? -value : value;
 }
 
-template <std::signed_integral T>
-[[nodiscard]] constexpr auto sign(const T value) noexcept -> T {
-    return static_cast<T>((value > 0) - (value < 0));
-}
-
 } // namespace aoc

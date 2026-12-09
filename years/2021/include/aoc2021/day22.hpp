@@ -1,17 +1,69 @@
 #pragma once
-#include <aoc/boxes.hpp>
 #include <aoc/core.hpp>
 #include <aoc/integers.hpp>
 #include <aoc2021/inputs/day22.hpp>
 
 #include <algorithm>
+#include <array>
 #include <ranges>
 #include <string_view>
 #include <vector>
 
 namespace aoc::y2021::day22 {
 
-using Cuboid = Box<3>;
+inline constexpr auto axes = std::views::iota(usize{0}, usize{3});
+
+// Cubes x, y, z in [low, high], bounds inclusive; empty when some low > high
+struct Cuboid {
+    std::array<Result, 3> low;
+    std::array<Result, 3> high;
+
+    [[nodiscard]] constexpr auto empty() const -> bool {
+        return std::ranges::any_of(axes, [&](const usize axis) {
+            return low.at(axis) > high.at(axis);
+        });
+    }
+
+    [[nodiscard]] constexpr auto volume() const -> Result {
+        return product(axes | std::views::transform([&](const usize axis) {
+                           return high.at(axis) - low.at(axis) + 1;
+                       }));
+    }
+
+    [[nodiscard]] constexpr auto intersect(const Cuboid& other) const -> Cuboid {
+        auto result = Cuboid{};
+        std::ranges::for_each(axes, [&](const usize axis) {
+            result.low.at(axis)  = std::max(low.at(axis), other.low.at(axis));
+            result.high.at(axis) = std::min(high.at(axis), other.high.at(axis));
+        });
+        return result;
+    }
+};
+
+// Pieces of `cuboid` outside `cut`, sliced off one axis at a time
+[[nodiscard]] constexpr auto subtract(
+    const Cuboid& cuboid,
+    const Cuboid& cut
+) -> std::vector<Cuboid> {
+    if (cuboid.intersect(cut).empty()) { return {cuboid}; }
+    auto rest   = cuboid;
+    auto pieces = std::vector<Cuboid>{};
+    std::ranges::for_each(axes, [&](const usize axis) {
+        if (rest.low.at(axis) < cut.low.at(axis)) {
+            auto piece          = rest;
+            piece.high.at(axis) = cut.low.at(axis) - 1;
+            rest.low.at(axis)   = cut.low.at(axis);
+            pieces.push_back(piece);
+        }
+        if (rest.high.at(axis) > cut.high.at(axis)) {
+            auto piece         = rest;
+            piece.low.at(axis) = cut.high.at(axis) + 1;
+            rest.high.at(axis) = cut.high.at(axis);
+            pieces.push_back(piece);
+        }
+    });
+    return pieces;
+}
 
 struct Steps {
     std::vector<bool>   on;
@@ -37,13 +89,24 @@ struct Steps {
     };
 }
 
+// The lit cubes are kept as disjoint cuboids
 [[nodiscard]] constexpr auto count_on(const Steps& steps) -> Result {
-    auto reactor = DisjointBoxes<3>{};
-    std::ranges::for_each(std::views::zip(steps.cuboids, steps.on), [&](const auto step) {
-        const auto [cuboid, on] = step;
-        if (not cuboid.empty()) { reactor.assign(cuboid, on); }
-    });
-    return reactor.volume();
+    const auto lit = std::ranges::fold_left(
+        std::views::zip(steps.cuboids, steps.on),
+        std::vector<Cuboid>{},
+        [](const std::vector<Cuboid>& cuboids, const auto step) {
+            const auto [cut, on] = step;
+            if (cut.empty()) { return cuboids; }
+            auto next
+                = cuboids
+                | std::views::transform([&](const Cuboid& cuboid) { return subtract(cuboid, cut); })
+                | std::views::join
+                | std::ranges::to<std::vector>();
+            if (on) { next.push_back(cut); }
+            return next;
+        }
+    );
+    return sum(lit | std::views::transform(&Cuboid::volume));
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

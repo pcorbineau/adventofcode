@@ -20,11 +20,13 @@ using Vector = std::array<Result, 3>;
     const Vector& lhs,
     const Vector& rhs
 ) noexcept -> Vector {
-    return {lhs[0] - rhs[0], lhs[1] - rhs[1], lhs[2] - rhs[2]};
+    return {lhs.at(0) - rhs.at(0), lhs.at(1) - rhs.at(1), lhs.at(2) - rhs.at(2)};
 }
 
 [[nodiscard]] constexpr auto norm2(const Vector& vector) noexcept -> Result {
-    return (vector[0] * vector[0]) + (vector[1] * vector[1]) + (vector[2] * vector[2]);
+    return (vector.at(0) * vector.at(0))
+         + (vector.at(1) * vector.at(1))
+         + (vector.at(2) * vector.at(2));
 }
 
 // Axis permutation and signs: output[i] = signs[i] * input[axes[i]]
@@ -34,9 +36,9 @@ struct Rotation {
 
     [[nodiscard]] constexpr auto operator()(const Vector& vector) const noexcept -> Vector {
         return {
-            signs[0] * vector.at(axes[0]),
-            signs[1] * vector.at(axes[1]),
-            signs[2] * vector.at(axes[2])
+            signs.at(0) * vector.at(axes.at(0)),
+            signs.at(1) * vector.at(axes.at(1)),
+            signs.at(2) * vector.at(axes.at(2)),
         };
     }
 };
@@ -49,26 +51,27 @@ struct Rotation {
     constexpr auto parities = std::array<Result, 6>{1, 1, 1, -1, -1, -1};
     return std::views::cartesian_product(
                std::views::iota(usize{0}, permutations.size()),
-               std::views::iota(0, 8)
+               std::views::iota(0U, 8U)
            )
          | std::views::transform([&](const auto pair) {
                const auto [permutation, flips] = pair;
                return std::pair{
                    parities.at(permutation),
                    Rotation{
-                       .axes = permutations.at(permutation),
-                       .signs
-                       = {(flips & 1) != 0 ? -1 : 1,
-                          (flips & 2) != 0 ? -1 : 1,
-                          (flips & 4) != 0 ? -1 : 1},
+                       .axes  = permutations.at(permutation),
+                       .signs = {
+                           (flips & 1U) != 0 ? -1 : 1,
+                           (flips & 2U) != 0 ? -1 : 1,
+                           (flips & 4U) != 0 ? -1 : 1,
+                       },
                    },
                };
            })
          | std::views::filter([](const auto& entry) {
                return entry.first
-                        * entry.second.signs[0]
-                        * entry.second.signs[1]
-                        * entry.second.signs[2]
+                        * entry.second.signs.at(0)
+                        * entry.second.signs.at(1)
+                        * entry.second.signs.at(2)
                    == 1;
            })
          | std::views::values
@@ -105,7 +108,7 @@ struct Scanner {
 
 inline constexpr auto min_overlap          = 12;
 // 12 shared beacons give 12 * 11 shared ordered distances
-inline constexpr auto min_shared_distances = Result{min_overlap * (min_overlap - 1)};
+inline constexpr auto min_shared_distances = Result{min_overlap} * (min_overlap - 1);
 
 struct Placement {
     Vector              position;
@@ -130,8 +133,8 @@ struct Placement {
                              })
                            | std::ranges::to<std::vector>();
               std::ranges::sort(offsets);
-              auto runs  = offsets | std::views::chunk_by(std::equal_to{});
-              auto found = std::ranges::find_if(runs, [](const auto& run) {
+              auto       runs  = offsets | std::views::chunk_by(std::equal_to{});
+              const auto found = std::ranges::find_if(runs, [](const auto& run) {
                   return std::ranges::distance(run) >= min_overlap;
               });
               if (found == runs.end()) { return std::nullopt; }
@@ -141,9 +144,9 @@ struct Placement {
                   .beacons  = rotated
                            | std::views::transform([&](const Vector& beacon) {
                                  return Vector{
-                                     beacon[0] + position[0],
-                                     beacon[1] + position[1],
-                                     beacon[2] + position[2]
+                                     beacon.at(0) + position.at(0),
+                                     beacon.at(1) + position.at(1),
+                                     beacon.at(2) + position.at(2),
                                  };
                              })
                            | std::ranges::to<std::vector>(),
@@ -207,7 +210,7 @@ struct Placement {
         std::views::cartesian_product(positions, positions)
         | std::views::transform([](const auto pair) {
               const auto delta = difference(std::get<0>(pair), std::get<1>(pair));
-              return absolute(delta[0]) + absolute(delta[1]) + absolute(delta[2]);
+              return absolute(delta.at(0)) + absolute(delta.at(1)) + absolute(delta.at(2));
           })
     );
 }
