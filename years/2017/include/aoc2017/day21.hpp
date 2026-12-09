@@ -135,7 +135,7 @@ struct Rules {
                                           return enhance(rules, square);
                                       });
     };
-    const auto present = [](const std::vector<Result>& counts) {
+    const auto present = [kinds](const std::vector<Result>& counts) {
         return std::views::iota(usize{0}, kinds)
              | std::views::filter([&counts](const usize bits) { return counts.at(bits) > 0; });
     };
@@ -175,8 +175,8 @@ inline constexpr auto input              = "../.# => ##./#../...\n"
 inline constexpr auto iterations         = usize{2};
 inline constexpr auto expected_result_p1 = Result{12};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{194};
+inline constexpr auto puzzle_expected_p2 = Result{2536879};
 } // namespace tests
 
 } // namespace aoc::y2017::day21

@@ -72,8 +72,8 @@ inline constexpr auto input              = "     |          \n"
 inline constexpr auto expected_result_p1 = "ABCDEF";
 inline constexpr auto expected_result_p2 = Result{38};
 
-inline constexpr auto puzzle_expected_p1 = "";
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = "SXWAIBUZY";
+inline constexpr auto puzzle_expected_p2 = Result{16676};
 } // namespace tests
 
 } // namespace aoc::y2017::day19

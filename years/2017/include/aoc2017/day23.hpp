@@ -107,8 +107,8 @@ struct Coprocessor {
 }
 
 namespace tests {
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{6241};
+inline constexpr auto puzzle_expected_p2 = Result{909};
 } // namespace tests
 
 } // namespace aoc::y2017::day23

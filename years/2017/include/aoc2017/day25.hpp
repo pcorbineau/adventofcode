@@ -112,7 +112,7 @@ inline constexpr auto input              = "Begin in state A.\n"
 inline constexpr auto expected_result_p1 = Result{3};
 inline constexpr auto expected_result_p2 = Result{0};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{2870};
 inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 

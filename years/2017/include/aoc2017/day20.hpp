@@ -83,8 +83,8 @@ inline constexpr auto input_p2           = "p=<-6,0,0>, v=< 3,0,0>, a=< 0,0,0>\n
                                            "p=< 3,0,0>, v=<-1,0,0>, a=< 0,0,0>\n";
 inline constexpr auto expected_result_p2 = Result{1};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{144};
+inline constexpr auto puzzle_expected_p2 = Result{477};
 } // namespace tests
 
 } // namespace aoc::y2017::day20

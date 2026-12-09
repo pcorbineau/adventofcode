@@ -77,8 +77,8 @@ inline constexpr auto input              = "0/2\n2/2\n2/3\n3/4\n3/5\n0/1\n10/1\n
 inline constexpr auto expected_result_p1 = Result{31};
 inline constexpr auto expected_result_p2 = Result{19};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{1511};
+inline constexpr auto puzzle_expected_p2 = Result{1471};
 } // namespace tests
 
 } // namespace aoc::y2017::day24

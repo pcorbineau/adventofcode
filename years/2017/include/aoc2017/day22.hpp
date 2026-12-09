@@ -68,10 +68,11 @@ struct Cluster {
         case Node::infected: direction = quarter_turn(direction); break;
         case Node::flagged: direction = Point<isize>{} - direction; break;
         }
-        node    = evolve(node);
-        carrier = carrier + direction;
+        node                = evolve(node);
+        const auto infected = node == Node::infected;
+        carrier             = carrier + direction;
         if (not cluster.contains(carrier)) { carrier = carrier + cluster.grow(); }
-        return node == Node::infected;
+        return infected;
     }));
 }
 
@@ -100,8 +101,8 @@ inline constexpr auto expected_result_p1 = Result{41};
 inline constexpr auto bursts_p2          = usize{100};
 inline constexpr auto expected_result_p2 = Result{26};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{5348};
+inline constexpr auto puzzle_expected_p2 = Result{2512225};
 } // namespace tests
 
 } // namespace aoc::y2017::day22

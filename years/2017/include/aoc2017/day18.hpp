@@ -157,8 +157,8 @@ inline constexpr auto input_p2           = "snd 1\n"
                                            "rcv d\n";
 inline constexpr auto expected_result_p2 = Result{3};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{3423};
+inline constexpr auto puzzle_expected_p2 = Result{7493};
 } // namespace tests
 
 } // namespace aoc::y2017::day18
