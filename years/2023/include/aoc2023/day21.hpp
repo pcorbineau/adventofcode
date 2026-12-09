@@ -54,12 +54,12 @@ inline constexpr auto steps = std::to_array<Point<isize>>(
 // and border: the reachable area is a diamond of n map copies in each direction,
 // made of whole maps of both parities with the outer corners cut or added
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    const auto grid      = parse_grid(input);
-    const auto distances = day21::distances(grid);
-    const auto half      = grid.width / 2;
-    const auto n         = (26'501'365 - half) / grid.width;
-    const auto count     = [&](const i32 parity, const bool corners_only) {
-        return static_cast<Result>(std::ranges::count_if(distances, [&](const i32 distance) {
+    const auto grid     = parse_grid(input);
+    const auto steps_to = distances(grid);
+    const auto half     = grid.width / 2;
+    const auto n        = (26'501'365 - half) / grid.width;
+    const auto count    = [&](const i32 parity, const bool corners_only) {
+        return static_cast<Result>(std::ranges::count_if(steps_to, [&](const i32 distance) {
             return distance != unreached
                and distance % 2 == parity
                and (not corners_only or distance > half);

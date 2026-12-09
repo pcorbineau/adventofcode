@@ -42,7 +42,7 @@ struct Beam {
 
 [[nodiscard]] constexpr auto energized(
     const Grid& grid,
-    const Beam  start
+    const Beam& start
 ) -> Result {
     const auto cells = static_cast<usize>(grid.width * grid.height);
     auto       seen  = std::vector<u8>(cells, 0);
@@ -80,7 +80,7 @@ struct Beam {
     const auto rows = std::views::iota(isize{0}, grid.height);
     const auto cols = std::views::iota(isize{0}, grid.width);
     const auto best = [&](auto starts) {
-        return std::ranges::max(starts | std::views::transform([&](const Beam beam) {
+        return std::ranges::max(starts | std::views::transform([&](const Beam& beam) {
                                     return energized(grid, beam);
                                 }));
     };
