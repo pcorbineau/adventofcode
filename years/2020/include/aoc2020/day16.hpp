@@ -73,8 +73,10 @@ struct Notes {
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto notes = parse_input(input);
-    return sum(notes.nearby | std::views::join | std::views::filter([&](const Result value) {
-                   return not is_valid_value(notes.rules, value);
+    return sum(notes.nearby | std::views::transform([&](const Ticket& ticket) {
+                   return sum(ticket | std::views::filter([&](const Result value) {
+                                  return not is_valid_value(notes.rules, value);
+                              }));
                }));
 }
 
