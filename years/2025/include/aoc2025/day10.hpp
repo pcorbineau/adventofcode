@@ -161,9 +161,10 @@ struct Equations {
 // Depth-first search on the presses of the free buttons, pruning unreachable counters
 // NOLINTBEGIN(misc-no-recursion)
 struct FreePresses {
-    const Equations&      system;
+    Equations             system;
     std::vector<Result>   remaining; // joltage of each pivot row minus the free presses
     std::optional<Result> fewest;
+    Result                scale;     // multiple of every pivot coefficient
 
     [[nodiscard]] constexpr auto pivot_rows() const {
         return std::views::iota(usize{0}, system.pivots.size());
@@ -171,6 +172,27 @@ struct FreePresses {
 
     [[nodiscard]] constexpr auto coefficient(const usize row) const -> Result {
         return system.rows.at(row).at(system.pivots.at(row));
+    }
+
+    // Lower bound of the total presses from `index`, times `scale`
+    [[nodiscard]] constexpr auto scaled_bound(
+        const usize  index,
+        const Result pressed
+    ) const -> Result {
+        const auto pivots = sum(pivot_rows() | std::views::transform([&](const usize row) {
+                                    return remaining.at(row) * (scale / coefficient(row));
+                                }));
+        const auto free   = sum(
+            system.free | std::views::drop(index) | std::views::transform([&](const usize column) {
+                const auto weight
+                    = scale
+                    - sum(pivot_rows() | std::views::transform([&](const usize row) {
+                              return system.rows.at(row).at(column) * (scale / coefficient(row));
+                          }));
+                return std::min(Result{0}, weight) * system.maximum.at(column);
+            })
+        );
+        return (pressed * scale) + pivots + free;
     }
 
     // Some pivot press stays negative whatever the free buttons from `index`
@@ -193,7 +215,9 @@ struct FreePresses {
         const usize  index,
         const Result pressed
     ) -> void {
-        if (unreachable(index)) { return; }
+        if (unreachable(index) or (fewest and scaled_bound(index, pressed) >= *fewest * scale)) {
+            return;
+        }
         if (index == system.free.size()) {
             const auto valid = std::ranges::all_of(pivot_rows(), [&](const usize row) {
                 return remaining.at(row) % coefficient(row) == 0;
@@ -230,6 +254,13 @@ struct FreePresses {
         | std::views::transform([&](const usize row) { return system.rows.at(row).back(); })
         | std::ranges::to<std::vector>(),
               .fewest = std::nullopt,
+              .scale  = std::ranges::fold_left(
+            std::views::iota(usize{0}, system.pivots.size()),
+            Result{1},
+            [&](const Result acc, const usize row) {
+                return std::lcm(acc, system.rows.at(row).at(system.pivots.at(row)));
+            }
+        ),
     };
     search.search(0, 0);
     return search.fewest.value_or(0);
