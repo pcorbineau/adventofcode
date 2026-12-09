@@ -15,11 +15,13 @@
 namespace aoc::y2024::day20 {
 
 // Cheats of at most `duration` picoseconds saving at least `saving`
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto cheats(
     const std::string_view input,
     const isize            duration,
     const i32              saving
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     const auto grid      = parse_grid(input);
     const auto distances = bfs_distances(
         grid.cells.size(),
@@ -55,7 +57,8 @@ namespace aoc::y2024::day20 {
                    return std::ranges::count_if(offsets, [&](const Point<isize> offset) {
                        const auto to = from + offset;
                        return grid.contains(to)
-                          and distances[cell_index(grid, to)] - start - manhattan(offset) >= saving;
+                          and distances.at(cell_index(grid, to)) - start - manhattan(offset)
+                                  >= saving;
                    });
                }));
 }

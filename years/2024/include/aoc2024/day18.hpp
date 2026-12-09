@@ -25,15 +25,17 @@ namespace aoc::y2024::day18 {
 }
 
 // Steps from the top left to the bottom right corner once `count` bytes fell
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto steps(
     const std::vector<Point<isize>>& bytes,
     const isize                      size,
     const usize                      count
 ) -> i32 {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     auto grid = Grid{
         .width  = size,
         .height = size,
-        .cells  = std::string(static_cast<usize>(size * size), '.')
+        .cells  = std::string(static_cast<usize>(size * size), '.'),
     };
     std::ranges::for_each(bytes | std::views::take(count), [&](const Point<isize> byte) {
         grid.at(byte) = '#';

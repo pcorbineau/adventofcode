@@ -19,8 +19,8 @@ inline constexpr auto east      = usize{1};
 // Node: cell * 4 + direction
 struct Maze {
     Grid  grid;
-    usize start;
-    usize end;
+    usize start{};
+    usize end{};
 };
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Maze {

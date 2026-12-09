@@ -29,7 +29,7 @@ inline constexpr auto rounds = 2000;
 
 // Bananas per sequence of 4 price changes, each encoded in base 19
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    constexpr auto sequences = usize{19 * 19 * 19 * 19};
+    constexpr auto sequences = usize{19} * 19 * 19 * 19;
     auto           bananas   = std::vector<Result>(sequences);
     auto           seen      = std::vector<usize>(sequences);
     std::ranges::for_each(

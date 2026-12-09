@@ -30,12 +30,12 @@ struct Device {
             device.inputs.push_back(line);
         } else {
             const auto words = split(line, ' ') | std::ranges::to<std::vector>();
-            device.gates.push_back(
-                {.lhs       = words.at(0),
-                 .operation = words.at(1),
-                 .rhs       = words.at(2),
-                 .output    = words.at(4)}
-            );
+            device.gates.push_back({
+                .lhs       = words.at(0),
+                .operation = words.at(1),
+                .rhs       = words.at(2),
+                .output    = words.at(4),
+            });
         }
     });
     return device;
@@ -50,7 +50,7 @@ struct Device {
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto device = parse_input(input);
-    auto       values = std::vector<std::optional<bool>>(36 * 36 * 36);
+    auto       values = std::vector<std::optional<bool>>(usize{36} * 36 * 36);
     std::ranges::for_each(device.inputs, [&](const std::string_view line) {
         values.at(wire(line.substr(0, 3))) = line.back() == '1';
     });
@@ -62,9 +62,14 @@ struct Device {
             const auto lhs = values.at(wire(gate.lhs));
             const auto rhs = values.at(wire(gate.rhs));
             if (not lhs or not rhs) { return; }
-            values.at(wire(gate.output)) = gate.operation == "AND" ? (*lhs and *rhs)
-                                         : gate.operation == "OR"  ? (*lhs or *rhs)
-                                                                   : (*lhs != *rhs);
+            auto& output = values.at(wire(gate.output));
+            if (gate.operation == "AND") {
+                output = *lhs and *rhs;
+            } else if (gate.operation == "OR") {
+                output = *lhs or *rhs;
+            } else {
+                output = *lhs != *rhs;
+            }
         });
         return std::ranges::empty(pending);
     });

@@ -12,6 +12,7 @@ namespace aoc::y2024::day11 {
 
 using Stones = std::vector<std::pair<u64, Result>>; // engraving, count
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto digits(const u64 value) -> u64 {
     return value < 10 ? 1 : 1 + digits(value / 10);
 }
@@ -19,6 +20,7 @@ using Stones = std::vector<std::pair<u64, Result>>; // engraving, count
 [[nodiscard]] constexpr auto pow10(const u64 exponent) -> u64 {
     return exponent == 0 ? 1 : 10 * pow10(exponent - 1);
 }
+// NOLINTEND(misc-no-recursion)
 
 // Merges equal engravings
 [[nodiscard]] constexpr auto merged(Stones stones) -> Stones {

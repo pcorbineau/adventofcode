@@ -26,7 +26,7 @@ struct Robot {
                    .x  = values.at(0),
                    .y  = values.at(1),
                    .vx = values.at(2),
-                   .vy = values.at(3)
+                   .vy = values.at(3),
                };
            })
          | std::ranges::to<std::vector>();

@@ -41,6 +41,7 @@ struct Equation {
 }
 
 // Undoes the operators from the last number
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto solvable(
     const Result                  target,
     const std::span<const Result> numbers,
@@ -60,6 +61,7 @@ struct Equation {
     }
     return target > last and solvable(target - last, rest, concatenation);
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto calibration(
     const std::string_view input,

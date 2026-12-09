@@ -69,6 +69,7 @@ run(const std::vector<u64>& program,
 
 // Each output depends on the low bits of A, shifted 3 bits per iteration:
 // build A 3 bits at a time, matching the program from its end
+// NOLINTBEGIN(misc-no-recursion,bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto lowest_a(
     const Computer& computer,
     const u64       prefix,
@@ -91,6 +92,7 @@ run(const std::vector<u64>& program,
     });
     return found;
 }
+// NOLINTEND(misc-no-recursion,bugprone-easily-swappable-parameters)
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     return static_cast<Result>(lowest_a(parse_input(input), 0, 0).value_or(0));

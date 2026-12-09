@@ -10,7 +10,7 @@
 
 namespace aoc::y2024::day23 {
 
-inline constexpr auto names = usize{26 * 26};
+inline constexpr auto names = usize{26} * 26;
 
 struct Network {
     std::vector<bool>               linked; // [a * names + b]
@@ -28,7 +28,7 @@ struct Network {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Network {
     auto network = Network{
         .linked     = std::vector<bool>(names * names),
-        .neighbours = std::vector<std::vector<usize>>(names)
+        .neighbours = std::vector<std::vector<usize>>(names),
     };
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
         const auto a                       = node(line.substr(0, 2));

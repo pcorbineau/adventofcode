@@ -27,9 +27,10 @@ namespace aoc::y2024::day25 {
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto schematics = parse_input(input);
     const auto is_lock    = [](const std::string& schematic) { return schematic.front() == '#'; };
-    auto       locks      = schematics | std::views::filter(is_lock);
-    auto       keys
-        = schematics | std::views::filter([&](const std::string& s) { return not is_lock(s); });
+    const auto locks = schematics | std::views::filter(is_lock) | std::ranges::to<std::vector>();
+    const auto keys  = schematics
+                    | std::views::filter([&](const std::string& s) { return not is_lock(s); })
+                    | std::ranges::to<std::vector>();
     return static_cast<Result>(
         std::ranges::count_if(std::views::cartesian_product(locks, keys), [](const auto& pair) {
             const auto& [lock, key] = pair;

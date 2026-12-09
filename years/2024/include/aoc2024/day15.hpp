@@ -21,11 +21,13 @@ inline constexpr auto robot = '@';
 }
 
 // Cells pushed by the robot, in push order; empty when blocked
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto pushed(
     const Grid&        grid,
     const Point<isize> start,
     const Point<isize> step
 ) -> std::vector<Point<isize>> {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     auto       cells   = std::vector{start};
     auto       head    = usize{0};
     auto       blocked = false;

@@ -6,8 +6,7 @@ using namespace aoc;
 using namespace aoc::y2024;
 using namespace aoc::y2024::day24;
 
-static_assert(part1(tests::input_1) == tests::expected_result_p1_1);
-static_assert(part1(tests::input_2) == tests::expected_result_p1_2);
+// Examples exceed constexpr limits (clang): runtime only
 
 TEST_CASE("day24 : part1 example 1", "[day24]") {
     CHECK(part1(tests::input_1) == tests::expected_result_p1_1);
