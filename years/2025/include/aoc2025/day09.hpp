@@ -1,14 +1,14 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
 #include <aoc2025/inputs/day09.hpp>
-#include <aoc2025/point.hpp>
 
 #include <algorithm>
 #include <ranges>
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day09 {
+namespace aoc::y2025::day09 {
 
 using Tile = Point<Result>;
 
@@ -114,4 +114,4 @@ inline constexpr auto puzzle_expected_p1 = Result{4781546175};
 inline constexpr auto puzzle_expected_p2 = Result{1573359081};
 } // namespace tests
 
-} // namespace aoc2025::day09
+} // namespace aoc::y2025::day09

@@ -13,6 +13,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 inline constexpr auto usage = R"(Usage: aoc [--list] [<year> [<day>...]]...
@@ -38,9 +39,9 @@ struct Options {
 };
 
 [[nodiscard]] inline auto parse_number(const std::string_view arg) -> std::optional<unsigned> {
-    auto       value     = unsigned{};
-    const auto end       = std::to_address(arg.end());
-    const auto [ptr, ec] = std::from_chars(std::to_address(arg.begin()), end, value);
+    auto              value = unsigned{};
+    const auto* const end   = std::to_address(arg.end());
+    const auto [ptr, ec]    = std::from_chars(std::to_address(arg.begin()), end, value);
     if (ec != std::errc{} or ptr != end) { return std::nullopt; }
     return value;
 }
@@ -97,18 +98,28 @@ struct Options {
     const std::span<const Solution> solutions,
     const std::span<const Query>    queries
 ) -> std::optional<std::string> {
-    const auto solved = [&](const Year year, const auto day) {
+    // Day 0: any day of the year
+    const auto solved = [&](const std::pair<Year, Day> request) {
         return std::ranges::any_of(solutions, [&](const Solution& solution) {
-            return solution.year == year and (day == 0 or solution.day == day);
+            return solution.year == request.first
+               and (request.second == 0 or solution.day == request.second);
         });
     };
-    for (const auto& query : queries) {
-        if (not solved(query.year, 0)) { return std::format("No solution for {}.", query.year); }
-        for (const auto day : query.days) {
-            if (not solved(query.year, day)) {
-                return std::format("No solution for {} day {}.", query.year, day);
-            }
-        }
+    const auto years = queries | std::views::transform([](const Query& query) {
+                           return std::pair{query.year, Day{0}};
+                       });
+    auto       days  = queries
+              | std::views::transform([](const Query& query) {
+                    return query.days | std::views::transform([year = query.year](const Day day) {
+                               return std::pair{year, day};
+                           });
+                })
+              | std::views::join;
+    if (const auto year = std::ranges::find_if_not(years, solved); year != years.end()) {
+        return std::format("No solution for {}.", (*year).first);
+    }
+    if (const auto day = std::ranges::find_if_not(days, solved); day != days.end()) {
+        return std::format("No solution for {} day {}.", (*day).first, (*day).second);
     }
     return std::nullopt;
 }

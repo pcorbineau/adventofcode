@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
 #include <aoc2026/inputs/day07.hpp>
-#include <aoc2026/point.hpp>
 
 #include <algorithm>
 #include <ranges>
@@ -11,7 +11,7 @@
 #include <variant>
 #include <vector>
 
-namespace aoc2026::day07 {
+namespace aoc::y2026::day07 {
 
 inline constexpr auto puzzle_p1_id_target = "SHOVEL";
 inline constexpr auto puzzle_p2_id_target = "X";
@@ -291,4 +291,4 @@ inline constexpr auto puzzle_expected_p1 = Point<i32>{.x = 13254, .y = 10308};
 inline constexpr auto puzzle_expected_p2 = Point<i32>{.x = 16192, .y = 19655};
 } // namespace tests
 
-} // namespace aoc2026::day07
+} // namespace aoc::y2026::day07

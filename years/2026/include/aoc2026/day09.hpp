@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
 #include <aoc2026/inputs/day09.hpp>
-#include <aoc2026/point.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026::day09 {
+namespace aoc::y2026::day09 {
 
 // Bit `i` of `Shapes` stands for `tiles[i]`
 inline constexpr std::string_view tiles = "|-F7LJ#";
@@ -340,4 +340,4 @@ inline constexpr auto puzzle_expected_p1 = Result{8028864417};
 inline constexpr auto puzzle_expected_p2 = Result{8755174052};
 } // namespace tests
 
-} // namespace aoc2026::day09
+} // namespace aoc::y2026::day09

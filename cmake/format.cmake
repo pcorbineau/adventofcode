@@ -7,6 +7,7 @@ file(
     CONFIGURE_DEPENDS
     ${PROJECT_SOURCE_DIR}/app/*.cpp
     ${PROJECT_SOURCE_DIR}/app/*.hpp
+    ${PROJECT_SOURCE_DIR}/core/*.hpp
     ${PROJECT_SOURCE_DIR}/years/*.cpp
     ${PROJECT_SOURCE_DIR}/years/*.hpp
 )
@@ -15,6 +16,7 @@ file(
     CONFIGURE_DEPENDS
     ${PROJECT_SOURCE_DIR}/CMakeLists.txt
     ${PROJECT_SOURCE_DIR}/app/CMakeLists.txt
+    ${PROJECT_SOURCE_DIR}/core/CMakeLists.txt
     ${PROJECT_SOURCE_DIR}/cmake/*.cmake
 )
 list(REMOVE_DUPLICATES FORMAT_CMAKE_SOURCES)

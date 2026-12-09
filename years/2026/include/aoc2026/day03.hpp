@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
 #include <aoc2026/inputs/day03.hpp>
-#include <aoc2026/point.hpp>
 
 #include <algorithm>
 #include <ranges>
@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026::day03 {
+namespace aoc::y2026::day03 {
 
 using Location = Point<i64>;
 // Displacement from one corner of a square to the next one
@@ -245,4 +245,4 @@ inline constexpr auto puzzle_expected_p1 = Result{322};
 inline constexpr auto puzzle_expected_p2 = Result{1281};
 } // namespace tests
 
-} // namespace aoc2026::day03
+} // namespace aoc::y2026::day03

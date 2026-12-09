@@ -1,8 +1,8 @@
 #pragma once
 
-#include <aoc2025/core.hpp>
-#include <aoc2025/point.hpp>
-#include <aoc2025/types.hpp>
+#include <aoc/core.hpp>
+#include <aoc/point.hpp>
+#include <aoc/types.hpp>
 
 #include <array>
 #include <ranges>
@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025 {
+namespace aoc {
 
 // Rectangular grid of characters, row-major
 struct Grid {
@@ -57,4 +57,4 @@ inline constexpr auto neighbours = std::to_array<Point<isize>>({
 });
 // clang-format on
 
-} // namespace aoc2025
+} // namespace aoc

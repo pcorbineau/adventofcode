@@ -2,7 +2,7 @@
 
 #include <format>
 
-namespace aoc2026 {
+namespace aoc {
 
 // A 2D point, or a displacement between two points
 template <typename T>
@@ -33,17 +33,17 @@ template <typename T>
     return {.x = -point.y, .y = point.x};
 }
 
-} // namespace aoc2026
+} // namespace aoc
 
 template <typename T>
-struct std::formatter<aoc2026::Point<T>> {
+struct std::formatter<aoc::Point<T>> {
     static constexpr auto parse(std::format_parse_context& context) noexcept {
         return context.begin();
     }
 
     static auto format(
-        const aoc2026::Point<T>& point,
-        std::format_context&     context
+        const aoc::Point<T>& point,
+        std::format_context& context
     ) {
         return std::format_to(context.out(), "{},{}", point.x, point.y);
     }

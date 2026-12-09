@@ -6,6 +6,6 @@
 
 #pragma message("AoC input @NAME@ is missing (@INPUT@): using an empty placeholder, re-run CMake configure to download it")
 
-namespace aoc@YEAR@::inputs {
+namespace aoc::y@YEAR@::inputs {
 inline constexpr std::string_view @NAME@{};
-} // namespace aoc@YEAR@::inputs
+} // namespace aoc::y@YEAR@::inputs

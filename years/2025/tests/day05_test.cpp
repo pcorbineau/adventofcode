@@ -4,8 +4,9 @@
 
 #include <algorithm>
 
-using namespace aoc2025;
-using namespace aoc2025::day05;
+using namespace aoc;
+using namespace aoc::y2025;
+using namespace aoc::y2025::day05;
 
 static_assert(std::ranges::equal(
     merged(parse_input(tests::input).fresh),

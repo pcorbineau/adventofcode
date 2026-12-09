@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2025/inputs/day10.hpp>
 
 #include <algorithm>
@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day10 {
+namespace aoc::y2025::day10 {
 
 struct Machine {
     u32                             lights; // bit i: light i must be on
@@ -230,4 +230,4 @@ inline constexpr auto puzzle_expected_p1 = Result{571};
 inline constexpr auto puzzle_expected_p2 = Result{20869};
 } // namespace tests
 
-} // namespace aoc2025::day10
+} // namespace aoc::y2025::day10

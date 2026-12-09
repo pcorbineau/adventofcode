@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2026/inputs/day08.hpp>
 
 #include <algorithm>
@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2026::day08 {
+namespace aoc::y2026::day08 {
 
 struct Password {
     std::string_view seed;
@@ -109,4 +109,4 @@ inline constexpr auto puzzle_expected_p2 = "mbqpqvgmbhpwqvgm";
 
 } // namespace tests
 
-} // namespace aoc2026::day08
+} // namespace aoc::y2026::day08

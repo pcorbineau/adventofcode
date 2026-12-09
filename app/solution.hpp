@@ -18,17 +18,17 @@ struct Solution {
     SolverFn         part2;
 };
 
-// AOC_SOLUTION(2025, 1, day01) registers aoc2025::day01::part1/part2 on its
+// AOC_SOLUTION(2025, 1, day01) registers aoc::y2025::day01::part1/part2 on its
 // embedded input (a macro to splice the namespace names)
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define AOC_SOLUTION(YEAR, DAY, NS)                                                                \
     Solution {                                                                                     \
-        .year = (YEAR), .day = (DAY), .input = aoc##YEAR::inputs::NS,                              \
+        .year = (YEAR), .day = (DAY), .input = aoc::y##YEAR::inputs::NS,                           \
         .part1 = [](std::string_view input) -> std::string {                                       \
-            return std::format("{}", aoc##YEAR::NS::part1(input));                                 \
+            return std::format("{}", aoc::y##YEAR::NS::part1(input));                              \
         },                                                                                         \
         .part2 = [](std::string_view input) -> std::string {                                       \
-            return std::format("{}", aoc##YEAR::NS::part2(input));                                 \
+            return std::format("{}", aoc::y##YEAR::NS::part2(input));                              \
         },                                                                                         \
     }
 // NOLINTEND(cppcoreguidelines-macro-usage)

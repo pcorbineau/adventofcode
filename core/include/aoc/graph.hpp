@@ -1,11 +1,11 @@
 #pragma once
 
-#include <aoc2026/types.hpp>
+#include <aoc/types.hpp>
 
 #include <optional>
 #include <vector>
 
-namespace aoc2026 {
+namespace aoc {
 
 inline constexpr auto unreached = i32{-1};
 
@@ -42,4 +42,4 @@ template <typename NeighborsFn>
     return distances;
 }
 
-} // namespace aoc2026
+} // namespace aoc

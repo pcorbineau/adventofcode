@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2026/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2026/inputs/day01.hpp>
 
 #include <algorithm>
@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace aoc2026::day01 {
+namespace aoc::y2026::day01 {
 
 [[nodiscard]] constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
     return lines(input) | to_integer<Result> | std::ranges::to<std::vector>();
@@ -86,4 +86,4 @@ inline constexpr auto puzzle_expected_p2 = Result{511511116};
 
 } // namespace tests
 
-} // namespace aoc2026::day01
+} // namespace aoc::y2026::day01

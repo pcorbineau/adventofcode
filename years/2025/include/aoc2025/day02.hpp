@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc2025/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc2025/inputs/day02.hpp>
 
 #include <algorithm>
@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aoc2025::day02 {
+namespace aoc::y2025::day02 {
 
 struct Range {
     Result first;
@@ -105,4 +105,4 @@ inline constexpr auto puzzle_expected_p1 = Result{23534117921};
 inline constexpr auto puzzle_expected_p2 = Result{31755323497};
 } // namespace tests
 
-} // namespace aoc2025::day02
+} // namespace aoc::y2025::day02

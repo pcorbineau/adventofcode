@@ -1,12 +1,12 @@
 #pragma once
 
-#include <aoc2025/types.hpp>
+#include <aoc/types.hpp>
 
 #include <numeric>
 #include <utility>
 #include <vector>
 
-namespace aoc2025 {
+namespace aoc {
 
 // Union-find over the nodes 0..size-1
 class DisjointSets {
@@ -58,4 +58,4 @@ class DisjointSets {
     usize              count_;
 };
 
-} // namespace aoc2025
+} // namespace aoc

@@ -1,10 +1,10 @@
 #pragma once
-#include <aoc{{year}}/core.hpp>
+#include <aoc/core.hpp>
 #include <aoc{{year}}/inputs/{{name}}.hpp>
 
 #include <string_view>
 
-namespace aoc{{year}}::{{name}} {
+namespace aoc::y{{year}}::{{name}} {
 
 constexpr auto part1([[maybe_unused]] std::string_view input) -> Result {
   return 0;
@@ -23,4 +23,4 @@ inline constexpr auto expected_result_p2 = Result{0};
 // inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 
-} // namespace aoc{{year}}::{{name}}
+} // namespace aoc::y{{year}}::{{name}}

@@ -4,13 +4,13 @@
 
 // Plain byte array and decay to pointer are needed to embed the input
 // NOLINTBEGIN(modernize-avoid-c-arrays,cppcoreguidelines-pro-bounds-array-to-pointer-decay)
-namespace aoc@YEAR@::inputs::detail {
+namespace aoc::y@YEAR@::inputs::detail {
 inline constexpr char @NAME@_data[] = {
     @BYTES@
 };
-} // namespace aoc@YEAR@::inputs::detail
+} // namespace aoc::y@YEAR@::inputs::detail
 
-namespace aoc@YEAR@::inputs {
+namespace aoc::y@YEAR@::inputs {
 inline constexpr std::string_view @NAME@{detail::@NAME@_data, @LENGTH@};
-} // namespace aoc@YEAR@::inputs
+} // namespace aoc::y@YEAR@::inputs
 // NOLINTEND(modernize-avoid-c-arrays,cppcoreguidelines-pro-bounds-array-to-pointer-decay)
