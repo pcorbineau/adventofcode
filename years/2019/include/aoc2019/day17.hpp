@@ -136,12 +136,16 @@ inline constexpr auto max_functions = usize{3};
             );
         };
         auto result = std::optional<std::string>{};
-        std::ranges::any_of(std::views::iota(usize{0}, functions.size()), [&](const usize index) {
-            if (matches(functions.at(index))) { result = use(index, functions); }
-            return result.has_value();
-        });
+        // The boolean only decides whether to stop early: `result` holds the answer
+        static_cast<void>(std::ranges::any_of(
+            std::views::iota(usize{0}, functions.size()),
+            [&](const usize index) {
+                if (matches(functions.at(index))) { result = use(index, functions); }
+                return result.has_value();
+            }
+        ));
         if (result or functions.size() == max_functions) { return result; }
-        std::ranges::any_of(
+        static_cast<void>(std::ranges::any_of(
             std::views::iota(usize{1}, moves.size() - position + 1) | std::views::reverse,
             [&](const usize length) {
                 auto function = moves
@@ -155,7 +159,7 @@ inline constexpr auto max_functions = usize{3};
                 result           = use(index, std::move(candidates));
                 return result.has_value();
             }
-        );
+        ));
         return result;
     };
     return solve(0, {}, "").value_or("");

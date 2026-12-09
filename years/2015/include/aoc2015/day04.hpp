@@ -46,7 +46,8 @@ struct KeyBlock {
 ) -> u32 {
     auto        base   = key.block;
     auto        digits = std::array<char, 24>{};
-    auto* const end    = std::to_chars(digits.begin(), digits.end(), number).ptr;
+    // Leave room for the 0x80 terminator that to_chars does not write
+    auto* const end    = std::to_chars(digits.begin(), digits.end() - 1, number).ptr;
     *end               = static_cast<char>(0x80);
     const auto count   = static_cast<usize>(std::ranges::distance(digits.begin(), end));
     std::ranges::for_each(std::views::iota(usize{0}, count + 1), [&](const usize i) {

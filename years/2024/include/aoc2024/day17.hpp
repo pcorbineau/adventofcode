@@ -79,7 +79,8 @@ run(const std::vector<u64>& program,
     if (matched == program.size()) { return prefix; }
     const auto tail  = program | std::views::drop(program.size() - matched - 1);
     auto       found = std::optional<u64>{};
-    std::ranges::any_of(std::views::iota(u64{0}, u64{8}), [&](const u64 bits) {
+    // The boolean only decides whether to stop early: `found` holds the answer
+    static_cast<void>(std::ranges::any_of(std::views::iota(u64{0}, u64{8}), [&](const u64 bits) {
         const auto a = (prefix << 3U) | bits;
         if (a == 0) { return false; }
         if (std::ranges::equal(
@@ -89,7 +90,7 @@ run(const std::vector<u64>& program,
             found = lowest_a(computer, a, matched + 1);
         }
         return found.has_value();
-    });
+    }));
     return found;
 }
 // NOLINTEND(misc-no-recursion,bugprone-easily-swappable-parameters)

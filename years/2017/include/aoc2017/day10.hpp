@@ -43,23 +43,26 @@ struct Knot {
     return knot;
 }
 
-// The list after tying every length
-[[nodiscard]] constexpr auto
-tie(const usize size,
-    auto&&      lengths) -> std::vector<u8> {
-    return std::ranges::fold_left(
-               std::forward<decltype(lengths)>(lengths),
-               Knot{
-                   .list
-                   = std::views::iota(usize{0}, size)
-                   | std::views::transform([](const usize value) { return static_cast<u8>(value); })
-                   | std::ranges::to<std::vector>(),
-                   .position = 0,
-                   .skip     = 0,
-               },
-               twist
-    )
-        .list;
+// The list after tying every length, `rounds` times
+[[nodiscard]] constexpr auto tie_lengths(
+    const usize size,
+    auto&&      lengths,
+    const usize rounds = 1
+) -> std::vector<u8> {
+    const auto knot = std::ranges::fold_left(
+        std::views::iota(usize{0}, rounds),
+        Knot{
+            .list = std::views::iota(usize{0}, size)
+                  | std::views::transform([](const usize value) { return static_cast<u8>(value); })
+                  | std::ranges::to<std::vector>(),
+            .position = 0,
+            .skip     = 0,
+        },
+        [&](Knot current, const usize /* round */) {
+            return std::ranges::fold_left(lengths, std::move(current), twist);
+        }
+    );
+    return knot.list;
 }
 
 // Dense hash of `text`
@@ -72,7 +75,7 @@ tie(const usize size,
                  | std::views::transform([](const char c) { return static_cast<usize>(c); })
                  | std::ranges::to<std::vector>();
     lengths.insert(lengths.end(), suffix.begin(), suffix.end());
-    const auto sparse = tie(list_size, std::views::repeat(lengths, rounds) | std::views::join);
+    const auto sparse = tie_lengths(list_size, lengths, rounds);
     auto       dense  = std::array<u8, 16>{};
     std::ranges::copy(
         sparse | std::views::chunk(16) | std::views::transform([](const auto block) {
@@ -87,7 +90,7 @@ tie(const usize size,
     const std::string_view input,
     const usize            size = list_size
 ) -> Result {
-    const auto list = tie(size, integers<usize>(input));
+    const auto list = tie_lengths(size, integers<usize>(input));
     return Result{list.at(0)} * Result{list.at(1)};
 }
 
