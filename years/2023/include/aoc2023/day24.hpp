@@ -25,8 +25,9 @@ struct Hailstone {
                                        return c == ',' or c == '@' ? ' ' : c;
                                    })
                                  | std::ranges::to<std::string>();
-               auto numbers = split(values, ' ') | to_integer<Result>;
-               auto stone   = Hailstone{};
+               const auto numbers
+                   = split(values, ' ') | to_integer<Result> | std::ranges::to<std::vector>();
+               auto stone = Hailstone{};
                std::ranges::copy(numbers | std::views::take(3), stone.position.begin());
                std::ranges::copy(numbers | std::views::drop(3), stone.velocity.begin());
                return stone;
@@ -35,6 +36,7 @@ struct Hailstone {
 }
 
 // Hailstones whose future xy paths cross inside [low, high]^2
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto crossings(
     const std::string_view input,
     const Result           low,
@@ -42,12 +44,12 @@ struct Hailstone {
 ) -> Result {
     const auto stones = parse_input(input);
     const auto cross  = [&](const Hailstone& a, const Hailstone& b) {
-        auto det = (a.velocity[0] * b.velocity[1]) - (a.velocity[1] * b.velocity[0]);
+        auto det = (a.velocity.at(0) * b.velocity.at(1)) - (a.velocity.at(1) * b.velocity.at(0));
         if (det == 0) { return false; }
-        const auto dx = b.position[0] - a.position[0];
-        const auto dy = b.position[1] - a.position[1];
-        auto       t  = (dx * b.velocity[1]) - (dy * b.velocity[0]);
-        auto       s  = (dx * a.velocity[1]) - (dy * a.velocity[0]);
+        const auto dx = b.position.at(0) - a.position.at(0);
+        const auto dy = b.position.at(1) - a.position.at(1);
+        auto       t  = (dx * b.velocity.at(1)) - (dy * b.velocity.at(0));
+        auto       s  = (dx * a.velocity.at(1)) - (dy * a.velocity.at(0));
         if (det < 0) {
             det = -det;
             t   = -t;
@@ -55,8 +57,10 @@ struct Hailstone {
         }
         if (t < 0 or s < 0) { return false; }
         const auto time = static_cast<f64>(t) / static_cast<f64>(det);
-        const auto x  = static_cast<f64>(a.position[0]) + (static_cast<f64>(a.velocity[0]) * time);
-        const auto y  = static_cast<f64>(a.position[1]) + (static_cast<f64>(a.velocity[1]) * time);
+        const auto x
+            = static_cast<f64>(a.position.at(0)) + (static_cast<f64>(a.velocity.at(0)) * time);
+        const auto y
+            = static_cast<f64>(a.position.at(1)) + (static_cast<f64>(a.velocity.at(1)) * time);
         const auto lo = static_cast<f64>(low);
         const auto hi = static_cast<f64>(high);
         return x >= lo and x <= hi and y >= lo and y <= hi;
@@ -110,29 +114,29 @@ inline constexpr auto max_speed = Result{1000};
 ) -> std::optional<Result> {
     const auto& a   = stones.at(0);
     const auto& b   = stones.at(1);
-    const auto  ax  = a.velocity[0] - vx;
-    const auto  ay  = a.velocity[1] - vy;
-    const auto  bx  = b.velocity[0] - vx;
-    const auto  by  = b.velocity[1] - vy;
+    const auto  ax  = a.velocity.at(0) - vx;
+    const auto  ay  = a.velocity.at(1) - vy;
+    const auto  bx  = b.velocity.at(0) - vx;
+    const auto  by  = b.velocity.at(1) - vy;
     const auto  det = (ax * by) - (ay * bx);
     if (det == 0) { return std::nullopt; }
-    const auto dx = b.position[0] - a.position[0];
-    const auto dy = b.position[1] - a.position[1];
+    const auto dx = b.position.at(0) - a.position.at(0);
+    const auto dy = b.position.at(1) - a.position.at(1);
     const auto ta = (dx * by) - (dy * bx);
     const auto tb = (dx * ay) - (dy * ax);
     if (ta % det != 0 or tb % det != 0 or ta / det == tb / det) { return std::nullopt; }
     const auto t        = ta / det;
     const auto u        = tb / det;
-    const auto x        = a.position[0] + (ax * t);
-    const auto y        = a.position[1] + (ay * t);
+    const auto x        = a.position.at(0) + (ax * t);
+    const auto y        = a.position.at(1) + (ay * t);
     const auto hits_all = std::ranges::all_of(stones, [&](const Hailstone& stone) {
-        const auto sx = stone.velocity[0] - vx;
-        const auto sy = stone.velocity[1] - vy;
-        return ((x - stone.position[0]) * sy) == ((y - stone.position[1]) * sx);
+        const auto sx = stone.velocity.at(0) - vx;
+        const auto sy = stone.velocity.at(1) - vy;
+        return ((x - stone.position.at(0)) * sy) == ((y - stone.position.at(1)) * sx);
     });
     if (not hits_all) { return std::nullopt; }
-    const auto za = a.position[2] + (a.velocity[2] * t);
-    const auto zb = b.position[2] + (b.velocity[2] * u);
+    const auto za = a.position.at(2) + (a.velocity.at(2) * t);
+    const auto zb = b.position.at(2) + (b.velocity.at(2) * u);
     const auto vz = (za - zb) / (t - u);
     return x + y + za - (vz * t);
 }
@@ -145,7 +149,7 @@ inline constexpr auto max_speed = Result{1000};
               return throw_with(stones, std::get<0>(speed), std::get<1>(speed));
           })
         | std::views::filter([](const auto& rock) { return rock.has_value(); });
-    return **std::ranges::begin(speeds);
+    return (*std::ranges::begin(speeds)).value();
 }
 
 namespace tests {

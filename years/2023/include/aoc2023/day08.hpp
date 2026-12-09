@@ -25,7 +25,11 @@ struct Network {
     auto nodes = lines(input)
                | std::views::drop(1)
                | std::views::transform([](const std::string_view line) {
-                     return Node{line.substr(0, 3), line.substr(7, 3), line.substr(12, 3)};
+                     return Node{
+                         .name  = line.substr(0, 3),
+                         .left  = line.substr(7, 3),
+                         .right = line.substr(12, 3),
+                     };
                  })
                | std::ranges::to<std::vector>();
     std::ranges::sort(nodes, {}, &Node::name);

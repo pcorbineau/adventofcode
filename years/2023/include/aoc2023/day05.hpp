@@ -73,8 +73,12 @@ struct Almanac {
                 return;
             }
             mapped.push_back({.first = first + rule.shift, .last = last + rule.shift});
-            if (interval.first < first) { unmapped.push_back({interval.first, first}); }
-            if (last < interval.last) { unmapped.push_back({last, interval.last}); }
+            if (interval.first < first) {
+                unmapped.push_back({.first = interval.first, .last = first});
+            }
+            if (last < interval.last) {
+                unmapped.push_back({.first = last, .last = interval.last});
+            }
         });
         intervals = std::move(unmapped);
     });
@@ -101,7 +105,7 @@ struct Almanac {
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto almanac = parse_input(input);
     return lowest_location(almanac, almanac.seeds | std::views::transform([](const Result seed) {
-                                        return Interval{seed, seed + 1};
+                                        return Interval{.first = seed, .last = seed + 1};
                                     }) | std::ranges::to<std::vector>());
 }
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
@@ -109,7 +113,7 @@ struct Almanac {
     return lowest_location(
         almanac,
         almanac.seeds | std::views::chunk(2) | std::views::transform([](const auto& pair) {
-            return Interval{pair.front(), pair.front() + pair.back()};
+            return Interval{.first = pair.front(), .last = pair.front() + pair.back()};
         }) | std::ranges::to<std::vector>()
     );
 }

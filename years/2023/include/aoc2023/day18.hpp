@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <memory>
 #include <ranges>
 #include <string_view>
 
@@ -22,10 +23,15 @@ struct Dig {
 [[nodiscard]] constexpr auto hex_plan(const std::string_view line) -> Dig {
     const auto hex    = line.substr(line.find('#') + 1, 6);
     auto       length = Result{};
-    std::from_chars(hex.data(), std::next(hex.data(), 5), length, 16);
+    std::from_chars(
+        std::to_address(hex.begin()),
+        std::to_address(std::next(hex.begin(), 5)),
+        length,
+        16
+    );
     return {
         .direction = std::string_view{"RDLU"}.at(static_cast<usize>(hex.back() - '0')),
-        .length    = length
+        .length    = length,
     };
 }
 

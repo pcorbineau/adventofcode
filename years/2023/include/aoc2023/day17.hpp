@@ -13,6 +13,7 @@ namespace aoc::y2023::day17 {
 
 // Node = cell * 2 + axis of the next move (0 horizontal, 1 vertical), plus a
 // source node leading to both axes of the start
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto least_heat_loss(
     const std::string_view input,
     const isize            min_moves,

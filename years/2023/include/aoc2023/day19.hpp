@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <ranges>
 #include <string_view>
 #include <utility>
@@ -78,6 +79,7 @@ struct System {
 // Inclusive bounds of each category
 using Ratings = std::array<std::array<Result, 2>, 4>;
 
+// NOLINTBEGIN(misc-no-recursion)
 // Number of combinations within `ratings` accepted from workflow `name`
 [[nodiscard]] constexpr auto accepted(
     const System&          system,
@@ -91,21 +93,26 @@ using Ratings = std::array<std::array<Result, 2>, 4>;
                        }));
     }
     const auto& workflow = *std::ranges::lower_bound(system.workflows, name, {}, &Workflow::name);
-    return sum(workflow.rules | std::views::transform([&](const Rule& rule) {
-                   if (rule.comparison == 0) { return accepted(system, rule.target, ratings); }
-                   auto  matching = ratings;
-                   auto& bounds   = ratings.at(rule.category);
-                   auto& matched  = matching.at(rule.category);
-                   if (rule.comparison == '<') {
-                       matched.at(1) = std::min(matched.at(1), rule.value - 1);
-                       bounds.at(0)  = std::max(bounds.at(0), rule.value);
-                   } else {
-                       matched.at(0) = std::max(matched.at(0), rule.value + 1);
-                       bounds.at(1)  = std::min(bounds.at(1), rule.value);
-                   }
-                   return accepted(system, rule.target, matching);
-               }));
+    return std::ranges::fold_left(
+        workflow.rules | std::views::transform([&](const Rule& rule) {
+            if (rule.comparison == 0) { return accepted(system, rule.target, ratings); }
+            auto  matching = ratings;
+            auto& bounds   = ratings.at(rule.category);
+            auto& matched  = matching.at(rule.category);
+            if (rule.comparison == '<') {
+                matched.at(1) = std::min(matched.at(1), rule.value - 1);
+                bounds.at(0)  = std::max(bounds.at(0), rule.value);
+            } else {
+                matched.at(0) = std::max(matched.at(0), rule.value + 1);
+                bounds.at(1)  = std::min(bounds.at(1), rule.value);
+            }
+            return accepted(system, rule.target, matching);
+        }),
+        Result{0},
+        std::plus{}
+    );
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto system = parse_input(input);

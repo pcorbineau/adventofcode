@@ -9,6 +9,7 @@
 
 namespace aoc::y2023::day09 {
 
+// NOLINTBEGIN(misc-no-recursion)
 // Next value of `sequence`, from its successive differences
 [[nodiscard]] constexpr auto extrapolate(const std::vector<Result>& sequence) -> Result {
     if (std::ranges::all_of(sequence, [](const Result value) { return value == 0; })) { return 0; }
@@ -21,6 +22,7 @@ namespace aoc::y2023::day09 {
                | std::ranges::to<std::vector>()
          );
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto solve(
     const std::string_view input,

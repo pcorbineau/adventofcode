@@ -14,6 +14,7 @@ struct Cut {
 
 // Minimum cut between `source` and `sink` of an undirected graph with unit
 // capacities (Edmonds-Karp), giving up after `limit` augmenting paths
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto min_cut(
     const std::vector<std::vector<usize>>& adjacency,
     const usize                            source,

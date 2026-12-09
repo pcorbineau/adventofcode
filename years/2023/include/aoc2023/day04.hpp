@@ -28,7 +28,8 @@ namespace aoc::y2023::day04 {
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return sum(matches(input) | std::views::transform([](const isize count) {
-                   return count == 0 ? Result{0} : Result{1} << (count - 1);
+                   return count == 0 ? Result{0}
+                                     : static_cast<Result>(u64{1} << static_cast<u64>(count - 1));
                }));
 }
 

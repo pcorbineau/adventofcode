@@ -142,6 +142,7 @@ inline constexpr auto dead_end = Result{-1};
     );
     const auto exit_length
         = std::ranges::find(graph.edges.at(exit_node), graph.end, &Edge::to)->length;
+    // NOLINTBEGIN(misc-no-recursion, bugprone-easily-swappable-parameters)
     const auto search = [&](this const auto& self, const usize node, const u64 visited) -> Result {
         if (node == exit_node) { return exit_length; }
         return std::ranges::fold_left(
@@ -155,6 +156,7 @@ inline constexpr auto dead_end = Result{-1};
             }
         );
     };
+    // NOLINTEND(misc-no-recursion, bugprone-easily-swappable-parameters)
     return search(graph.start, u64{1} << graph.start);
 }
 

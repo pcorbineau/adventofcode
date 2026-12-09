@@ -59,11 +59,11 @@ inline constexpr auto steps = std::to_array<Point<isize>>(
     const auto half      = grid.width / 2;
     const auto n         = (26'501'365 - half) / grid.width;
     const auto count     = [&](const i32 parity, const bool corners_only) {
-        return Result{std::ranges::count_if(distances, [&](const i32 distance) {
+        return static_cast<Result>(std::ranges::count_if(distances, [&](const i32 distance) {
             return distance != unreached
                and distance % 2 == parity
                and (not corners_only or distance > half);
-        })};
+        }));
     };
     return ((n + 1) * (n + 1) * count(1, false))
          + (n * n * count(0, false))

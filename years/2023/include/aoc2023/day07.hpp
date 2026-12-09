@@ -33,7 +33,7 @@ struct Hand {
 
     auto hand = Hand{
         .strength = {(3 * counts.at(0)) + counts.at(1)},
-        .bid      = parse_integer<Result>(line.substr(6))
+        .bid      = parse_integer<Result>(line.substr(6)),
     };
     std::ranges::transform(cards, std::next(hand.strength.begin()), [&](const char card) {
         return static_cast<Result>(index_of(jokers ? order : plain, card));

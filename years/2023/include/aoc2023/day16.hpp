@@ -57,7 +57,9 @@ struct Beam {
                 seen.at(cell) |= bit;
                 std::ranges::for_each(
                     outgoing(grid.at(beam.position), beam.direction),
-                    [&](const Direction next) { beams.push_back({beam.position + next, next}); }
+                    [&](const Direction next) {
+                        beams.push_back({.position = beam.position + next, .direction = next});
+                    }
                 );
             }
         }
@@ -82,20 +84,26 @@ struct Beam {
                                     return energized(grid, beam);
                                 }));
     };
-    return std::max(
-        {best(rows | std::views::transform([](const isize y) {
-                  return Beam{{.x = 0, .y = y}, {.x = 1, .y = 0}};
-              })),
-         best(rows | std::views::transform([&](const isize y) {
-                  return Beam{{.x = grid.width - 1, .y = y}, {.x = -1, .y = 0}};
-              })),
-         best(cols | std::views::transform([](const isize x) {
-                  return Beam{{.x = x, .y = 0}, {.x = 0, .y = 1}};
-              })),
-         best(cols | std::views::transform([&](const isize x) {
-                  return Beam{{.x = x, .y = grid.height - 1}, {.x = 0, .y = -1}};
-              }))}
-    );
+    return std::max({
+        best(rows | std::views::transform([](const isize y) {
+                 return Beam{.position = {.x = 0, .y = y}, .direction = {.x = 1, .y = 0}};
+             })),
+        best(rows | std::views::transform([&](const isize y) {
+                 return Beam{
+                     .position  = {.x = grid.width - 1, .y = y},
+                     .direction = {.x = -1, .y = 0}
+                 };
+             })),
+        best(cols | std::views::transform([](const isize x) {
+                 return Beam{.position = {.x = x, .y = 0}, .direction = {.x = 0, .y = 1}};
+             })),
+        best(cols | std::views::transform([&](const isize x) {
+                 return Beam{
+                     .position  = {.x = x, .y = grid.height - 1},
+                     .direction = {.x = 0, .y = -1}
+                 };
+             })),
+    });
 }
 
 namespace tests {
