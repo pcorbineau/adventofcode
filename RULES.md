@@ -12,6 +12,7 @@
 
 - Every runtime `CHECK` has a `static_assert` twin, unless it exceeds the default constexpr limits (then add a one-line comment saying so).
 - Never raise constexpr limits in CMake.
+- No single test case may take more than 0.5 s (Debug build): optimise the algorithm under test instead.
 - Examples and expected answers live in the day's `tests` namespace.
 
 ## Style
