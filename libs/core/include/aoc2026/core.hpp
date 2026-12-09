@@ -68,6 +68,13 @@ template <typename T = Result>
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
 }
 
+// Calls `step` until it returns true: the generic replacement for raw loops
+// whose number of iterations is only known while running.
+template <std::invocable F>
+constexpr auto repeat_until(F step) -> void {
+    while (!std::invoke(step)) {}
+}
+
 template <typename T = Result>
 [[nodiscard]] constexpr auto product(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{1}, std::multiplies{});

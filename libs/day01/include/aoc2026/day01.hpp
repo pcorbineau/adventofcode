@@ -31,11 +31,13 @@ namespace aoc2026::day01 {
     // keep only the 3 most frequent values
     constexpr isize MAX_COUNT_SORTED = 3;
 
+    // fewer distinct values than MAX_COUNT_SORTED must not sort past the end
+    const auto top   = std::min(MAX_COUNT_SORTED, std::ranges::ssize(counts));
     const auto begin = std::ranges::begin(counts);
     const auto end   = std::ranges::end(counts);
     std::ranges::partial_sort(
         begin,
-        begin + MAX_COUNT_SORTED,
+        begin + top,
         end,
         std::forward<decltype(comparator)>(comparator),
         &std::pair<Result, usize>::second

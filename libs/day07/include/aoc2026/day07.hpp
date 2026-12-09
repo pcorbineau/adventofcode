@@ -124,14 +124,15 @@ struct Equation {
         const f64       factor,
         const Equation& other
     ) {
-        for (const auto& [var, coef] : other.terms) {
-            const auto it = std::ranges::find(terms, var, &std::pair<usize, f64>::first);
+        std::ranges::for_each(other.terms, [this, factor](const auto& term) {
+            const auto& [var, coef] = term;
+            const auto it           = std::ranges::find(terms, var, &std::pair<usize, f64>::first);
             if (it == terms.end()) {
                 terms.emplace_back(var, -(factor * coef));
             } else {
                 it->second -= factor * coef;
             }
-        }
+        });
         std::erase_if(terms, [](const auto& term) { return is_zero(term.second); });
         constant = {
             .x = constant.x - (factor * other.constant.x),
@@ -140,7 +141,7 @@ struct Equation {
     }
 
     constexpr void divide(const f64 divisor) noexcept {
-        for (auto& term : terms) { term.second /= divisor; }
+        std::ranges::for_each(terms, [divisor](auto& term) { term.second /= divisor; });
         constant = {.x = constant.x / divisor, .y = constant.y / divisor};
     }
 };
@@ -196,14 +197,14 @@ struct EquationSystem {
 // Gauss-Jordan elimination, keeping every pivot equation fully reduced.
 [[nodiscard]] constexpr auto eliminate(std::vector<Equation> equations) -> std::vector<Pivot> {
     std::vector<Pivot> pivots;
-    for (auto& equation : equations) {
-        for (const auto& pivot : pivots) {
+    std::ranges::for_each(equations, [&pivots](Equation& equation) {
+        std::ranges::for_each(pivots, [&equation](const Pivot& pivot) {
             const auto factor = equation.coefficient(pivot.var);
             if (!is_zero(factor)) { equation.subtract(factor, pivot.equation); }
-        }
+        });
         // Nothing left: a duplicate definition that adds no information. The input is assumed
         // consistent, so a contradicting one (0 = non-zero constant) is ignored too.
-        if (equation.terms.empty()) { continue; }
+        if (equation.terms.empty()) { return; }
 
         // Partial pivoting on the largest coefficient keeps rounding errors small.
         const auto [var, coef]
@@ -211,12 +212,12 @@ struct EquationSystem {
                   return term.second < 0.0 ? -term.second : term.second;
               });
         equation.divide(coef);
-        for (auto& pivot : pivots) {
+        std::ranges::for_each(pivots, [&equation, var](Pivot& pivot) {
             const auto factor = pivot.equation.coefficient(var);
             if (!is_zero(factor)) { pivot.equation.subtract(factor, equation); }
-        }
+        });
         pivots.push_back({.var = var, .equation = std::move(equation)});
-    }
+    });
     return pivots;
 }
 
@@ -228,7 +229,9 @@ struct EquationSystem {
     const InstructionList& instructions
 ) -> Point<i32> {
     EquationSystem system;
-    for (const auto& instruction : instructions) { system.add(instruction); }
+    std::ranges::for_each(instructions, [&system](const Instruction& instruction) {
+        system.add(instruction);
+    });
 
     const auto it = std::ranges::find(system.names, id);
     if (it == system.names.end()) { return {}; }
@@ -272,6 +275,13 @@ inline constexpr auto line_6 = "SHOVEL is between F and C";
 inline constexpr auto line_8 = "D is between E and B";
 
 inline constexpr auto expected_result_p1 = Point<i32>{.x = 10185, .y = 13797};
+
+// C is at (0.5, -1.5), so D is at (1.5, -0.5) and rounds away from zero
+inline constexpr auto input_half_integer = R"(A is at 0,0
+B is at 1,-3
+C is between A and B
+D is +1,+1 from C
+)";
 
 // X is only ever referenced, never defined: X = 2 * M - A
 inline constexpr auto input_p2 = R"(A is at 10,20

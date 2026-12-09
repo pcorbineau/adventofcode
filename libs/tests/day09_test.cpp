@@ -5,6 +5,9 @@
 using namespace aoc2026;
 using namespace aoc2026::day09;
 
+static_assert(parse_input(tests::input_1).width == 6);
+static_assert(parse_input(tests::input_1).height == 6);
+static_assert(to_string(parse_input(tests::input_1)) == tests::input_1);
 static_assert(to_string(parse_input(tests::input_3)) == tests::input_3);
 static_assert(to_string(deduced(parse_input(tests::input_1))) == tests::deduced_1);
 static_assert(to_string(deduced(parse_input(tests::input_2))) == tests::deduced_2);
@@ -60,6 +63,7 @@ TEST_CASE("day09 : part2", "[day09]") {
     CHECK(part2(tests::input_2) == tests::expected_result_p2_2);
     CHECK(part2(tests::input_3) == tests::expected_result_p2_3);
 }
+// The puzzle input exceeds the default constexpr evaluation limits: runtime only.
 TEST_CASE("day09 : puzzle input", "[day09][input]") {
     CHECK(part1(inputs::day09) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day09) == tests::puzzle_expected_p2);

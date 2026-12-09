@@ -16,12 +16,12 @@ struct Password {
     usize            length;
 };
 // Returns the value part of a "Key: value" line.
-constexpr auto parse_line(std::string_view line) -> std::string_view {
+[[nodiscard]] constexpr auto parse_line(std::string_view line) -> std::string_view {
     const auto colon = line.find(':');
     return strip(colon == std::string_view::npos ? line : line.substr(colon + 1));
 }
 
-constexpr auto parse_input(std::string_view input) -> Password {
+[[nodiscard]] constexpr auto parse_input(std::string_view input) -> Password {
     auto       rows  = lines(input);
     auto       it    = std::ranges::begin(rows);
     const auto seed  = parse_line(*it++);
@@ -77,7 +77,7 @@ class LazyOutput {
     std::string_view seed_;
 };
 
-constexpr auto fast_algorithm(const Password& password) -> std::string {
+[[nodiscard]] constexpr auto fast_algorithm(const Password& password) -> std::string {
     const LazyOutput output{password.seed};
     const auto       first = password.start - 1;
     return std::views::iota(first, first + password.length)
@@ -85,11 +85,11 @@ constexpr auto fast_algorithm(const Password& password) -> std::string {
          | std::ranges::to<std::string>();
 }
 
-constexpr auto part1(std::string_view input) -> std::string {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> std::string {
     const auto password = parse_input(input);
     return fast_algorithm(password);
 }
-constexpr auto part2(std::string_view input) -> std::string {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> std::string {
     auto password   = parse_input(input);
     password.start += 100'000'000'000'000;
     return fast_algorithm(password);
@@ -103,7 +103,6 @@ Password length: 8
 inline constexpr auto expected_result_p1 = "dceacbed";
 inline constexpr auto expected_result_p2 = "edebcaac";
 
-// Uncomment once the puzzle answers are known
 inline constexpr auto puzzle_expected_p1 = "vgqwghpqwmbhpqvq";
 inline constexpr auto puzzle_expected_p2 = "mbqpqvgmbhpwqvgm";
 

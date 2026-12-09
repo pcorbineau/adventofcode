@@ -14,6 +14,117 @@ static_assert(round_to_i32(2.5) == 3);
 static_assert(round_to_i32(-2.5) == -3);
 static_assert(round_to_i32(-0.4) == 0);
 
+static_assert(
+    parse_line(tests::line_1)
+    == Instruction{
+        .id       = "A",
+        .location = ExactLocation{
+                                  .location = Point<i32>{
+                .x = 10606,
+                .y = 13707,
+            }, },
+}
+);
+static_assert(
+    parse_line(tests::line_2)
+    == Instruction{
+        .id       = "B",
+        .location = OffsetLocation{
+                                   .reference_id = "A",
+                                   .offset       = Point<i32>{
+                      .x = 17,
+                      .y = -161,
+            }, },
+}
+);
+static_assert(
+    parse_line(tests::line_6)
+    == Instruction{
+        .id       = "SHOVEL",
+        .location = BetweenLocation{
+                                    .id1 = "F",
+                                    .id2 = "C",
+                                    },
+}
+);
+static_assert(
+    parse_line(tests::line_8)
+    == Instruction{
+        .id       = "D",
+        .location = BetweenLocation{
+                                    .id1 = "E",
+                                    .id2 = "B",
+                                    },
+}
+);
+static_assert(
+    parse_line("G is +0,-0 from H")
+    == Instruction{
+        .id       = "G",
+        .location = OffsetLocation{
+                                   .reference_id = "H",
+                                   .offset       = Point<i32>{
+                      .x = 0,
+                      .y = 0,
+            }, },
+}
+);
+static_assert(
+    parse_line("A is at 1,2\r")
+    == Instruction{
+        .id       = "A",
+        .location = ExactLocation{
+                                  .location = Point<i32>{
+                .x = 1,
+                .y = 2,
+            }, },
+}
+);
+static_assert(parse_line("not an instruction") == Instruction{});
+static_assert(parse_line("A is somewhere") == Instruction{});
+
+static_assert(
+    solve(
+        "SHOVEL",
+        parse_instructions(tests::input)
+    )
+    == tests::expected_result_p1
+);
+static_assert(
+    solve(
+        "B",
+        parse_instructions(tests::input)
+    )
+    == Point<i32>{
+        .x = 10623,
+        .y = 13546,
+    }
+);
+static_assert(
+    solve(
+        "G",
+        parse_instructions(tests::input)
+    )
+    == Point<i32>{}
+);
+static_assert(
+    solve(
+        "UNKNOWN",
+        parse_instructions(tests::input)
+    )
+    == Point<i32>{}
+);
+static_assert(
+    solve(
+        "D",
+        parse_instructions(tests::input_half_integer)
+    )
+    == Point<i32>{
+        .x = 2,
+        .y = -1,
+    }
+);
+
 TEST_CASE("day07 : parse_line", "[day07]") {
     CHECK(
         parse_line(tests::line_1)
@@ -78,12 +189,7 @@ TEST_CASE("day07 : parse_line edge cases", "[day07]") {
 }
 
 TEST_CASE("day07 : half-integer midpoints", "[day07]") {
-    // C is at (0.5, -1.5), so D is at (1.5, -0.5) and rounds away from zero
-    const auto instructions = parse_instructions(R"(A is at 0,0
-B is at 1,-3
-C is between A and B
-D is +1,+1 from C
-)");
+    const auto instructions = parse_instructions(tests::input_half_integer);
     CHECK(solve("D", instructions) == Point<i32>{.x = 2, .y = -1});
 }
 
@@ -91,6 +197,7 @@ TEST_CASE("day07 : part2", "[day07]") {
     CHECK(part2(tests::input_p2) == tests::expected_result_p2);
 }
 
+// The puzzle input exceeds the default constexpr evaluation limits: runtime only.
 TEST_CASE("day07 : puzzle input", "[day07][input]") {
     CHECK(part1(inputs::day07) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day07) == tests::puzzle_expected_p2);

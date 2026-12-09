@@ -58,11 +58,14 @@ struct GridGraph {
 
 [[nodiscard]] constexpr auto build_grid_graph(const std::vector<WireList>& wire_lists)
     -> GridGraph {
-    auto graph = GridGraph{};
-    for (const auto& [light, neighbors] : wire_lists) {
-        graph.lights.push_back(light);
-        graph.lights.insert(graph.lights.end(), neighbors.begin(), neighbors.end());
-    }
+    auto graph = GridGraph{
+        .neighbors_by_light = {},
+        .lights             = wire_lists
+                | std::views::transform(&WireList::neighbors)
+                | std::views::join
+                | std::ranges::to<std::vector>(),
+    };
+    graph.lights.append_range(wire_lists | std::views::transform(&WireList::light));
     std::ranges::sort(graph.lights);
     const auto duplicates = std::ranges::unique(graph.lights);
     graph.lights.erase(duplicates.begin(), duplicates.end());
