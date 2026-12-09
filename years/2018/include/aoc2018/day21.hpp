@@ -1,0 +1,67 @@
+#pragma once
+#include <aoc/core.hpp>
+#include <aoc/integers.hpp>
+#include <aoc2018/inputs/day21.hpp>
+
+#include <ranges>
+#include <string_view>
+#include <vector>
+
+namespace aoc::y2018::day21 {
+
+// The puzzle programs hash register values until one equals register 0. Decompiled, with the
+// seed of instruction 7 and the multiplier of instruction 11, the halting values are:
+struct Hasher {
+    u64 seed;
+    u64 multiplier;
+    u64 value = 0;
+
+    // Next value compared to register 0
+    constexpr auto next() -> u64 {
+        auto bytes = value | 0x10000U;
+        value      = seed;
+        repeat_until([&] {
+            value = (((value + (bytes & 0xFFU)) & 0xFFFFFFU) * multiplier) & 0xFFFFFFU;
+            if (bytes < 0x100U) { return true; }
+            bytes >>= 8U;
+            return false;
+        });
+        return value;
+    }
+};
+
+[[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Hasher {
+    const auto program = lines(input) | std::views::drop(1) | std::ranges::to<std::vector>();
+    return {
+        .seed       = integers<u64>(program.at(7)).front(),
+        .multiplier = integers<u64>(program.at(11)).at(1),
+    };
+}
+
+// Register 0 halting the program the soonest
+[[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
+    auto hasher = parse_input(input);
+    return static_cast<Result>(hasher.next());
+}
+
+// Register 0 halting the program the latest: the last value before they cycle
+[[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
+    auto hasher = parse_input(input);
+    auto seen   = std::vector<bool>(0x1000000U);
+    auto last   = u64{0};
+    repeat_until([&] {
+        const auto value = hasher.next();
+        if (seen[value]) { return true; }
+        seen[value] = true;
+        last        = value;
+        return false;
+    });
+    return static_cast<Result>(last);
+}
+
+namespace tests {
+inline constexpr auto puzzle_expected_p1 = Result{12213578};
+inline constexpr auto puzzle_expected_p2 = Result{5310683};
+} // namespace tests
+
+} // namespace aoc::y2018::day21
