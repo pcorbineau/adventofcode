@@ -2,9 +2,9 @@
 
 ## Code
 
-- No raw loops (`for`, `while`) in days: use `std::ranges` / `std::views`. Loops are only allowed inside generic algorithms of `libs/core` (e.g. `repeat_until`, `bfs_distances`).
+- No raw loops (`for`, `while`) in days: use `std::ranges` / `std::views`. Loops are only allowed inside generic algorithms of the year's core headers (e.g. `repeat_until`, `bfs_distances`).
 - Everything is `constexpr`, header-only, with `[[nodiscard]]` and trailing return types.
-- Reusable helpers go to `libs/core`; never remove its type aliases (`types.hpp`).
+- Reusable helpers go to the year's core headers (`years/<year>/include/aoc<year>/`, every file not named `dayNN.hpp`); never remove the type aliases (`types.hpp`).
 - No unused code: functions, structs, members, constants.
 - Logical operators are spelled `and`, `or`, `not`.
 

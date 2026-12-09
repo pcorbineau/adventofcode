@@ -21,8 +21,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/download_inputs.cmake)
 set(_AOC_INPUT_TEMPLATE "${CMAKE_CURRENT_LIST_DIR}/templates/input.hpp.in")
 set(_AOC_INPUT_MISSING_TEMPLATE "${CMAKE_CURRENT_LIST_DIR}/templates/input_missing.hpp.in")
 
-# Writes <output> exposing the content of <input> as aoc2025::inputs::<name>
-function(aoc_generate_input_header input output name)
+# Writes <output> exposing the content of <input> as aoc<year>::inputs::<name>
+function(aoc_generate_input_header input output year name)
     file(READ "${input}" hex HEX)
     file(SIZE "${input}" size)
 
@@ -53,13 +53,14 @@ function(aoc_generate_input_header input output name)
 
     set(INPUT "${input}")
     set(NAME "${name}")
+    set(YEAR "${year}")
     # configure_file only rewrites the header when its content changes
     configure_file("${_AOC_INPUT_TEMPLATE}" "${output}" @ONLY)
 endfunction()
 
 function(aoc_add_input_headers target year)
-    set(gen_root "${CMAKE_CURRENT_BINARY_DIR}/generated")
-    set(gen_dir "${gen_root}/aoc2025/inputs")
+    set(gen_root "${CMAKE_BINARY_DIR}/generated")
+    set(gen_dir "${gen_root}/aoc${year}/inputs")
     file(MAKE_DIRECTORY "${gen_dir}")
     target_include_directories(${target} INTERFACE "${gen_root}")
 
@@ -77,9 +78,10 @@ function(aoc_add_input_headers target year)
             )
             set(INPUT "${input_file}")
             set(NAME "day${day_padded}")
+            set(YEAR "${year}")
             configure_file("${_AOC_INPUT_MISSING_TEMPLATE}" "${header}" @ONLY)
         else()
-            aoc_generate_input_header("${input_file}" "${header}" "day${day_padded}")
+            aoc_generate_input_header("${input_file}" "${header}" ${year} "day${day_padded}")
             set_property(
                 DIRECTORY
                 APPEND

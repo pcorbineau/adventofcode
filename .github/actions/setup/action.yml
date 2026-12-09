@@ -75,7 +75,7 @@ runs:
     - uses: actions/cache@v6
       with:
         path: build/Debug/inputs
-        key: aoc-inputs-${{ hashFiles('libs/day*/CMakeLists.txt') }}
+        key: aoc-inputs-${{ hashFiles('years/*/tests/day*_test.cpp') }}
         restore-keys: aoc-inputs-
 
     - name: Export build settings

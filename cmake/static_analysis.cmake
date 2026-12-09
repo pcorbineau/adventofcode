@@ -13,7 +13,7 @@ if(CLANG_TIDY_EXE AND RUN_CLANG_TIDY_EXE)
         -clang-tidy-binary=${CLANG_TIDY_EXE}
         -p=${PROJECT_BINARY_DIR}
         -quiet
-        "${PROJECT_SOURCE_DIR}/(app|libs)/"
+        "${PROJECT_SOURCE_DIR}/(app|years)/"
     )
 else()
     message(STATUS "clang-tidy/run-clang-tidy not found: clang-tidy analysis disabled")

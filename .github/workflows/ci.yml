@@ -39,10 +39,10 @@ jobs:
 
       # Same file sets as cmake/format.cmake (format-check needs Conan to configure)
       - name: clang-format
-        run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'libs/*.cpp' 'libs/*.hpp')
+        run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'years/*.cpp' 'years/*.hpp')
 
       - name: gersemi
-        run: gersemi --check CMakeLists.txt app/CMakeLists.txt libs/CMakeLists.txt libs/*/CMakeLists.txt cmake/*.cmake
+        run: gersemi --check CMakeLists.txt app/CMakeLists.txt cmake/*.cmake
 
       - name: ruff
         run: ruff format --check scripts
@@ -96,3 +96,26 @@ jobs:
       - name: Static analysis
         run: cmake --build --preset conan-debug --target static-analysis
 
+
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+        with:
+          aoc-session: ${{ secrets.AOC_SESSION }}
+          ccache-key: test
+
+      - name: Configure
+        run: cmake --preset conan-debug
+
+      - name: Build
+        run: cmake --build --preset conan-debug --parallel
+
+      - name: Test
+        run: ctest --preset conan-debug --output-on-failure --parallel 4
+
+      - name: Run
+        run: ./build/Debug/app/aoc

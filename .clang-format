@@ -166,8 +166,8 @@ IncludeCategories:
   # local "..."
   - Regex: '^"'
     Priority: 1
-  # project <aoc2025/...>
-  - Regex: '^<aoc2025/'
+  # project <aocYYYY/...>
+  - Regex: '^<aoc[0-9]{4}/'
     Priority: 2
   # third-party <x/...>
   - Regex: '^<.*/'

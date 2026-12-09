@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Scaffold a new Advent of Code day.
 
-Usage: python3 scripts/new_day.py <day>
+Usage: python3 scripts/new_day.py <year> <day>
+
+A new year gets a copy of the core headers (every non-day header) of the latest
+existing year, with the namespace renamed.
 """
 
 import argparse
@@ -10,13 +13,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-YEAR = 2025
-
+YEARS = ROOT / "years"
 TEMPLATES = ROOT / "scripts" / "templates"
+DAY_HEADER = re.compile(r"^day\d\d\.hpp$")
 
 
-def render(template: str, name: str) -> str:
-    return (TEMPLATES / template).read_text().replace("{{name}}", name)
+def render(template: str, year: int, name: str) -> str:
+    text = (TEMPLATES / template).read_text()
+    return text.replace("{{year}}", str(year)).replace("{{name}}", name)
 
 
 def write_new(path: Path, content: str) -> None:
@@ -28,91 +32,43 @@ def write_new(path: Path, content: str) -> None:
     print(f"create {path.relative_to(ROOT)}")
 
 
-def insert_after_last(path: Path, pattern: str, line: str) -> None:
-    """Insert `line` after the last line matching `pattern`, unless already present."""
-    lines = path.read_text().splitlines(keepends=True)
-    if any(l.rstrip("\n") == line for l in lines):
-        print(f"skip   {path.relative_to(ROOT)} ({line.strip()!r} already present)")
-        return
-    regex = re.compile(pattern)
-    idx = max((i for i, l in enumerate(lines) if regex.search(l)), default=None)
-    if idx is None:
-        sys.exit(f"error: no line matching {pattern!r} in {path}")
-    lines.insert(idx + 1, line + "\n")
-    path.write_text("".join(lines))
-    print(f"update {path.relative_to(ROOT)} (+ {line.strip()!r})")
+def include_dir(year: int) -> Path:
+    return YEARS / str(year) / "include" / f"aoc{year}"
 
 
-def append_to_cmake_list(path: Path, pattern: str, item: str) -> None:
-    """Add `item` after the last list token matching `pattern`.
-
-    Works whether the CMake list is one item per line or inlined.
-    """
-    text = path.read_text()
-    matches = list(re.finditer(pattern, text))
-    if any(m.group(0) == item for m in matches):
-        print(f"skip   {path.relative_to(ROOT)} ({item!r} already present)")
-        return
-    if not matches:
-        sys.exit(f"error: no token matching {pattern!r} in {path}")
-    m = matches[-1]
-    line_start = text.rfind("\n", 0, m.start()) + 1
-    line_end = text.find("\n", m.end())
-    line_end = len(text) if line_end == -1 else line_end
-    prefix = text[line_start : m.start()]
-    if not prefix.strip() and not text[m.end() : line_end].strip():
-        insertion = f"\n{prefix}{item}"  # one item per line
-    else:
-        insertion = f" {item}"  # inlined list
-    path.write_text(text[: m.end()] + insertion + text[m.end() :])
-    print(f"update {path.relative_to(ROOT)} (+ {item!r})")
+def copy_core(year: int) -> None:
+    sources = sorted(int(p.name) for p in YEARS.glob("[0-9][0-9][0-9][0-9]") if p.name != str(year))
+    if not sources:
+        sys.exit("error: no existing year to copy the core headers from")
+    source = sources[-1]
+    for header in sorted(include_dir(source).glob("*.hpp")):
+        if DAY_HEADER.match(header.name):
+            continue
+        text = header.read_text().replace(f"aoc{source}", f"aoc{year}")
+        write_new(include_dir(year) / header.name, text)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("year", type=int)
     parser.add_argument("day", type=int)
-    day = parser.parse_args().day
-    if not 1 <= day <= 25:
+    args = parser.parse_args()
+    if args.year < 2015:
+        sys.exit("error: Advent of Code started in 2015")
+    if not 1 <= args.day <= 25:
         sys.exit("error: day must be between 1 and 25")
 
-    name = f"day{day:02}"
-    libs = ROOT / "libs"
+    year, name = args.year, f"day{args.day:02}"
+    if not include_dir(year).is_dir():
+        copy_core(year)
 
-    # 1. Library
-    write_new(libs / name / "CMakeLists.txt", render("CMakeLists.txt.in", name))
+    write_new(include_dir(year) / f"{name}.hpp", render("day.hpp.in", year, name))
     write_new(
-        libs / name / "include" / "aoc2025" / f"{name}.hpp",
-        render("day.hpp.in", name),
+        YEARS / str(year) / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", year, name)
     )
-
-    # 2. Register in libs/
-    insert_after_last(
-        libs / "CMakeLists.txt",
-        r"^add_subdirectory\(day\d+\)",
-        f"add_subdirectory({name})",
-    )
-    append_to_cmake_list(libs / "CMakeLists.txt", r"(?<=\s)day\d+\b", name)
-    insert_after_last(
-        libs / "include" / "aoc2025" / "days.hpp",
-        r"^#include <aoc2025/day\d+\.hpp>",
-        f"#include <aoc2025/{name}.hpp>",
-    )
-
-    # 3. Tests
-    write_new(libs / "tests" / f"{name}_test.cpp", render("day_test.cpp.in", name))
-    tests_cmake = libs / "tests" / "CMakeLists.txt"
-    append_to_cmake_list(
-        tests_cmake,
-        r"\$\{CMAKE_CURRENT_SOURCE_DIR\}/day\d+_test\.cpp",
-        f"${{CMAKE_CURRENT_SOURCE_DIR}}/{name}_test.cpp",
-    )
-    append_to_cmake_list(tests_cmake, r"(?<=\s)day\d+\b(?!_)", name)
-
-    # 4. App
-    insert_after_last(ROOT / "app" / "main.cpp", r"^AOC_DAY\(", f"AOC_DAY({day}, {name})")
 
     print(
-        f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}.\n"
+        f"\nDone. Re-run `cmake --preset <preset-name>` to register the day and download its input.\n"
         f"Once solved, uncomment the puzzle input checks in {name}.hpp and {name}_test.cpp."
     )
 
