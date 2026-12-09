@@ -36,12 +36,13 @@ struct Hailstone {
 }
 
 // Hailstones whose future xy paths cross inside [low, high]^2
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto crossings(
     const std::string_view input,
     const Result           low,
     const Result           high
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     const auto stones = parse_input(input);
     const auto cross  = [&](const Hailstone& a, const Hailstone& b) {
         auto det = (a.velocity.at(0) * b.velocity.at(1)) - (a.velocity.at(1) * b.velocity.at(0));
@@ -149,7 +150,7 @@ inline constexpr auto max_speed = Result{1000};
               return throw_with(stones, std::get<0>(speed), std::get<1>(speed));
           })
         | std::views::filter([](const auto& rock) { return rock.has_value(); });
-    return (*std::ranges::begin(speeds)).value();
+    return (*std::ranges::begin(speeds)).value_or(0);
 }
 
 namespace tests {

@@ -14,13 +14,14 @@ struct Cut {
 
 // Minimum cut between `source` and `sink` of an undirected graph with unit
 // capacities (Edmonds-Karp), giving up after `limit` augmenting paths
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto min_cut(
     const std::vector<std::vector<usize>>& adjacency,
     const usize                            source,
     const usize                            sink,
     const usize                            limit
 ) -> Cut {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     const auto node_count = adjacency.size();
     // flows[node][k]: flow along the k-th edge of `node`, in -1..1
     auto       flows      = std::vector<std::vector<i8>>(node_count);

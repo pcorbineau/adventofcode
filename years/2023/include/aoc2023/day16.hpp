@@ -91,7 +91,7 @@ struct Beam {
         best(rows | std::views::transform([&](const isize y) {
                  return Beam{
                      .position  = {.x = grid.width - 1, .y = y},
-                     .direction = {.x = -1, .y = 0}
+                     .direction = {.x = -1, .y = 0},
                  };
              })),
         best(cols | std::views::transform([](const isize x) {
@@ -100,7 +100,7 @@ struct Beam {
         best(cols | std::views::transform([&](const isize x) {
                  return Beam{
                      .position  = {.x = x, .y = grid.height - 1},
-                     .direction = {.x = 0, .y = -1}
+                     .direction = {.x = 0, .y = -1},
                  };
              })),
     });

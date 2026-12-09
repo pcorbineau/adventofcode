@@ -13,12 +13,13 @@ namespace aoc::y2023::day17 {
 
 // Node = cell * 2 + axis of the next move (0 horizontal, 1 vertical), plus a
 // source node leading to both axes of the start
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto least_heat_loss(
     const std::string_view input,
     const isize            min_moves,
     const isize            max_moves
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     const auto grid   = parse_grid(input);
     const auto cells  = static_cast<usize>(grid.width * grid.height);
     const auto source = 2 * cells;
