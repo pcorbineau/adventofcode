@@ -27,11 +27,13 @@ inline constexpr auto nat       = i64{255};
                      return node;
                  })
                | std::ranges::to<std::vector>();
-    auto queues  = std::vector<std::vector<i64>>(computers);
-    auto outputs = std::vector<std::vector<i64>>(computers);
-    auto packet  = std::optional<std::pair<i64, i64>>{}; // held by the NAT
-    auto last_y  = std::optional<i64>{};
-    auto result  = std::optional<Result>{};
+    auto queues     = std::vector<std::vector<i64>>(computers);
+    auto outputs    = std::vector<std::vector<i64>>(computers);
+    auto packet     = std::pair<i64, i64>{}; // held by the NAT once `has_packet`
+    auto has_packet = false;
+    auto last_y     = std::optional<i64>{};
+    auto result     = Result{0};
+    auto found      = false;
     repeat_until([&] {
         auto idle = true;
         std::ranges::for_each(std::views::iota(usize{0}, computers), [&](const usize address) {
@@ -51,8 +53,12 @@ inline constexpr auto nat       = i64{255};
                 if (sent.size() < 3) { return false; }
                 idle = false;
                 if (sent.front() == nat) {
-                    if (not restart and not result) { result = sent.back(); }
-                    packet = std::pair{sent.at(1), sent.back()};
+                    if (not restart and not found) {
+                        result = sent.back();
+                        found  = true;
+                    }
+                    packet     = {sent.at(1), sent.back()};
+                    has_packet = true;
                 } else {
                     auto& target = queues.at(static_cast<usize>(sent.front()));
                     target.insert(target.end(), sent.begin() + 1, sent.end());
@@ -61,14 +67,17 @@ inline constexpr auto nat       = i64{255};
                 return false;
             });
         });
-        if (restart and idle and packet) {
-            if (last_y == packet->second) { result = packet->second; }
-            last_y         = packet->second;
-            queues.front() = {packet->first, packet->second};
+        if (restart and idle and has_packet) {
+            if (last_y == packet.second) {
+                result = packet.second;
+                found  = true;
+            }
+            last_y         = packet.second;
+            queues.front() = {packet.first, packet.second};
         }
-        return result.has_value();
+        return found;
     });
-    return result.value_or(0);
+    return result;
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

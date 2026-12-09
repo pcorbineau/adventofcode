@@ -44,11 +44,6 @@ inline constexpr auto word_order = std::to_array<u8>({
 });
 // clang-format on
 
-// Hot in brute-force searches: optimised even in Debug builds, where raw pointers and shifts
-// leave no call in the loop
-#if defined(__GNUC__) and not defined(__clang__)
-[[gnu::optimize("O2")]]
-#endif
 constexpr auto compress(
     State&       state,
     const Block& m
@@ -91,9 +86,6 @@ constexpr auto compress(
 } // namespace md5_detail
 
 // MD5 of a message of any length
-#if defined(__GNUC__) and not defined(__clang__)
-[[gnu::optimize("O2")]]
-#endif
 [[nodiscard]] constexpr auto md5(const std::string_view message) -> Md5Digest {
     auto       state       = md5_detail::State{0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476};
     auto       block       = md5_detail::Block{};

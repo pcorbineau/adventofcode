@@ -36,10 +36,14 @@ struct Walk {
         = std::ranges::fold_left(strip(input), Walk{}, [](Walk state, const char token) {
               switch (token) {
               case '(': state.branches.push_back(state.room); break;
-              case '|': state.room = state.branches.back(); break;
+              case '|':
+                  if (not state.branches.empty()) { state.room = state.branches.back(); }
+                  break;
               case ')':
-                  state.room = state.branches.back();
-                  state.branches.pop_back();
+                  if (not state.branches.empty()) {
+                      state.room = state.branches.back();
+                      state.branches.pop_back();
+                  }
                   break;
               case 'N':
               case 'S':

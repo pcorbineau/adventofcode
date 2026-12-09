@@ -9,6 +9,10 @@ inputs:
   ccache-key:
     description: Name of the ccache cache, one per job
     required: true
+  build-type:
+    description: CMake build type (Debug or Release)
+    required: false
+    default: Debug
 
 runs:
   using: composite
@@ -61,11 +65,11 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: ~/.conan2/p
-        key: conan-${{ runner.os }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt', '.github/ci-requirements.txt') }}
+        key: conan-${{ runner.os }}-${{ inputs.build-type }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt', '.github/ci-requirements.txt') }}
 
     - name: Install dependencies
       shell: bash
-      run: conan install . --settings=build_type=Debug --settings=compiler.cppstd=23 --build=missing
+      run: conan install . --settings=build_type=${{ inputs.build-type }} --settings=compiler.cppstd=23 --build=missing
 
     - name: Save Conan packages
       if: steps.conan-cache.outputs.cache-hit != 'true'
@@ -82,7 +86,7 @@ runs:
     # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
     - uses: actions/cache@v6
       with:
-        path: build/Debug/inputs
+        path: build/${{ inputs.build-type }}/inputs
         key: aoc-inputs-${{ hashFiles('years/*/tests/day*_test.cpp') }}
         restore-keys: aoc-inputs-
 

@@ -174,12 +174,13 @@ struct Ship {
         );
     };
     auto result = Result{0};
-    std::ranges::any_of(subsets, [&](const usize subset) {
+    // The boolean only decides whether to stop early: `result` holds the answer
+    static_cast<void>(std::ranges::any_of(subsets, [&](const usize subset) {
         toggle(subset, "drop ");
         result = password(send(droid, ship.to_floor + "\n"));
         toggle(subset, "take ");
         return result != 0;
-    });
+    }));
     return result;
 }
 
