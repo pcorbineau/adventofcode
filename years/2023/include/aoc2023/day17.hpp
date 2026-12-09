@@ -11,8 +11,7 @@
 
 namespace aoc::y2023::day17 {
 
-// Node = cell * 2 + axis of the next move (0 horizontal, 1 vertical), plus a
-// source node leading to both axes of the start
+// Node = cell * 2 + axis of the next move (0 horizontal, 1 vertical)
 // NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto least_heat_loss(
     const std::string_view input,
@@ -20,15 +19,9 @@ namespace aoc::y2023::day17 {
     const isize            max_moves
 ) -> Result {
     // NOLINTEND(bugprone-easily-swappable-parameters)
-    const auto grid   = parse_grid(input);
-    const auto cells  = static_cast<usize>(grid.width * grid.height);
-    const auto source = 2 * cells;
-    const auto edges  = [&](const usize node, const auto& relax) {
-        if (node == source) {
-            relax(0, 0);
-            relax(1, 0);
-            return;
-        }
+    const auto grid  = parse_grid(input);
+    const auto cells = static_cast<usize>(grid.width * grid.height);
+    const auto edges = [&](const usize node, const auto& relax) {
         const auto from = grid.point_of(static_cast<isize>(node / 2));
         const auto axis = node % 2;
         std::ranges::for_each(std::array{isize{-1}, isize{1}}, [&](const isize sign) {
@@ -37,8 +30,8 @@ namespace aoc::y2023::day17 {
                 std::views::iota(isize{1}, max_moves + 1),
                 [&](const isize moves) {
                     const auto to = axis == 0
-                                       ? Point<isize>{.x = from.x + (sign * moves), .y = from.y}
-                                       : Point<isize>{.x = from.x, .y = from.y + (sign * moves)};
+                                      ? Point<isize>{.x = from.x + (sign * moves), .y = from.y}
+                                      : Point<isize>{.x = from.x, .y = from.y + (sign * moves)};
                     if (not grid.contains(to)) { return; }
                     loss += grid.at(to) - '0';
                     if (moves < min_moves) { return; }
@@ -47,7 +40,7 @@ namespace aoc::y2023::day17 {
             );
         });
     };
-    const auto costs = dijkstra(source + 1, edges, source);
+    const auto costs = dijkstra_costs(2 * cells, edges, {0, 1});
     const auto end   = 2 * (cells - 1);
     return std::min(costs.at(end), costs.at(end + 1));
 }
