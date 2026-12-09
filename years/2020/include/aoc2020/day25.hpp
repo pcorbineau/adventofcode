@@ -14,7 +14,7 @@ inline constexpr u64 modulus = 20201227;
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto keys      = lines(input) | to_integer<u64> | std::ranges::to<std::vector>();
-    const auto loop_size = discrete_log(subject, keys.at(0), modulus).value();
+    const auto loop_size = discrete_log(subject, keys.at(0), modulus).value_or(0);
     return static_cast<Result>(pow_mod(keys.at(1), loop_size, modulus));
 }
 

@@ -21,6 +21,7 @@ struct Walk {
     char pending; // 'n' or 's' waiting for its 'e' / 'w', else '\0'
 };
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto step(
     const char vertical,
     const char horizontal
@@ -30,12 +31,13 @@ struct Walk {
     if (vertical == 's') { return {.x = east ? 0 : -1, .y = 1}; }
     return {.x = east ? 1 : -1, .y = 0};
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 [[nodiscard]] constexpr auto tile_of(const std::string_view line) -> Hex {
     return std::ranges::fold_left(
                line,
                Walk{.position = {.x = 0, .y = 0}, .pending = '\0'},
-               [](const Walk walk, const char c) {
+               [](const Walk& walk, const char c) {
                    if (c == 'n' or c == 's') {
                        return Walk{.position = walk.position, .pending = c};
                    }

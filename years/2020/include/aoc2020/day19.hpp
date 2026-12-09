@@ -12,7 +12,7 @@
 namespace aoc::y2020::day19 {
 
 struct Rule {
-    char                            letter; // '\0' unless a literal
+    char                            letter{}; // '\0' unless a literal
     std::vector<std::vector<usize>> alternatives;
 };
 
@@ -40,6 +40,7 @@ struct Rule {
     return rules;
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 // Positions where a match of `rule` starting at `start` can end
 [[nodiscard]] constexpr auto match_ends(
     const std::vector<Rule>& rules,
@@ -87,6 +88,7 @@ struct Rule {
          | std::views::join
          | std::ranges::to<std::vector>();
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto count_matches(
     const std::string_view input,

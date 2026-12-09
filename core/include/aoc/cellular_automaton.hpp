@@ -18,17 +18,18 @@ template <typename SurvivesFn>
     const usize                  cell_count,
     const SurvivesFn&            survives
 ) -> std::vector<usize> {
-    auto neighbours = std::vector<u8>(cell_count, 0);
-    auto state      = std::vector<bool>(cell_count, false);
+    auto counts = std::vector<u8>(cell_count, 0);
+    auto state  = std::vector<bool>(cell_count, false);
     for (const auto cell : alive) {
-        state[cell] = true;
+        state.at(cell) = true;
         for (const auto offset : offsets) {
-            ++neighbours[static_cast<usize>(static_cast<isize>(cell) + offset)];
+            ++counts.at(static_cast<usize>(static_cast<isize>(cell) + offset));
         }
     }
     auto next = std::vector<usize>{};
     for (usize cell = 0; cell < cell_count; ++cell) {
-        if ((neighbours[cell] != 0 or state[cell]) and survives(state[cell], neighbours[cell])) {
+        if ((counts.at(cell) != 0 or state.at(cell))
+            and survives(state.at(cell), counts.at(cell))) {
             next.push_back(cell);
         }
     }

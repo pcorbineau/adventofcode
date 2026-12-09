@@ -69,14 +69,20 @@ struct Rules {
     return std::ranges::count_if(distances, [](const i32 distance) { return distance > 0; });
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto bags_inside(
     const Rules& rules,
     const usize  bag
 ) -> Result {
-    return sum(rules.contents.at(bag) | std::views::transform([&](const Content& content) {
-                   return content.count * (1 + bags_inside(rules, content.bag));
-               }));
+    return std::ranges::fold_left(
+        rules.contents.at(bag),
+        Result{0},
+        [&](const Result total, const Content& content) {
+            return total + (content.count * (1 + bags_inside(rules, content.bag)));
+        }
+    );
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto rules = parse_input(input);

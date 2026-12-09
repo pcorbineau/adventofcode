@@ -7,6 +7,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 namespace aoc::y2020::day22 {
@@ -30,15 +31,17 @@ struct Outcome {
     Deck deck;
 };
 
+// NOLINTBEGIN(misc-no-recursion)
 // Plays a game; recursive combat plays subgames and stops repeated rounds
 [[nodiscard]] constexpr auto play(
     Deck       deck1,
     Deck       deck2,
     const bool recursive
 ) -> Outcome {
-    auto seen = std::vector<std::string>{};
-    auto loop = false;
-    repeat_until([&] {
+    auto seen               = std::vector<std::string>{};
+    auto loop               = false;
+    // A ranges loop rather than repeat_until: the recursion must not go through core
+    std::ignore             = std::ranges::find_if(std::views::iota(0), [&](int) {
         if (deck1.empty() or deck2.empty()) { return true; }
         if (recursive) {
             auto state = deck1 + '|' + deck2;
@@ -72,6 +75,7 @@ struct Outcome {
     const auto player1_wins = loop or deck2.empty();
     return {.player1_wins = player1_wins, .deck = player1_wins ? deck1 : deck2};
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto score(const Deck& deck) -> Result {
     return sum(

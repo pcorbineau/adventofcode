@@ -78,6 +78,7 @@ struct Notes {
                }));
 }
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // Product of my values for the fields whose name starts with `prefix`
 [[nodiscard]] constexpr auto part2(
     const std::string_view input,
@@ -122,6 +123,7 @@ struct Notes {
                                 : 1;
                    }));
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 namespace tests {
 inline constexpr auto input              = R"(class: 1-3 or 5-7

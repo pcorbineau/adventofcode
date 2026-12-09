@@ -7,7 +7,7 @@ using namespace aoc::y2020;
 using namespace aoc::y2020::day20;
 
 static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+// Image assembly exceeds constexpr limits: runtime only
 
 TEST_CASE("day20 : part1", "[day20]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

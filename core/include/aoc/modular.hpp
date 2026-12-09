@@ -8,6 +8,7 @@
 
 namespace aoc {
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // `base` ^ `exponent` mod `modulus` (`modulus` below 2^32)
 [[nodiscard]] constexpr auto pow_mod(
     u64       base,
@@ -23,7 +24,9 @@ namespace aoc {
     }
     return result;
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // Smallest x with `base` ^ x = `value` mod `prime` (`prime` below 2^32), by
 // baby-step giant-step
 [[nodiscard]] constexpr auto discrete_log(
@@ -56,5 +59,6 @@ namespace aoc {
     }
     return std::nullopt;
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 } // namespace aoc

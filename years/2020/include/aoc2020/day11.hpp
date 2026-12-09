@@ -39,7 +39,7 @@ inline constexpr char seat = 'L';
                                      return point
                                           + Point<isize>{
                                               .x = direction.x * distance,
-                                              .y = direction.y * distance
+                                              .y = direction.y * distance,
                                           };
                                  })
                                | std::views::take_while([&](const Point<isize> next) {
@@ -59,6 +59,7 @@ inline constexpr char seat = 'L';
          | std::ranges::to<std::vector>();
 }
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // Occupied seats once stable
 [[nodiscard]] constexpr auto stable_occupied(
     const std::string_view input,
@@ -72,18 +73,19 @@ inline constexpr char seat = 'L';
     repeat_until([&] {
         std::ranges::for_each(std::views::iota(usize{0}, visible.size()), [&](const usize number) {
             const auto around = std::ranges::fold_left(
-                visible[number],
+                visible.at(number),
                 isize{0},
-                [&](const isize count, const usize other) { return count + occupied[other]; }
+                [&](const isize count, const usize other) { return count + occupied.at(other); }
             );
-            next[number]
-                = static_cast<u8>(occupied[number] != 0 ? around < tolerance : around == 0);
+            next.at(number)
+                = static_cast<u8>(occupied.at(number) != 0 ? around < tolerance : around == 0);
         });
         std::swap(next, occupied);
         return next == occupied;
     });
     return std::ranges::count(occupied, u8{1});
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return stable_occupied(input, 1, 4);

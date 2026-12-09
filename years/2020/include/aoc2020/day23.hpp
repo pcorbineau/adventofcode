@@ -10,6 +10,7 @@
 
 namespace aoc::y2020::day23 {
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // next[cup] is the cup clockwise of `cup` (cups are labelled 1..count)
 [[nodiscard]] constexpr auto play(
     const std::string_view input,
@@ -22,26 +23,32 @@ namespace aoc::y2020::day23 {
     order.append_range(std::views::iota(static_cast<u32>(order.size()) + 1, count + 1));
     auto next = std::vector<u32>(count + 1, 0);
     std::ranges::for_each(std::views::iota(usize{0}, order.size()), [&](const usize i) {
-        next[order[i]] = order[(i + 1) % order.size()];
+        next.at(order.at(i)) = order.at((i + 1) % order.size());
     });
     auto current = order.front();
     std::ranges::for_each(std::views::iota(u32{0}, moves), [&](u32) {
-        const auto first  = next[current];
-        const auto second = next[first];
-        const auto third  = next[second];
-        const auto below  = [&](const u32 cup) { return cup == 1 ? count : cup - 1; };
-        const auto skip   = [&](const u32 cup) {
-            return cup == first or cup == second or cup == third ? below(cup) : cup;
-        };
-        // At most 3 picked cups to skip
-        const auto destination = skip(skip(skip(below(current))));
-        next[current]          = next[third];
-        next[third]            = next[destination];
-        next[destination]      = first;
-        current                = next[current];
+        const auto first       = next.at(current);
+        const auto second      = next.at(first);
+        const auto third       = next.at(second);
+        // Skips at most the 3 picked cups; inlined arithmetic for Debug speed
+        auto       destination = current == 1 ? count : current - 1;
+        destination          = destination == first or destination == second or destination == third
+                                 ? (destination == 1 ? count : destination - 1)
+                                 : destination;
+        destination          = destination == first or destination == second or destination == third
+                                 ? (destination == 1 ? count : destination - 1)
+                                 : destination;
+        destination          = destination == first or destination == second or destination == third
+                                 ? (destination == 1 ? count : destination - 1)
+                                 : destination;
+        next.at(current)     = next.at(third);
+        next.at(third)       = next.at(destination);
+        next.at(destination) = first;
+        current              = next.at(current);
     });
     return next;
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 // Labels after cup 1
 [[nodiscard]] constexpr auto part1(
@@ -52,7 +59,7 @@ namespace aoc::y2020::day23 {
     auto       cup  = u32{1};
     return std::views::iota(usize{2}, next.size())
          | std::views::transform([&](usize) {
-               cup = next[cup];
+               cup = next.at(cup);
                return static_cast<char>('0' + cup);
            })
          | std::ranges::to<std::string>();
@@ -60,7 +67,7 @@ namespace aoc::y2020::day23 {
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto next = play(input, 1'000'000, 10'000'000);
-    return Result{next[1]} * Result{next[next[1]]};
+    return Result{next.at(1)} * Result{next.at(next.at(1))};
 }
 
 namespace tests {

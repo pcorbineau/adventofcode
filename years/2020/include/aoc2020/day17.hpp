@@ -47,7 +47,7 @@ inline constexpr isize cycles = 6;
                              );
                          })
                        | std::ranges::to<std::vector>();
-    auto active
+    const auto active
         = grid.points()
         | std::views::filter([&](const Point<isize> point) { return grid.at(point) == '#'; })
         | std::views::transform([&](const Point<isize> point) {

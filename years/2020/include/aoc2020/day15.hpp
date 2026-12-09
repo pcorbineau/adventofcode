@@ -21,14 +21,14 @@ namespace aoc::y2020::day15 {
     // much faster than a hash map
     auto       last_turn = std::vector<u32>(turns, 0);
     std::ranges::for_each(std::views::iota(u32{0}, count - 1), [&](const u32 turn) {
-        last_turn[starting[turn]] = turn + 1;
+        last_turn.at(starting.at(turn)) = turn + 1;
     });
     return std::ranges::fold_left(
         std::views::iota(count, turns),
         starting.back(),
         [&](const u32 current, const u32 turn) {
-            const auto previous = last_turn[current];
-            last_turn[current]  = turn;
+            const auto previous   = last_turn.at(current);
+            last_turn.at(current) = turn;
             return previous == 0 ? 0 : turn - previous;
         }
     );

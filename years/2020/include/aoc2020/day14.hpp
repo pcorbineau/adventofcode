@@ -77,6 +77,7 @@ run(const std::string_view input,
     });
 }
 
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 // Spreads the low bits of `bits` over the set bits of `mask`
 [[nodiscard]] constexpr auto deposit(
     const u64 bits,
@@ -103,6 +104,7 @@ run(const std::string_view input,
              | std::ranges::to<std::vector>();
     });
 }
+// NOLINTEND(bugprone-easily-swappable-parameters)
 
 namespace tests {
 inline constexpr auto input              = R"(mask = XXXXXXXXXXXXXXXXXXXXXXXXXXXXX1XXXX0X
