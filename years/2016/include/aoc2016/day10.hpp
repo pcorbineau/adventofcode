@@ -59,7 +59,8 @@ struct Factory {
         const auto words = split(line, ' ') | std::ranges::to<std::vector>();
         if (words[0] == "value") {
             factory.give(
-                {.is_output = false, .id = parse_integer<usize>(words[5])}, parse_integer<i64>(words[1])
+                {.is_output = false, .id = parse_integer<usize>(words[5])},
+                parse_integer<i64>(words[1])
             );
         } else {
             factory.rules.at(parse_integer<usize>(words[1])) = {
@@ -90,7 +91,7 @@ struct Factory {
     const i64              high
 ) -> Result {
     const auto factory = run(input);
-    const auto found   = std::ranges::find_if(factory.comparisons, [&](const Comparison& comparison) {
+    const auto found = std::ranges::find_if(factory.comparisons, [&](const Comparison& comparison) {
         return comparison.low == low and comparison.high == high;
     });
     return static_cast<Result>(found->bot);
@@ -115,8 +116,8 @@ value 2 goes to bot 2
 inline constexpr auto expected_result_p1 = Result{2};
 inline constexpr auto expected_result_p2 = Result{30};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{27};
+inline constexpr auto puzzle_expected_p2 = Result{13727};
 } // namespace tests
 
 } // namespace aoc::y2016::day10

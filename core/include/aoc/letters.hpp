@@ -42,17 +42,23 @@ inline constexpr auto letter_glyphs = std::to_array<std::pair<char, std::string_
 // Text drawn with '#' on `rows` (any other character is blank), '?' for unknown glyphs
 [[nodiscard]] constexpr auto read_letters(const std::span<const std::string> rows) -> std::string {
     const auto letters = rows.front().size() / letter_width;
-    return std::views::iota(usize{0}, letters) | std::views::transform([&](const usize letter) {
+    return std::views::iota(usize{0}, letters)
+         | std::views::transform([&](const usize letter) {
                const auto cell
-                   = rows | std::views::take(letter_height)
+                   = rows
+                   | std::views::take(letter_height)
                    | std::views::transform([&](const std::string& row) {
                          return std::string_view{row}.substr(letter * letter_width, letter_width);
                      })
                    | std::views::join
-                   | std::views::transform([](const char pixel) { return pixel == '#' ? '#' : '.'; })
+                   | std::views::transform([](const char pixel) {
+                         return pixel == '#' ? '#' : '.';
+                     })
                    | std::ranges::to<std::string>();
                const auto glyph = std::ranges::find(
-                   letter_glyphs, cell, &std::pair<char, std::string_view>::second
+                   letter_glyphs,
+                   cell,
+                   &std::pair<char, std::string_view>::second
                );
                return glyph == letter_glyphs.end() ? '?' : glyph->first;
            })

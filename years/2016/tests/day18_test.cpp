@@ -6,7 +6,13 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day18;
 
-static_assert(safe_tiles(tests::input, tests::rows) == tests::expected_safe);
+static_assert(
+    safe_tiles(
+        tests::input,
+        tests::rows
+    )
+    == tests::expected_safe
+);
 
 TEST_CASE("day18 : example 1", "[day18]") {
     CHECK(safe_tiles(tests::input, tests::rows) == tests::expected_safe);

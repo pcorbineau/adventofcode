@@ -21,14 +21,18 @@ namespace aoc::y2016::day16 {
     const std::string_view seed,
     const i64              length
 ) -> i64 {
-    const auto size    = std::ssize(seed);
-    const auto ones_a  = std::ranges::count(seed, '1');
-    const auto blocks  = length / (size + 1);
-    const auto rest    = length % (size + 1);
-    const auto partial = blocks % 2 == 0
-                           ? std::ranges::count(seed | std::views::take(rest), '1')
-                           : rest - std::ranges::count(seed | std::views::reverse | std::views::take(rest), '1');
-    return (((blocks + 1) / 2) * ones_a) + ((blocks / 2) * (size - ones_a)) + separator_ones(blocks) + partial;
+    const auto size   = std::ssize(seed);
+    const auto ones_a = std::ranges::count(seed, '1');
+    const auto blocks = length / (size + 1);
+    const auto rest   = length % (size + 1);
+    const auto partial
+        = blocks % 2 == 0
+            ? std::ranges::count(seed | std::views::take(rest), '1')
+            : rest - std::ranges::count(seed | std::views::reverse | std::views::take(rest), '1');
+    return (((blocks + 1) / 2) * ones_a)
+         + ((blocks / 2) * (size - ones_a))
+         + separator_ones(blocks)
+         + partial;
 }
 
 // Each checksum digit folds a chunk as long as the largest power of two dividing the disk
@@ -39,8 +43,10 @@ namespace aoc::y2016::day16 {
 ) -> std::string {
     const auto seed  = strip(input);
     const auto chunk = disk_size & -disk_size;
-    return std::views::iota(i64{0}, disk_size / chunk) | std::views::transform([&](const i64 index) {
-               const auto ones = ones_before(seed, (index + 1) * chunk) - ones_before(seed, index * chunk);
+    return std::views::iota(i64{0}, disk_size / chunk)
+         | std::views::transform([&](const i64 index) {
+               const auto ones
+                   = ones_before(seed, (index + 1) * chunk) - ones_before(seed, index * chunk);
                return ones % 2 == 0 ? '1' : '0';
            })
          | std::ranges::to<std::string>();
@@ -59,8 +65,8 @@ inline constexpr auto input             = "10000";
 inline constexpr auto disk_size         = i64{20};
 inline constexpr auto expected_checksum = std::string_view{"01100"};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"10010010110011010"};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"01010100101011100"};
 } // namespace tests
 
 } // namespace aoc::y2016::day16

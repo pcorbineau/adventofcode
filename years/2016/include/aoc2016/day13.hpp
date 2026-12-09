@@ -28,15 +28,22 @@ inline constexpr auto size = i64{64};
 [[nodiscard]] constexpr auto distances(const std::string_view input) -> std::vector<i32> {
     const auto favourite = parse_integer<i64>(strip(input));
     const auto neighbors = [&](const usize node) {
-        const auto from = Point<i64>{.x = static_cast<i64>(node) % size, .y = static_cast<i64>(node) / size};
+        const auto from
+            = Point<i64>{.x = static_cast<i64>(node) % size, .y = static_cast<i64>(node) / size};
         return std::to_array<Point<i64>>(
                    {{.x = 1, .y = 0}, {.x = -1, .y = 0}, {.x = 0, .y = 1}, {.x = 0, .y = -1}}
                )
              | std::views::transform([&](const Point<i64> offset) { return from + offset; })
              | std::views::filter([&](const Point<i64> to) {
-                   return to.x >= 0 and to.y >= 0 and to.x < size and to.y < size and is_open(favourite, to);
+                   return to.x >= 0
+                      and to.y >= 0
+                      and to.x < size
+                      and to.y < size
+                      and is_open(favourite, to);
                })
-             | std::views::transform([](const Point<i64> to) { return static_cast<usize>((to.y * size) + to.x); })
+             | std::views::transform([](const Point<i64> to) {
+                   return static_cast<usize>((to.y * size) + to.x);
+               })
              | std::ranges::to<std::vector>();
     };
     return bfs_distances(static_cast<usize>(size * size), neighbors, size + 1);
@@ -64,8 +71,8 @@ inline constexpr auto input              = "10";
 inline constexpr auto target             = Point<i64>{.x = 7, .y = 4};
 inline constexpr auto expected_result_p1 = Result{11};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{92};
+inline constexpr auto puzzle_expected_p2 = Result{124};
 } // namespace tests
 
 } // namespace aoc::y2016::day13

@@ -48,7 +48,8 @@ struct Address {
     return std::ranges::any_of(address.supernets, [&](const std::string_view supernet) {
         return std::ranges::any_of(supernet | std::views::slide(3), [&](const auto aba) {
             const auto bab = std::string{aba[1], aba[0], aba[1]};
-            return aba[0] == aba[2] and aba[0] != aba[1]
+            return aba[0] == aba[2]
+               and aba[0] != aba[1]
                and std::ranges::any_of(address.hypernets, [&](const std::string_view hypernet) {
                        return hypernet.contains(bab);
                    });
@@ -78,8 +79,8 @@ zazbz[bzb]cdb
 inline constexpr auto expected_result_p1 = Result{2};
 inline constexpr auto expected_result_p2 = Result{3};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{115};
+inline constexpr auto puzzle_expected_p2 = Result{231};
 } // namespace tests
 
 } // namespace aoc::y2016::day07

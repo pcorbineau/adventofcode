@@ -40,8 +40,8 @@ dec a
 inline constexpr auto expected_result_p1 = Result{3};
 inline constexpr auto expected_result_p2 = Result{3};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{12000};
+inline constexpr auto puzzle_expected_p2 = Result{479008560};
 } // namespace tests
 
 } // namespace aoc::y2016::day23

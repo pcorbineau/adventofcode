@@ -37,9 +37,11 @@ inline constexpr auto wall = '#';
                      })
                    | std::ranges::to<std::vector>();
     std::ranges::sort(locations, {}, [&](const usize cell) { return grid.cells.at(cell); });
-    return locations | std::views::transform([&](const usize from) {
+    return locations
+         | std::views::transform([&](const usize from) {
                const auto steps = bfs_distances(grid.cells.size(), neighbors, from);
-               return locations | std::views::transform([&](const usize to) { return steps.at(to); })
+               return locations
+                    | std::views::transform([&](const usize to) { return steps.at(to); })
                     | std::ranges::to<std::vector>();
            })
          | std::ranges::to<std::vector>();
@@ -57,9 +59,12 @@ inline constexpr auto wall = '#';
         auto route = std::vector<usize>{0};
         route.append_range(order);
         if (round_trip) { route.push_back(0); }
-        best = std::min(best, sum(route | std::views::pairwise_transform([&](const usize from, const usize to) {
-                                      return steps.at(from).at(to);
-                                  })));
+        best = std::min(
+            best,
+            sum(route | std::views::pairwise_transform([&](const usize from, const usize to) {
+                    return steps.at(from).at(to);
+                }))
+        );
         return not std::ranges::next_permutation(order).found;
     });
     return best;
@@ -83,8 +88,8 @@ inline constexpr auto input              = R"(###########
 inline constexpr auto expected_result_p1 = Result{14};
 inline constexpr auto expected_result_p2 = Result{20};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{470};
+inline constexpr auto puzzle_expected_p2 = Result{720};
 } // namespace tests
 
 } // namespace aoc::y2016::day24

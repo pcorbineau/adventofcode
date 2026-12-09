@@ -63,16 +63,19 @@ namespace aoc::y2016::day21 {
     } else if (operation.starts_with("rotate based")) {
         if (not inverse) { return rotate_on_letter(text, words[6][0]); }
         // Not always unique for short texts: the first candidate wins
-        const auto candidates = std::views::iota(usize{0}, text.size())
-                              | std::views::transform([&](const usize steps) { return rotate_left(text, steps); });
+        const auto candidates
+            = std::views::iota(usize{0}, text.size())
+            | std::views::transform([&](const usize steps) { return rotate_left(text, steps); });
         return *std::ranges::find_if(candidates, [&](const std::string& before) {
             return rotate_on_letter(before, words[6][0]) == text;
         });
     } else if (operation.starts_with("rotate")) {
-        return (words[1] == "left") != inverse ? rotate_left(text, number(2)) : rotate_right(text, number(2));
+        return (words[1] == "left") != inverse ? rotate_left(text, number(2))
+                                               : rotate_right(text, number(2));
     } else if (operation.starts_with("reverse")) {
         std::ranges::reverse(
-            text.begin() + static_cast<isize>(number(2)), text.begin() + static_cast<isize>(number(4) + 1)
+            text.begin() + static_cast<isize>(number(2)),
+            text.begin() + static_cast<isize>(number(4) + 1)
         );
     } else {
         return inverse ? move(text, number(5), number(2)) : move(text, number(2), number(5));
@@ -127,8 +130,8 @@ rotate based on position of letter d
 inline constexpr auto password  = std::string_view{"abcde"};
 inline constexpr auto scrambled = std::string_view{"decab"};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"ghfacdbe"};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"fhgcdaeb"};
 } // namespace tests
 
 } // namespace aoc::y2016::day21

@@ -21,9 +21,13 @@ struct Sieve {
 };
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Disc> {
-    return lines(input) | std::views::transform([](const std::string_view line) {
+    return lines(input)
+         | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
-               return Disc{.positions = parse_integer<i64>(words[3]), .start = parse_integer<i64>(words[11])};
+               return Disc{
+                   .positions = parse_integer<i64>(words[3]),
+                   .start     = parse_integer<i64>(words[11])
+               };
            })
          | std::ranges::to<std::vector>();
 }
@@ -35,9 +39,10 @@ struct Sieve {
                Sieve{.time = 0, .step = 1},
                [](const Sieve sieve, const auto& indexed) {
                    const auto [index, disc] = indexed;
-                   const auto times         = std::views::iota(i64{0}) | std::views::transform([&](const i64 i) {
-                                          return sieve.time + (i * sieve.step);
-                                      });
+                   const auto times
+                       = std::views::iota(i64{0}) | std::views::transform([&](const i64 i) {
+                             return sieve.time + (i * sieve.step);
+                         });
                    const auto time = *std::ranges::find_if(times, [&](const i64 t) {
                        return (disc.start + t + index + 1) % disc.positions == 0;
                    });
@@ -58,13 +63,13 @@ struct Sieve {
 }
 
 namespace tests {
-inline constexpr auto input              = R"(Disc #1 has 5 positions; at time=0, it is at position 4.
+inline constexpr auto input = R"(Disc #1 has 5 positions; at time=0, it is at position 4.
 Disc #2 has 2 positions; at time=0, it is at position 1.
 )";
 inline constexpr auto expected_result_p1 = Result{5};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{148737};
+inline constexpr auto puzzle_expected_p2 = Result{2353212};
 } // namespace tests
 
 } // namespace aoc::y2016::day15

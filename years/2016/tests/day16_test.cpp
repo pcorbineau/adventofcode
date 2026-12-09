@@ -6,7 +6,13 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day16;
 
-static_assert(checksum(tests::input, tests::disk_size) == tests::expected_checksum);
+static_assert(
+    checksum(
+        tests::input,
+        tests::disk_size
+    )
+    == tests::expected_checksum
+);
 
 TEST_CASE("day16 : example 1", "[day16]") {
     CHECK(checksum(tests::input, tests::disk_size) == tests::expected_checksum);

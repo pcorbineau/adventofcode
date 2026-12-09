@@ -21,9 +21,11 @@ template <typename Compare>
     return std::views::iota(usize{0}, messages.front().size())
          | std::views::transform([&](const usize column) {
                const auto count = [&](const char letter) {
-                   return std::ranges::count(messages, letter, [column](const std::string_view message) {
-                       return message[column];
-                   });
+                   return std::ranges::count(
+                       messages,
+                       letter,
+                       [column](const std::string_view message) { return message[column]; }
+                   );
                };
                return std::ranges::min(
                    std::views::iota('a', static_cast<char>('z' + 1))
@@ -64,8 +66,8 @@ enarar
 inline constexpr auto expected_result_p1 = std::string_view{"easter"};
 inline constexpr auto expected_result_p2 = std::string_view{"advent"};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"zcreqgiv"};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"pljvorrk"};
 } // namespace tests
 
 } // namespace aoc::y2016::day06

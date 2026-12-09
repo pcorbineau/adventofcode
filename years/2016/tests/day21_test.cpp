@@ -6,7 +6,13 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day21;
 
-static_assert(scramble(tests::input, tests::password) == tests::scrambled);
+static_assert(
+    scramble(
+        tests::input,
+        tests::password
+    )
+    == tests::scrambled
+);
 
 TEST_CASE("day21 : example 1", "[day21]") {
     CHECK(scramble(tests::input, tests::password) == tests::scrambled);

@@ -26,10 +26,11 @@ struct Node {
          | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Node{
-                   .position = {.x = parse_integer<i64>(words[0].substr(words[0].find("-x") + 2)),
-                                .y = parse_integer<i64>(words[0].substr(words[0].find("-y") + 2))},
-                   .size     = parse_integer<i64>(words[1]),
-                   .used     = parse_integer<i64>(words[2]),
+                   .position
+                   = {.x = parse_integer<i64>(words[0].substr(words[0].find("-x") + 2)),
+                      .y = parse_integer<i64>(words[0].substr(words[0].find("-y") + 2))},
+                   .size = parse_integer<i64>(words[1]),
+                   .used = parse_integer<i64>(words[2]),
                };
            })
          | std::ranges::to<std::vector>();
@@ -51,8 +52,9 @@ struct Node {
                                             return node.position.x;
                                         }))
                      + 1;
-    const auto index = [&](const Point<i64> point) { return static_cast<usize>((point.y * width) + point.x); };
-    auto       grid  = std::vector<Node>(nodes.size());
+    const auto index
+        = [&](const Point<i64> point) { return static_cast<usize>((point.y * width) + point.x); };
+    auto grid = std::vector<Node>(nodes.size());
     std::ranges::for_each(nodes, [&](const Node& node) { grid.at(index(node.position)) = node; });
     const auto empty     = *std::ranges::find(nodes, 0, &Node::used);
     const auto neighbors = [&](const usize node) {
@@ -62,10 +64,14 @@ struct Node {
                )
              | std::views::transform([&](const Point<i64> offset) { return from + offset; })
              | std::views::filter([&](const Point<i64> to) {
-                   return to.x >= 0 and to.y >= 0 and to.x < width and index(to) < grid.size()
+                   return to.x >= 0
+                      and to.y >= 0
+                      and to.x < width
+                      and index(to) < grid.size()
                       and grid.at(index(to)).used <= empty.size;
                })
-             | std::views::transform(index) | std::ranges::to<std::vector>();
+             | std::views::transform(index)
+             | std::ranges::to<std::vector>();
     };
     const auto steps = bfs_distances(grid.size(), neighbors, index(empty.position));
     return steps.at(index({.x = width - 2, .y = 0})) + 1 + (5 * (width - 2));
@@ -87,8 +93,8 @@ Filesystem            Size  Used  Avail  Use%
 inline constexpr auto expected_result_p1 = Result{7};
 inline constexpr auto expected_result_p2 = Result{7};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{941};
+inline constexpr auto puzzle_expected_p2 = Result{249};
 } // namespace tests
 
 } // namespace aoc::y2016::day22

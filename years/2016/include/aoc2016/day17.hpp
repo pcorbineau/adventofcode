@@ -44,13 +44,17 @@ struct Routes {
     auto       frontier = std::vector<State>{{.position = {.x = 0, .y = 0}, .path = ""}};
     auto       found    = Routes{.shortest = "", .longest = 0};
     repeat_until([&] {
-        frontier = frontier | std::views::transform([&](const State& state) {
+        frontier = frontier
+                 | std::views::transform([&](const State& state) {
                        const auto digest = md5(passcode + state.path);
                        return std::views::iota(usize{0}, doors.size())
                             | std::views::filter([&, digest](const usize door) {
                                   const auto next = state.position + doors.at(door).offset;
-                                  return hex_digit(digest, door) > 'a' and next.x >= 0 and next.y >= 0
-                                     and next.x <= vault.x and next.y <= vault.y;
+                                  return hex_digit(digest, door) > 'a'
+                                     and next.x >= 0
+                                     and next.y >= 0
+                                     and next.x <= vault.x
+                                     and next.y <= vault.y;
                               })
                             | std::views::transform([&](const usize door) {
                                   return State{
@@ -60,7 +64,8 @@ struct Routes {
                               })
                             | std::ranges::to<std::vector>();
                    })
-                 | std::views::join | std::ranges::to<std::vector>();
+                 | std::views::join
+                 | std::ranges::to<std::vector>();
         const auto arrived = std::ranges::find(frontier, vault, &State::position);
         if (arrived != frontier.end()) {
             if (found.shortest.empty()) { found.shortest = arrived->path; }
@@ -85,8 +90,8 @@ inline constexpr auto input              = "ihgpwlah";
 inline constexpr auto expected_result_p1 = std::string_view{"DDRRRD"};
 inline constexpr auto expected_result_p2 = Result{370};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"DUDDRLRRRD"};
+inline constexpr auto puzzle_expected_p2 = Result{578};
 } // namespace tests
 
 } // namespace aoc::y2016::day17

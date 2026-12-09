@@ -26,23 +26,27 @@ struct Runs {
     u16                  quintuples;
 };
 
-[[nodiscard]] constexpr auto runs(const std::array<char, 32>& hex) -> Runs {
-    const auto digit = [](const char c) {
-        return static_cast<usize>(c <= '9' ? c - '0' : c - 'a' + 10);
-    };
+[[nodiscard]] constexpr auto runs(
+    const std::array<
+        char,
+        32>& hex
+) -> Runs {
+    const auto digit
+        = [](const char c) { return static_cast<usize>(c <= '9' ? c - '0' : c - 'a' + 10); };
     const auto triples = hex | std::views::slide(3);
     const auto first   = std::ranges::find_if(triples, [](const auto run) {
         return run[0] == run[1] and run[1] == run[2];
     });
-    const auto quintuples
+    auto       quintuples
         = hex | std::views::slide(5) | std::views::filter([](const auto run) {
               return std::ranges::all_of(run, [&](const char c) { return c == run[0]; });
           });
     return {
-        .triple     = first == triples.end() ? std::nullopt : std::optional{digit((*first)[0])},
-        .quintuples = std::ranges::fold_left(quintuples, u16{0}, [&](const u16 set, const auto run) {
-            return static_cast<u16>(set | (1U << digit(run[0])));
-        }),
+        .triple = first == triples.end() ? std::nullopt : std::optional{digit((*first)[0])},
+        .quintuples
+        = std::ranges::fold_left(quintuples, u16{0}, [&](const u16 set, const auto run) {
+              return static_cast<u16>(set | (1U << digit(run[0])));
+          }),
     };
 }
 
@@ -50,7 +54,10 @@ struct Runs {
     const std::string_view salt,
     const usize            index,
     const i64              stretch
-) -> std::array<char, 32> {
+)
+    -> std::array<
+        char,
+        32> {
     auto key = std::string(salt.size() + 20, '\0');
     std::ranges::copy(salt, key.begin());
     const auto end = std::to_chars(key.data() + salt.size(), key.data() + key.size(), index).ptr;
@@ -78,8 +85,8 @@ struct Runs {
     const std::string_view salt,
     const i64              stretch
 ) -> Result {
-    auto hashes = std::vector<Runs>{};
-    auto keys   = std::vector<usize>{};
+    auto  hashes  = std::vector<Runs>{};
+    auto  keys    = std::vector<usize>{};
     // Indices below `checked` had their whole window known
     usize checked = 0;
     repeat_until([&] {
@@ -87,7 +94,9 @@ struct Runs {
         std::ranges::copy(
             parallel_map(
                 batch_size,
-                [&](const usize offset) { return runs(stretched_hash(salt, start + offset, stretch)); }
+                [&](const usize offset) {
+                    return runs(stretched_hash(salt, start + offset, stretch));
+                }
             ),
             std::back_inserter(hashes)
         );
@@ -116,8 +125,8 @@ inline constexpr auto input              = "abc";
 inline constexpr auto expected_result_p1 = Result{22728};
 inline constexpr auto expected_result_p2 = Result{22551};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{18626};
+inline constexpr auto puzzle_expected_p2 = Result{20092};
 } // namespace tests
 
 } // namespace aoc::y2016::day14

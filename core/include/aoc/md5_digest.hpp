@@ -53,12 +53,12 @@ constexpr auto round(
     } else {
         f = c ^ (b | ~d);
     }
-    constexpr auto index = group == 0 ? I
-                         : group == 1 ? ((5 * I) + 1) % 16
-                         : group == 2 ? ((3 * I) + 5) % 16
-                                      : (7 * I) % 16;
-    f += a + std::get<I>(sines) + std::get<index>(m);
-    s  = {d, b + std::rotl(f, std::get<I>(shifts)), b, c};
+    constexpr auto index  = group == 0 ? I
+                          : group == 1 ? ((5 * I) + 1) % 16
+                          : group == 2 ? ((3 * I) + 5) % 16
+                                       : (7 * I) % 16;
+    f                    += a + std::get<I>(sines) + std::get<index>(m);
+    s                     = {d, b + std::rotl(f, std::get<I>(shifts)), b, c};
 }
 
 // Hot in brute-force searches: optimised even in Debug builds
@@ -116,7 +116,9 @@ constexpr auto compress(
     return static_cast<char>(nibble < 10 ? '0' + nibble : 'a' + nibble - 10);
 }
 
-[[nodiscard]] constexpr auto to_hex(const Md5Digest& digest) -> std::array<char, 32> {
+[[nodiscard]] constexpr auto to_hex(const Md5Digest& digest) -> std::array<
+    char,
+    32> {
     auto hex = std::array<char, 32>{};
     for (usize i = 0; i < hex.size(); ++i) { hex.at(i) = hex_digit(digest, i); }
     return hex;

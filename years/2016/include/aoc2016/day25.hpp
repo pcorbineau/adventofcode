@@ -13,13 +13,15 @@ namespace aoc::y2016::day25 {
 // The program first sets d = a + offset, then emits the bits of d (lowest first) forever:
 // the clock signal 0, 1, 0, 1... needs d = 0b10...10
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    auto machine = assembunny::Machine{.program = assembunny::parse_program(input)};
+    auto machine      = assembunny::Machine{.program = assembunny::parse_program(input)};
     std::ignore       = machine.run();
     const auto offset = machine.registers[3];
     const auto clocks = std::views::iota(0) | std::views::transform([](const int pairs) {
-                            return std::ranges::fold_left(std::views::iota(0, pairs), i64{0}, [](const i64 bits, int) {
-                                return (bits << 2) | 2;
-                            });
+                            return std::ranges::fold_left(
+                                std::views::iota(0, pairs),
+                                i64{0},
+                                [](const i64 bits, int) { return (bits << 2) | 2; }
+                            );
                         });
     return *std::ranges::find_if(clocks, [&](const i64 bits) { return bits > offset; }) - offset;
 }
@@ -28,7 +30,7 @@ namespace aoc::y2016::day25 {
 [[nodiscard]] constexpr auto part2(const std::string_view /*input*/) -> Result { return 0; }
 
 namespace tests {
-inline constexpr auto puzzle_expected_p1 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{192};
 inline constexpr auto puzzle_expected_p2 = Result{0};
 } // namespace tests
 

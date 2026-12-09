@@ -28,7 +28,9 @@ inline constexpr auto diamond_keypad = std::to_array<std::string_view>({
     const std::span<const std::string_view> keypad,
     const Point<isize>                      point
 ) -> char {
-    const auto inside = point.y >= 0 and point.y < std::ssize(keypad) and point.x >= 0
+    const auto inside = point.y >= 0
+                    and point.y < std::ssize(keypad)
+                    and point.x >= 0
                     and point.x < std::ssize(keypad.front());
     return inside ? keypad[static_cast<usize>(point.y)][static_cast<usize>(point.x)] : ' ';
 }
@@ -38,7 +40,7 @@ inline constexpr auto diamond_keypad = std::to_array<std::string_view>({
     case 'U': return {.x = 0, .y = -1};
     case 'D': return {.x = 0, .y = 1};
     case 'L': return {.x = -1, .y = 0};
-    default: return {.x = 1, .y = 0};
+    default:  return {.x = 1, .y = 0};
     }
 }
 
@@ -53,11 +55,16 @@ inline constexpr auto diamond_keypad = std::to_array<std::string_view>({
               .x = static_cast<isize>(row->find('5')),
               .y = std::ranges::distance(keypad.begin(), row),
     };
-    return lines(input) | std::views::transform([&](const std::string_view moves) {
-               key = std::ranges::fold_left(moves, key, [&](const Point<isize> from, const char move) {
-                   const auto to = from + offset(move);
-                   return key_at(keypad, to) == ' ' ? from : to;
-               });
+    return lines(input)
+         | std::views::transform([&](const std::string_view moves) {
+               key = std::ranges::fold_left(
+                   moves,
+                   key,
+                   [&](const Point<isize> from, const char move) {
+                       const auto to = from + offset(move);
+                       return key_at(keypad, to) == ' ' ? from : to;
+                   }
+               );
                return key_at(keypad, key);
            })
          | std::ranges::to<std::string>();
@@ -80,8 +87,8 @@ UUUUD
 inline constexpr auto expected_result_p1 = std::string_view{"1985"};
 inline constexpr auto expected_result_p2 = std::string_view{"5DB3"};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"69642"};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"8CB23"};
 } // namespace tests
 
 } // namespace aoc::y2016::day02

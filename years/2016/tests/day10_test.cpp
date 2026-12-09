@@ -6,7 +6,14 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day10;
 
-static_assert(bot_comparing(tests::input, 2, 5) == tests::expected_result_p1);
+static_assert(
+    bot_comparing(
+        tests::input,
+        2,
+        5
+    )
+    == tests::expected_result_p1
+);
 static_assert(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day10 : example 1", "[day10]") {

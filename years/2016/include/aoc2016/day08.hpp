@@ -64,13 +64,13 @@ using Screen = std::vector<std::string>;
 }
 
 namespace tests {
-inline constexpr auto input  = R"(rect 3x2
+inline constexpr auto input        = R"(rect 3x2
 rotate column x=1 by 1
 rotate row y=0 by 4
 rotate column x=1 by 1
 )";
-inline constexpr auto width  = usize{7};
-inline constexpr auto height = usize{3};
+inline constexpr auto width        = usize{7};
+inline constexpr auto height       = usize{3};
 // clang-format off
 inline constexpr auto expected_display = std::to_array<std::string_view>({
     ".#..#.#",
@@ -80,8 +80,8 @@ inline constexpr auto expected_display = std::to_array<std::string_view>({
 // clang-format on
 inline constexpr auto expected_lit = Result{6};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = Result{121};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"RURUCEOEIL"};
 } // namespace tests
 
 } // namespace aoc::y2016::day08

@@ -6,7 +6,13 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day13;
 
-static_assert(steps_to(tests::input, tests::target) == tests::expected_result_p1);
+static_assert(
+    steps_to(
+        tests::input,
+        tests::target
+    )
+    == tests::expected_result_p1
+);
 
 TEST_CASE("day13 : example 1", "[day13]") {
     CHECK(steps_to(tests::input, tests::target) == tests::expected_result_p1);

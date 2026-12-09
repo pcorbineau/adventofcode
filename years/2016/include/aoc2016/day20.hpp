@@ -21,7 +21,8 @@ struct Range {
     const std::string_view input,
     const i64              max
 ) -> std::vector<Range> {
-    auto blocked = lines(input) | std::views::transform([](const std::string_view line) {
+    auto blocked = lines(input)
+                 | std::views::transform([](const std::string_view line) {
                        return Range{
                            .first = parse_integer<i64>(line),
                            .last  = parse_integer<i64>(line.substr(line.find('-') + 1)),
@@ -65,8 +66,8 @@ inline constexpr auto max             = i64{9};
 inline constexpr auto expected_lowest = Result{3};
 inline constexpr auto expected_count  = Result{2};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{31053880};
+inline constexpr auto puzzle_expected_p2 = Result{117};
 } // namespace tests
 
 } // namespace aoc::y2016::day20

@@ -38,12 +38,15 @@ using Registers = std::array<i64, 4>;
 }
 
 [[nodiscard]] constexpr auto parse_op(const std::string_view word) -> Op {
-    constexpr auto names = std::to_array<std::string_view>({"cpy", "inc", "dec", "jnz", "tgl", "out"});
+    constexpr auto names
+        = std::to_array<std::string_view>({"cpy", "inc", "dec", "jnz", "tgl", "out"});
     return static_cast<Op>(index_of(names, word));
 }
 
-[[nodiscard]] constexpr auto parse_program(const std::string_view input) -> std::vector<Instruction> {
-    return lines(input) | std::views::transform([](const std::string_view line) {
+[[nodiscard]] constexpr auto parse_program(const std::string_view input)
+    -> std::vector<Instruction> {
+    return lines(input)
+         | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Instruction{
                    .op = parse_op(words[0]),
@@ -61,7 +64,8 @@ struct Machine {
     i64                      pc = 0;
 
     [[nodiscard]] constexpr auto value(const Operand operand) const -> i64 {
-        return operand.is_register ? registers.at(static_cast<usize>(operand.value)) : operand.value;
+        return operand.is_register ? registers.at(static_cast<usize>(operand.value))
+                                   : operand.value;
     }
 
     [[nodiscard]] constexpr auto reg(const Operand operand) -> i64& {
@@ -89,11 +93,16 @@ struct Machine {
         const auto second  = at(1);
         const auto jump    = matches(2, Op::jnz);
         const auto counter = [](const std::optional<Instruction>& instruction) {
-            return instruction.has_value() and (instruction->op == Op::inc or instruction->op == Op::dec)
+            return instruction.has_value()
+               and (instruction->op == Op::inc or instruction->op == Op::dec)
                and instruction->x.is_register;
         };
-        if (not counter(first) or not counter(second) or not jump.has_value() or jump->x != second->x
-            or jump->y != back_two or first->x == second->x) {
+        if (not counter(first)
+            or not counter(second)
+            or not jump.has_value()
+            or jump->x != second->x
+            or jump->y != back_two
+            or first->x == second->x) {
             return false;
         }
         const auto step       = second->op == Op::inc ? 1 : -1;
@@ -113,12 +122,24 @@ struct Machine {
         const auto jnz_c = matches(3, Op::jnz);
         const auto dec_d = matches(4, Op::dec);
         const auto jnz_d = matches(5, Op::jnz);
-        if (not copy or not inc or not dec_c or not jnz_c or not dec_d or not jnz_d) { return false; }
+        if (not copy or not inc or not dec_c or not jnz_c or not dec_d or not jnz_d) {
+            return false;
+        }
         const auto c = copy->y;
         const auto d = dec_d->x;
-        if (not c.is_register or not inc->x.is_register or dec_c->x != c or jnz_c->x != c
-            or jnz_d->x != d or jnz_c->y != back_two or jnz_d->y != back_five or inc->x == c
-            or inc->x == d or c == d or copy->x == c or copy->x == d or value(d) <= 0
+        if (not c.is_register
+            or not inc->x.is_register
+            or dec_c->x != c
+            or jnz_c->x != c
+            or jnz_d->x != d
+            or jnz_c->y != back_two
+            or jnz_d->y != back_five
+            or inc->x == c
+            or inc->x == d
+            or c == d
+            or copy->x == c
+            or copy->x == d
+            or value(d) <= 0
             or value(copy->x) <= 0) {
             return false;
         }

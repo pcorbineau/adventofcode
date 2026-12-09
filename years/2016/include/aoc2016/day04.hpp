@@ -34,7 +34,8 @@ struct Room {
         room.name | std::views::filter([](const char c) { return c != '-'; }),
         [&](const char c) { ++counts.at(static_cast<usize>(c - 'a')); }
     );
-    auto letters = std::views::iota('a', static_cast<char>('z' + 1)) | std::ranges::to<std::string>();
+    auto letters
+        = std::views::iota('a', static_cast<char>('z' + 1)) | std::ranges::to<std::string>();
     std::ranges::sort(letters, {}, [&](const char c) {
         return std::pair{-counts.at(static_cast<usize>(c - 'a')), c};
     });
@@ -42,12 +43,15 @@ struct Room {
 }
 
 [[nodiscard]] constexpr auto real_rooms(const std::string_view input) -> std::vector<Room> {
-    return lines(input) | std::views::transform(parse_room) | std::views::filter(is_real)
+    return lines(input)
+         | std::views::transform(parse_room)
+         | std::views::filter(is_real)
          | std::ranges::to<std::vector>();
 }
 
 [[nodiscard]] constexpr auto decrypt(const Room& room) -> std::string {
-    return room.name | std::views::transform([&](const char c) {
+    return room.name
+         | std::views::transform([&](const char c) {
                return c == '-' ? ' ' : static_cast<char>('a' + ((c - 'a' + room.sector) % 26));
            })
          | std::ranges::to<std::string>();
@@ -73,8 +77,8 @@ inline constexpr auto expected_result_p1 = Result{1514};
 inline constexpr auto encrypted_room = "qzmt-zixmtkozy-ivhz-343[aaaaa]";
 inline constexpr auto decrypted_room = std::string_view{"very encrypted name"};
 
-inline constexpr auto puzzle_expected_p1 = Result{0};
-inline constexpr auto puzzle_expected_p2 = Result{0};
+inline constexpr auto puzzle_expected_p1 = Result{137896};
+inline constexpr auto puzzle_expected_p2 = Result{501};
 } // namespace tests
 
 } // namespace aoc::y2016::day04

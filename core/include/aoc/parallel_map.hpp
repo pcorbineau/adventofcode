@@ -15,7 +15,10 @@ template <typename F>
 [[nodiscard]] constexpr auto parallel_map(
     const usize count,
     const F&    fn
-) -> std::vector<std::invoke_result_t<const F&, usize>> {
+)
+    -> std::vector<std::invoke_result_t<
+        const F&,
+        usize>> {
     auto results = std::vector<std::invoke_result_t<const F&, usize>>(count);
     if consteval {
         for (usize i = 0; i < count; ++i) { results.at(i) = std::invoke(fn, i); }

@@ -6,8 +6,22 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day20;
 
-static_assert(allowed(tests::input, tests::max).front().first == tests::expected_lowest);
-static_assert(allowed_count(tests::input, tests::max) == tests::expected_count);
+static_assert(
+    allowed(
+        tests::input,
+        tests::max
+    )
+        .front()
+        .first
+    == tests::expected_lowest
+);
+static_assert(
+    allowed_count(
+        tests::input,
+        tests::max
+    )
+    == tests::expected_count
+);
 
 TEST_CASE("day20 : example 1", "[day20]") {
     CHECK(allowed(tests::input, tests::max).front().first == tests::expected_lowest);

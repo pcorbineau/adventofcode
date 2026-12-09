@@ -35,13 +35,15 @@ template <typename Done>
             auto key = std::string(door.size() + 20, '\0');
             std::ranges::copy(door, key.begin());
             const auto end
-                = std::to_chars(key.data() + door.size(), key.data() + key.size(), start + offset).ptr;
+                = std::to_chars(key.data() + door.size(), key.data() + key.size(), start + offset)
+                      .ptr;
             const auto digest = md5({key.data(), end});
             return starts_with_five_zeroes(digest) ? std::optional{digest} : std::nullopt;
         });
         std::ranges::copy(
-            batch | std::views::filter([](const auto& digest) { return digest.has_value(); })
-                | std::views::transform([](const auto& digest) { return *digest; }),
+            batch | std::views::filter([](const auto& digest) {
+                return digest.has_value();
+            }) | std::views::transform([](const auto& digest) { return *digest; }),
             std::back_inserter(hashes)
         );
         start += batch_size;
@@ -54,7 +56,8 @@ template <typename Done>
     const auto hashes = interesting_hashes(strip(input), [](const std::vector<Md5Digest>& found) {
         return found.size() >= password_size;
     });
-    return hashes | std::views::take(password_size)
+    return hashes
+         | std::views::take(password_size)
          | std::views::transform([](const Md5Digest& digest) { return hex_digit(digest, 5); })
          | std::ranges::to<std::string>();
 }
@@ -85,8 +88,8 @@ inline constexpr auto input              = "abc";
 inline constexpr auto expected_result_p1 = std::string_view{"18f47a30"};
 inline constexpr auto expected_result_p2 = std::string_view{"05ace8e3"};
 
-inline constexpr auto puzzle_expected_p1 = std::string_view{""};
-inline constexpr auto puzzle_expected_p2 = std::string_view{""};
+inline constexpr auto puzzle_expected_p1 = std::string_view{"c6697b55"};
+inline constexpr auto puzzle_expected_p2 = std::string_view{"8c35d1ab"};
 } // namespace tests
 
 } // namespace aoc::y2016::day05
