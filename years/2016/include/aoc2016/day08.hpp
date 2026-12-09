@@ -1,6 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/letters.hpp>
+#include <aoc/ocr.hpp>
 #include <aoc2016/inputs/day08.hpp>
 
 #include <algorithm>
@@ -61,7 +61,7 @@ using Screen = std::vector<std::string>;
 }
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> std::string {
-    return read_letters(display(input, 50, 6));
+    return ocr(display(input, 50, 6) | std::views::join_with('\n') | std::ranges::to<std::string>());
 }
 
 namespace tests {
