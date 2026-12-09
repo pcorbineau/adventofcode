@@ -38,9 +38,9 @@ struct Options {
 };
 
 [[nodiscard]] inline auto parse_number(const std::string_view arg) -> std::optional<unsigned> {
-    auto       value     = unsigned{};
-    const auto end       = std::to_address(arg.end());
-    const auto [ptr, ec] = std::from_chars(std::to_address(arg.begin()), end, value);
+    auto              value = unsigned{};
+    const auto* const end   = std::to_address(arg.end());
+    const auto [ptr, ec]    = std::from_chars(std::to_address(arg.begin()), end, value);
     if (ec != std::errc{} or ptr != end) { return std::nullopt; }
     return value;
 }
