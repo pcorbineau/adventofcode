@@ -22,8 +22,11 @@ struct Particle {
     [[nodiscard]] constexpr auto at(const Result time) const -> Vector {
         auto result = Vector{};
         std::ranges::transform(
-            std::views::iota(usize{0}, usize{3}), result.begin(), [&](const usize axis) {
-                return position.at(axis) + (velocity.at(axis) * time)
+            std::views::iota(usize{0}, usize{3}),
+            result.begin(),
+            [&](const usize axis) {
+                return position.at(axis)
+                     + (velocity.at(axis) * time)
                      + (acceleration.at(axis) * time * (time + 1) / 2);
             }
         );
@@ -33,7 +36,8 @@ struct Particle {
 
 // "p=<x,y,z>, v=<x,y,z>, a=<x,y,z>"
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Particle> {
-    return lines(input) | std::views::transform([](const std::string_view line) {
+    return lines(input)
+         | std::views::transform([](const std::string_view line) {
                const auto v = integers<Result>(line);
                return Particle{
                    .position     = {v.at(0), v.at(1), v.at(2)},
@@ -47,12 +51,13 @@ struct Particle {
 // The closest one in the long run, observed far in the future
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     constexpr auto far       = Result{100'000};
-    const auto     distances = parse_input(input) | std::views::transform([](const Particle& p) {
+    const auto     distances = parse_input(input)
+                         | std::views::transform([](const Particle& p) {
                                return sum(p.at(far) | std::views::transform([](const Result c) {
                                               return std::max(c, -c);
                                           }));
                            })
-                       | std::ranges::to<std::vector>();
+                         | std::ranges::to<std::vector>();
     return std::ranges::min_element(distances) - distances.begin();
 }
 

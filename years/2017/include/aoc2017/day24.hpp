@@ -28,48 +28,63 @@ struct Bridge {
     const std::string_view input,
     auto                   better
 ) -> Bridge {
-    const auto components = lines(input) | std::views::transform([](const std::string_view line) {
+    const auto components = lines(input)
+                          | std::views::transform([](const std::string_view line) {
                                 const auto ports = integers<Result>(line);
                                 return Component{.left = ports.at(0), .right = ports.at(1)};
                             })
                           | std::ranges::to<std::vector>();
+    // Components having each port
+    const auto max_port
+        = std::ranges::max(components | std::views::transform([](const Component& c) {
+                               return std::max(c.left, c.right);
+                           }));
+    const auto fitting = std::views::iota(Result{0}, max_port + 1)
+                       | std::views::transform([&](const Result port) {
+                             return std::views::iota(usize{0}, components.size())
+                                  | std::views::filter([&, port](const usize index) {
+                                        const auto& component = components.at(index);
+                                        return component.left == port or component.right == port;
+                                    })
+                                  | std::ranges::to<std::vector>();
+                         })
+                       | std::ranges::to<std::vector>();
     auto best  = Bridge{};
     auto stack = std::vector<Bridge>{Bridge{}};
     repeat_until([&] {
         const auto bridge = stack.back();
         stack.pop_back();
         best = better(bridge, best) ? bridge : best;
-        std::ranges::for_each(
-            std::views::iota(usize{0}, components.size()), [&](const usize index) {
-                const auto& component = components.at(index);
-                const auto  bit       = u64{1} << index;
-                if ((bridge.used & bit) != 0
-                    or (component.left != bridge.port and component.right != bridge.port)) {
-                    return;
-                }
-                stack.push_back({
-                    .port     = component.left == bridge.port ? component.right : component.left,
-                    .used     = bridge.used | bit,
-                    .length   = bridge.length + 1,
-                    .strength = bridge.strength + component.left + component.right,
-                });
-            }
-        );
+        std::ranges::for_each(fitting.at(static_cast<usize>(bridge.port)), [&](const usize index) {
+            const auto& component = components.at(index);
+            const auto  bit       = u64{1} << index;
+            if ((bridge.used & bit) != 0) { return; }
+            stack.push_back({
+                .port     = component.left == bridge.port ? component.right : component.left,
+                .used     = bridge.used | bit,
+                .length   = bridge.length + 1,
+                .strength = bridge.strength + component.left + component.right,
+            });
+        });
         return stack.empty();
     });
     return best;
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return best_bridge(input, [](const Bridge& lhs, const Bridge& rhs) {
-               return lhs.strength > rhs.strength;
-           }).strength;
+    return best_bridge(
+               input,
+               [](const Bridge& lhs, const Bridge& rhs) { return lhs.strength > rhs.strength; }
+    ).strength;
 }
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    return best_bridge(input, [](const Bridge& lhs, const Bridge& rhs) {
-               return std::pair{lhs.length, lhs.strength} > std::pair{rhs.length, rhs.strength};
-           }).strength;
+    return best_bridge(
+               input,
+               [](const Bridge& lhs, const Bridge& rhs) {
+                   return std::pair{lhs.length, lhs.strength} > std::pair{rhs.length, rhs.strength};
+               }
+    ).strength;
 }
 
 namespace tests {

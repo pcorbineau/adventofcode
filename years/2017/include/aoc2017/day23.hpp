@@ -32,7 +32,8 @@ struct Instruction {
 };
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Instruction> {
-    return lines(input) | std::views::transform([](const std::string_view line) {
+    return lines(input)
+         | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Instruction{
                    .operation = words.at(0),
@@ -53,10 +54,9 @@ struct Coprocessor {
     }
 
     // Runs until the counter reaches `stop` or leaves the program
-    constexpr auto run(
-        const std::vector<Instruction>& code,
-        const isize                     stop
-    ) -> void {
+    constexpr auto
+    run(const std::vector<Instruction>& code,
+        const isize                     stop) -> void {
         repeat_until([&] {
             const auto& instruction = code.at(static_cast<usize>(counter));
             auto&       x           = registers.at(instruction.x.name);
@@ -95,7 +95,8 @@ struct Coprocessor {
     const auto last  = cpu.registers.at(2);
     const auto step  = -code.at(code.size() - 2).y.value;
     return static_cast<Result>(std::ranges::count_if(
-        std::views::iota(Result{0}, ((last - first) / step) + 1), [&](const Result index) {
+        std::views::iota(Result{0}, ((last - first) / step) + 1),
+        [&](const Result index) {
             const auto number = first + (index * step);
             return std::ranges::any_of(
                 std::views::iota(Result{2})

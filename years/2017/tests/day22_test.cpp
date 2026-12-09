@@ -6,8 +6,20 @@ using namespace aoc;
 using namespace aoc::y2017;
 using namespace aoc::y2017::day22;
 
-static_assert(part1(tests::input, tests::bursts_p1) == tests::expected_result_p1);
-static_assert(part2(tests::input, tests::bursts_p2) == tests::expected_result_p2);
+static_assert(
+    part1(
+        tests::input,
+        tests::bursts_p1
+    )
+    == tests::expected_result_p1
+);
+static_assert(
+    part2(
+        tests::input,
+        tests::bursts_p2
+    )
+    == tests::expected_result_p2
+);
 
 TEST_CASE("day22 : part1", "[day22]") {
     CHECK(part1(tests::input, tests::bursts_p1) == tests::expected_result_p1);

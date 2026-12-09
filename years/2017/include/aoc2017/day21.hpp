@@ -17,25 +17,25 @@ using Square = std::vector<std::string>;
 inline constexpr auto start = std::string_view{".#./..#/###"};
 
 [[nodiscard]] constexpr auto parse_square(const std::string_view text) -> Square {
-    return split(text, '/') | std::views::transform([](const std::string_view row) {
-               return std::string{row};
-           })
+    return split(text, '/')
+         | std::views::transform([](const std::string_view row) { return std::string{row}; })
          | std::ranges::to<std::vector>();
 }
 
 // Bits of the lit pixels, row-major
 [[nodiscard]] constexpr auto key(const Square& square) -> usize {
-    return std::ranges::fold_left(square | std::views::join, usize{0},
-                                  [](const usize bits, const char pixel) {
-                                      return (bits * 2) + usize{pixel == '#'};
-                                  });
+    return std::ranges::fold_left(
+        square | std::views::join,
+        usize{0},
+        [](const usize bits, const char pixel) { return (bits * 2) + usize{pixel == '#'}; }
+    );
 }
 
 [[nodiscard]] constexpr auto transposed(const Square& square) -> Square {
-    return std::views::iota(usize{0}, square.size()) | std::views::transform([&](const usize col) {
-               return square | std::views::transform([col](const std::string& row) {
-                          return row.at(col);
-                      })
+    return std::views::iota(usize{0}, square.size())
+         | std::views::transform([&](const usize col) {
+               return square
+                    | std::views::transform([col](const std::string& row) { return row.at(col); })
                     | std::ranges::to<std::string>();
            })
          | std::ranges::to<std::vector>();
@@ -79,7 +79,8 @@ struct Rules {
     const usize   row,
     const usize   col
 ) -> Square {
-    return std::views::iota(usize{0}, block) | std::views::transform([&](const usize line) {
+    return std::views::iota(usize{0}, block)
+         | std::views::transform([&](const usize line) {
                return grid.at((row * block) + line).substr(col * block, block);
            })
          | std::ranges::to<std::vector>();
@@ -90,28 +91,30 @@ struct Rules {
     const Rules&  rules,
     const Square& grid
 ) -> Square {
-    const auto block    = grid.size() % 2 == 0 ? usize{2} : usize{3};
-    const auto blocks   = grid.size() / block;
-    const auto enhanced = std::views::iota(usize{0}, blocks * blocks)
-                        | std::views::transform([&](const usize index) {
-                              return rules.enhance(
-                                  block_of(grid, block, index / blocks, index % blocks)
-                              );
-                          })
-                        | std::ranges::to<std::vector>();
+    const auto block  = grid.size() % 2 == 0 ? usize{2} : usize{3};
+    const auto blocks = grid.size() / block;
+    const auto enhanced
+        = std::views::iota(usize{0}, blocks * blocks)
+        | std::views::transform([&](const usize index) {
+              return rules.enhance(block_of(grid, block, index / blocks, index % blocks));
+          })
+        | std::ranges::to<std::vector>();
     const auto out = block + 1;
-    return std::views::iota(usize{0}, blocks * out) | std::views::transform([&](const usize line) {
+    return std::views::iota(usize{0}, blocks * out)
+         | std::views::transform([&](const usize line) {
                return std::views::iota(usize{0}, blocks)
                     | std::views::transform([&](const usize col) {
                           return enhanced.at(((line / out) * blocks) + col).at(line % out);
                       })
-                    | std::views::join | std::ranges::to<std::string>();
+                    | std::views::join
+                    | std::ranges::to<std::string>();
            })
          | std::ranges::to<std::vector>();
 }
 
 [[nodiscard]] constexpr auto square_of(const usize bits) -> Square {
-    return std::views::iota(usize{0}, usize{3}) | std::views::transform([bits](const usize row) {
+    return std::views::iota(usize{0}, usize{3})
+         | std::views::transform([bits](const usize row) {
                return std::views::iota(usize{0}, usize{3})
                     | std::views::transform([bits, row](const usize col) {
                           return ((bits >> (8 - (row * 3) - col)) & 1U) == 1 ? '#' : '.';
@@ -130,10 +133,11 @@ struct Rules {
     constexpr auto kinds   = usize{1} << 9U;
     const auto     rules   = parse_input(input);
     const auto     iterate = [&](const usize bits, const usize times) {
-        return std::ranges::fold_left(std::views::iota(usize{0}, times), square_of(bits),
-                                      [&](const Square& square, const usize /*iteration*/) {
-                                          return enhance(rules, square);
-                                      });
+        return std::ranges::fold_left(
+            std::views::iota(usize{0}, times),
+            square_of(bits),
+            [&](const Square& square, const usize /*iteration*/) { return enhance(rules, square); }
+        );
     };
     const auto present = [kinds](const std::vector<Result>& counts) {
         return std::views::iota(usize{0}, kinds)

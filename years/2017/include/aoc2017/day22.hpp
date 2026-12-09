@@ -44,7 +44,9 @@ struct Cluster {
     const auto rows = lines(input) | std::ranges::to<std::vector>();
     return {
         .side  = std::ssize(rows),
-        .nodes = rows | std::views::join | std::views::transform([](const char c) {
+        .nodes = rows
+               | std::views::join
+               | std::views::transform([](const char c) {
                      return c == '#' ? Node::infected : Node::clean;
                  })
                | std::ranges::to<std::vector>(),
@@ -63,10 +65,10 @@ struct Cluster {
     return static_cast<Result>(count_true(bursts, [&] {
         auto& node = cluster.at(carrier);
         switch (node) {
-        case Node::clean: direction = Point<isize>{} - quarter_turn(direction); break;
+        case Node::clean:    direction = Point<isize>{} - quarter_turn(direction); break;
         case Node::weakened: break;
         case Node::infected: direction = quarter_turn(direction); break;
-        case Node::flagged: direction = Point<isize>{} - direction; break;
+        case Node::flagged:  direction = Point<isize>{} - direction; break;
         }
         node                = evolve(node);
         const auto infected = node == Node::infected;

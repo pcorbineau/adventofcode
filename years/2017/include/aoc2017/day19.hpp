@@ -17,7 +17,8 @@ struct Diagram {
     [[nodiscard]] constexpr auto at(const Point<isize> point) const -> char {
         if (point.y < 0 or point.y >= std::ssize(rows)) { return ' '; }
         const auto row = rows.at(static_cast<usize>(point.y));
-        return point.x < 0 or point.x >= std::ssize(row) ? ' ' : row.at(static_cast<usize>(point.x));
+        return point.x < 0 or point.x >= std::ssize(row) ? ' '
+                                                         : row.at(static_cast<usize>(point.x));
     }
 };
 
@@ -42,10 +43,9 @@ struct Packet {
         if (tile == ' ') { return true; }
         if (tile >= 'A' and tile <= 'Z') { packet.letters += tile; }
         if (tile == '+') {
-            const auto left  = quarter_turn(packet.direction);
-            packet.direction = diagram.at(packet.position + left) == ' '
-                                 ? Point<isize>{} - left
-                                 : left;
+            const auto left = quarter_turn(packet.direction);
+            packet.direction
+                = diagram.at(packet.position + left) == ' ' ? Point<isize>{} - left : left;
         }
         packet.position = packet.position + packet.direction;
         ++packet.steps;

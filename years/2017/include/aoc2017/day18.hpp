@@ -31,7 +31,8 @@ struct Instruction {
 };
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Instruction> {
-    return lines(input) | std::views::transform([](const std::string_view line) {
+    return lines(input)
+         | std::views::transform([](const std::string_view line) {
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Instruction{
                    .operation = words.at(0),
@@ -97,10 +98,9 @@ struct Program {
 }
 
 // Runs `program` until it waits for a value or ends; returns the values sent
-constexpr auto run(
-    const std::vector<Instruction>& code,
-    Program&                        program
-) -> std::vector<Result> {
+constexpr auto
+run(const std::vector<Instruction>& code,
+    Program&                        program) -> std::vector<Result> {
     auto sent = std::vector<Result>{};
     repeat_until([&] {
         if (not program.running(code)) { return true; }
@@ -120,9 +120,9 @@ constexpr auto run(
 }
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    constexpr auto pid      = usize{'p' - 'a'};
-    const auto     code     = parse_input(input);
-    auto           programs = std::array<Program, 2>{};
+    constexpr auto pid               = usize{'p' - 'a'};
+    const auto     code              = parse_input(input);
+    auto           programs          = std::array<Program, 2>{};
     programs.at(1).registers.at(pid) = 1;
     auto sent_by_1                   = Result{0};
     repeat_until([&] {

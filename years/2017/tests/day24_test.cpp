@@ -17,7 +17,9 @@ TEST_CASE("day24 : part2", "[day24]") {
 }
 
 // Puzzle input exceeds constexpr limits: runtime only
-TEST_CASE("day24 : puzzle input", "[day24][input]") {
+TEST_CASE("day24 : puzzle input part1", "[day24][input]") {
     CHECK(part1(inputs::day24) == tests::puzzle_expected_p1);
+}
+TEST_CASE("day24 : puzzle input part2", "[day24][input]") {
     CHECK(part2(inputs::day24) == tests::puzzle_expected_p2);
 }
