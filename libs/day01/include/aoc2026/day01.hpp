@@ -3,6 +3,7 @@
 #include <aoc2026/inputs/day01.hpp>
 
 #include <algorithm>
+#include <array>
 #include <ranges>
 #include <string_view>
 #include <utility>
@@ -74,6 +75,12 @@ inline constexpr auto input              = R"(57
 43
 43
 76)";
+// clang-format off
+inline constexpr auto expected_parsed = std::array<Result, 21>{
+    57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43,
+    76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
+};
+// clang-format on
 inline constexpr auto expected_result_p1 = Result{76} * 57 * 43;
 inline constexpr auto expected_result_p2 = Result{45} * 78 * 55;
 
