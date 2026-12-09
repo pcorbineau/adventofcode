@@ -33,10 +33,12 @@ inline constexpr auto extent = isize{101};
     };
 
     auto grid = Grid{.width = extent, .height = extent, .cells = std::string(extent * extent, '?')};
-    auto queue                      = std::vector{Droid{
-                             .computer = Intcode{parse_program(input)},
-                             .position = {.x = extent / 2, .y = extent / 2}
-    }};
+    auto queue = std::vector{
+        Droid{
+            .computer = Intcode{parse_program(input)},
+            .position = {.x = extent / 2, .y = extent / 2},
+        },
+    };
     grid.at(queue.front().position) = 'D';
     auto head                       = usize{0};
     repeat_until([&] {

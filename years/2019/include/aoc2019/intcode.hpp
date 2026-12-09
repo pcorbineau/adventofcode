@@ -2,6 +2,7 @@
 #include <aoc/core.hpp>
 
 #include <algorithm>
+#include <array>
 #include <ranges>
 #include <string_view>
 #include <utility>
@@ -53,8 +54,9 @@ class Intcode {
 
   private:
     [[nodiscard]] constexpr auto address(const i64 parameter) -> i64 {
-        const auto mode = (at(ip_) / (parameter == 1 ? 100 : parameter == 2 ? 1000 : 10000)) % 10;
-        const auto position = ip_ + parameter;
+        constexpr auto divisors = std::array<i64, 4>{0, 100, 1000, 10000};
+        const auto     mode     = (at(ip_) / divisors.at(static_cast<usize>(parameter))) % 10;
+        const auto     position = ip_ + parameter;
         if (mode == 1) { return position; }
         if (mode == 2) { return relative_base_ + at(position); }
         return at(position);

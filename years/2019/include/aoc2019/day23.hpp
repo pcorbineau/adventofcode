@@ -68,7 +68,7 @@ inline constexpr auto nat       = i64{255};
         }
         return result.has_value();
     });
-    return *result;
+    return result.value();
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

@@ -103,12 +103,12 @@ struct Ship {
         Room                     room;
     };
 
-    auto droid = Intcode{program};
-    auto room  = parse_room(send(droid, ""));
-    auto seen  = std::vector{room.name};
-    auto queue = std::vector{Visit{.droid = droid, .path = {}, .room = room}};
-    auto ship  = Ship{};
-    auto head  = usize{0};
+    auto       droid = Intcode{program};
+    const auto room  = parse_room(send(droid, ""));
+    auto       seen  = std::vector{room.name};
+    auto       queue = std::vector{Visit{.droid = droid, .path = {}, .room = room}};
+    auto       ship  = Ship{};
+    auto       head  = usize{0};
     repeat_until([&] {
         const auto visit = queue.at(head++);
         std::ranges::for_each(visit.room.items, [&](const std::string& item) {

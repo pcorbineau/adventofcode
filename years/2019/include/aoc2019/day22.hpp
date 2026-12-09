@@ -13,6 +13,7 @@ struct Linear {
     Result b;
 };
 
+// NOLINTBEGIN(misc-no-recursion)
 // Without overflow: sizes stay below 2^62
 [[nodiscard]] constexpr auto mul_mod(
     const Result lhs,
@@ -24,6 +25,7 @@ struct Linear {
     const auto twice = (half + half) % modulus;
     return rhs % 2 == 0 ? twice : (twice + lhs) % modulus;
 }
+// NOLINTEND(misc-no-recursion)
 
 // `second` applied after `first`
 [[nodiscard]] constexpr auto compose(
@@ -37,6 +39,7 @@ struct Linear {
     };
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto power(
     const Linear shuffle,
     const Result times,
@@ -47,6 +50,7 @@ struct Linear {
     const auto square = compose(half, half, size);
     return times % 2 == 0 ? square : compose(square, shuffle, size);
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto parse_input(
     const std::string_view input,
@@ -57,10 +61,9 @@ struct Linear {
         Linear{.a = 1, .b = 0},
         [&](const Linear shuffle, const std::string_view line) {
             const auto value = parse_integer<Result>(line.substr(line.find_last_of(' ') + 1));
-            const auto step  = line.starts_with("cut") ? Linear{.a = 1, .b = (size - value) % size}
-                             : line.starts_with("deal with increment")
-                                 ? Linear{.a = value % size, .b = 0}
-                                 : Linear{.a = size - 1, .b = size - 1};
+            auto       step  = Linear{.a = size - 1, .b = size - 1}; // deal into new stack
+            if (line.starts_with("cut")) { step = {.a = 1, .b = (size - value) % size}; }
+            if (line.starts_with("deal with increment")) { step = {.a = value % size, .b = 0}; }
             return compose(shuffle, step, size);
         }
     );
@@ -77,12 +80,14 @@ struct Linear {
 }
 
 // Card at `position` after `times` shuffles of a deck of prime `size`
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto part2(
     const std::string_view input,
     const Result           size     = 119315717514047,
     const Result           times    = 101741582076661,
     const Result           position = 2020
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     const auto shuffle = power(parse_input(input, size), times, size);
     // Fermat: a^(size - 2) is the inverse of a
     const auto inverse = power({.a = shuffle.a, .b = 0}, size - 2, size).a;

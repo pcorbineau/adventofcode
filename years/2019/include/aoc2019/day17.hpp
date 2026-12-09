@@ -51,24 +51,28 @@ inline constexpr auto max_functions = usize{3};
     );
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 [[nodiscard]] constexpr auto decimal(const int value) -> std::string {
     const auto digit = static_cast<char>('0' + (value % 10));
     return value < 10 ? std::string(1, digit) : decimal(value / 10) + digit;
+}
+// NOLINTEND(misc-no-recursion)
+
+[[nodiscard]] constexpr auto facing_of(const char robot) noexcept -> Vector {
+    switch (robot) {
+    case '^': return {.x = 0, .y = -1};
+    case 'v': return {.x = 0, .y = 1};
+    case '<': return {.x = -1, .y = 0};
+    default:  return {.x = 1, .y = 0};
+    }
 }
 
 // Moves along the whole scaffold, e.g. "R,8"
 [[nodiscard]] constexpr auto path(const std::string_view view) -> std::vector<std::string> {
     const auto grid     = parse_grid(view);
     auto       position = grid.point_of(static_cast<isize>(grid.cells.find_first_of("^v<>")));
-    auto       facing   = [&]() -> Vector {
-        switch (grid.at(position)) {
-        case '^': return {.x = 0, .y = -1};
-        case 'v': return {.x = 0, .y = 1};
-        case '<': return {.x = -1, .y = 0};
-        default:  return {.x = 1, .y = 0};
-        }
-    }();
-    auto moves = std::vector<std::string>{};
+    auto       facing   = facing_of(grid.at(position));
+    auto       moves    = std::vector<std::string>{};
     repeat_until([&] {
         const auto right = quarter_turn(facing);
         const auto left  = Vector{.x = facing.y, .y = -facing.x};
@@ -98,6 +102,7 @@ inline constexpr auto max_functions = usize{3};
     return parts | std::views::join_with(',') | std::ranges::to<std::string>();
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 // Main routine then functions A, B and C, each on its own line
 [[nodiscard]] constexpr auto routine(const std::vector<std::string>& moves) -> std::string {
     using Function   = std::vector<std::string>;
@@ -155,6 +160,7 @@ inline constexpr auto max_functions = usize{3};
     };
     return solve(0, {}, "").value_or("");
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return alignment(camera(input));

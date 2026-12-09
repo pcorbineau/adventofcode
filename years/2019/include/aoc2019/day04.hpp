@@ -11,6 +11,7 @@
 
 namespace aoc::y2019::day04 {
 
+// NOLINTBEGIN(misc-no-recursion)
 // Appends every non-decreasing number of `length` digits extending `prefix`
 constexpr auto non_decreasing(
     const std::string&        prefix,
@@ -26,6 +27,7 @@ constexpr auto non_decreasing(
         non_decreasing(prefix + digit, length, numbers);
     });
 }
+// NOLINTEND(misc-no-recursion)
 
 // Counts the non-decreasing passwords in range whose run lengths are `valid`
 template <typename Valid>

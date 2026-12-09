@@ -25,7 +25,9 @@ inline constexpr auto center = 12;
         std::views::iota(0, cells),
         Bugs{0},
         [&](const Bugs bugs, const int cell) {
-            return grid.at(static_cast<usize>(cell)) == '#' ? bugs | (Bugs{1} << cell) : bugs;
+            return grid.at(static_cast<usize>(cell)) == '#'
+                     ? bugs | (Bugs{1} << static_cast<unsigned>(cell))
+                     : bugs;
         }
     );
 }
@@ -33,7 +35,7 @@ inline constexpr auto center = 12;
 [[nodiscard]] constexpr auto
 bit(const int row,
     const int column) noexcept -> Bugs {
-    return Bugs{1} << ((row * side) + column);
+    return Bugs{1} << static_cast<unsigned>((row * side) + column);
 }
 
 // Neighbours of each cell: on its level, on the level around and on the level inside
@@ -88,8 +90,10 @@ struct Neighbours {
             const auto count = std::popcount(bugs & table.same.at(index))
                              + std::popcount(outer & table.outer.at(index))
                              + std::popcount(inner & table.inner.at(index));
-            const auto alive = (bugs & (Bugs{1} << cell)) != 0;
-            return count == 1 or (not alive and count == 2) ? next | (Bugs{1} << cell) : next;
+            const auto alive = (bugs & (Bugs{1} << static_cast<unsigned>(cell))) != 0;
+            return count == 1 or (not alive and count == 2)
+                     ? next | (Bugs{1} << static_cast<unsigned>(cell))
+                     : next;
         }
     );
 }
@@ -115,7 +119,7 @@ struct Neighbours {
 ) -> Result {
     const auto table = neighbours();
     const auto levels
-        = static_cast<usize>(minutes + 3); // grows by one level each way every two minutes
+        = static_cast<usize>(minutes) + 3; // grows by one level each way every two minutes
     auto grid           = std::vector<Bugs>(levels);
     grid.at(levels / 2) = parse_input(input);
     std::ranges::for_each(std::views::iota(0, minutes), [&](const int) {

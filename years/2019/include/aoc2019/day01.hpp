@@ -9,11 +9,13 @@ namespace aoc::y2019::day01 {
 
 [[nodiscard]] constexpr auto fuel(const Result mass) noexcept -> Result { return (mass / 3) - 2; }
 
+// NOLINTBEGIN(misc-no-recursion)
 // Fuel of the module, then of the fuel itself, until it needs none
 [[nodiscard]] constexpr auto total_fuel(const Result mass) noexcept -> Result {
     const auto needed = fuel(mass);
     return needed <= 0 ? 0 : needed + total_fuel(needed);
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     return sum(lines(input) | to_integer<Result> | std::views::transform(fuel));

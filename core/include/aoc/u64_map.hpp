@@ -42,10 +42,11 @@ class U64Map {
         auto hash   = key * 0x9e3779b97f4a7c15ULL;
         hash       ^= hash >> 32U;
         auto index  = static_cast<usize>(hash) & (slots_.size() - 1);
-        while (slots_.at(index).has_value() and slots_.at(index)->first != key) {
+        while (true) {
+            const auto& slot = slots_.at(index);
+            if (not slot.has_value() or slot->first == key) { return index; }
             index = (index + 1) & (slots_.size() - 1);
         }
-        return index;
     }
 
     constexpr auto rehash() -> void {

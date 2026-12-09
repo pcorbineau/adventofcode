@@ -40,6 +40,7 @@ using Orbits = std::vector<std::pair<std::string_view, std::string_view>>;
     return path;
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 // Number of objects orbited, directly or not, by the object of orbit `index`
 [[nodiscard]] constexpr auto depth(
     const Orbits&        orbits,
@@ -54,6 +55,7 @@ using Orbits = std::vector<std::pair<std::string_view, std::string_view>>;
                           : 1 + depth(orbits, static_cast<usize>(it - orbits.begin()), memo);
     return memo.at(index);
 }
+// NOLINTEND(misc-no-recursion)
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto orbits = parse_input(input);

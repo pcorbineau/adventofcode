@@ -56,6 +56,7 @@ inline constexpr auto phases = 100;
     return to_text(digits);
 }
 
+// NOLINTBEGIN(misc-no-recursion)
 // C(n, k) mod a prime `modulus` below 5, by Lucas' theorem
 [[nodiscard]] constexpr auto binomial(
     const usize n,
@@ -70,6 +71,7 @@ inline constexpr auto phases = 100;
     const auto low = factorials.at(low_n) / (factorials.at(low_k) * factorials.at(low_n - low_k));
     return low * binomial(n / modulus, k / modulus, modulus) % modulus;
 }
+// NOLINTEND(misc-no-recursion)
 
 // The message lies in the second half, where a phase is a suffix sum:
 // after 100 phases, digit i is the sum of C(99 + j, j) * digit (i + j)

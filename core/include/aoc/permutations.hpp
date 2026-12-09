@@ -1,5 +1,7 @@
 #pragma once
 
+#include <aoc/core.hpp>
+
 #include <algorithm>
 #include <vector>
 
@@ -10,7 +12,10 @@ template <typename T>
 [[nodiscard]] constexpr auto permutations(std::vector<T> values) -> std::vector<std::vector<T>> {
     std::ranges::sort(values);
     auto result = std::vector<std::vector<T>>{};
-    do { result.push_back(values); } while (std::ranges::next_permutation(values).found);
+    repeat_until([&] {
+        result.push_back(values);
+        return not std::ranges::next_permutation(values).found;
+    });
     return result;
 }
 

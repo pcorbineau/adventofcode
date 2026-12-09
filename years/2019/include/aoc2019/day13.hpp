@@ -37,12 +37,12 @@ inline constexpr auto ball   = i64{4};
         case Intcode::State::output:
             output.at(received++ % 3) = game.output();
             if (received % 3 != 0) { break; }
-            if (output[0] == -1 and output[1] == 0) {
-                score = output[2];
-            } else if (output[2] == ball) {
-                ball_x = output[0];
-            } else if (output[2] == paddle) {
-                paddle_x = output[0];
+            if (output.at(0) == -1 and output.at(1) == 0) {
+                score = output.at(2);
+            } else if (output.at(2) == ball) {
+                ball_x = output.at(0);
+            } else if (output.at(2) == paddle) {
+                paddle_x = output.at(0);
             }
             break;
         }

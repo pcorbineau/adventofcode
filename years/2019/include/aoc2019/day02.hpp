@@ -11,10 +11,12 @@
 namespace aoc::y2019::day02 {
 
 // Value left at address 0
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto
 run(const std::vector<i64>& program,
     const Result            noun,
     const Result            verb) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     auto computer  = Intcode{program};
     computer.at(1) = noun;
     computer.at(2) = verb;

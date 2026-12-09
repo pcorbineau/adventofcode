@@ -67,11 +67,11 @@ struct Edge {
         const auto cell   = grid.at(visit.point);
         auto       needed = visit.needed;
         if (is_key(cell) and visit.distance > 0) {
-            edges.push_back(
-                {.target   = static_cast<usize>(cell - 'a'),
-                 .distance = visit.distance,
-                 .needed   = needed}
-            );
+            edges.push_back({
+                .target   = static_cast<usize>(cell - 'a'),
+                .distance = visit.distance,
+                .needed   = needed,
+            });
             needed |= bit(cell);
         }
         if (is_door(cell)) { needed |= bit(static_cast<char>(cell - 'A' + 'a')); }

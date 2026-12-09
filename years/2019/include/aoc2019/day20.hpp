@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -92,6 +93,23 @@ struct Maze {
     return {.portals = std::move(portals), .distances = std::move(distances)};
 }
 
+// Level reached through a portal, none above the outermost level or deeper than
+// the portal count, as such levels never help coming back
+[[nodiscard]] constexpr auto next_level(
+    const u64   level,
+    const bool  outer,
+    const bool  recursive,
+    const usize count
+) -> std::optional<u64> {
+    if (not recursive) { return level; }
+    if (outer) {
+        if (level == 0) { return std::nullopt; }
+        return level - 1;
+    }
+    if (level + 1 > count) { return std::nullopt; }
+    return level + 1;
+}
+
 // Fewest steps from AA to ZZ; with `recursive` levels, inner portals go one level deeper
 [[nodiscard]] constexpr auto shortest(
     const std::string_view input,
@@ -140,12 +158,9 @@ struct Maze {
                 if (level == 0) { push(-negative + walk, end); }
                 return;
             }
-            const auto outer = maze.portals.at(next).outer;
-            if (recursive and outer and level == 0) { return; }
-            const auto depth = not recursive ? level : outer ? level - 1 : level + 1;
-            // Deeper than the portal count: never needed to come back
-            if (depth > count) { return; }
-            push(-negative + walk + 1, (depth * count) + partner(next));
+            const auto depth = next_level(level, maze.portals.at(next).outer, recursive, count);
+            if (not depth) { return; }
+            push(-negative + walk + 1, (*depth * count) + partner(next));
         });
         return heap.empty();
     });

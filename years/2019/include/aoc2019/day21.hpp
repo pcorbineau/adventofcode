@@ -8,10 +8,12 @@
 namespace aoc::y2019::day21 {
 
 // Hull damage reported after running the springscript `script`
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto survey(
     const std::string_view input,
     const std::string_view script
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     auto droid = Intcode{parse_program(input)};
     droid.push_text(script);
     return droid.outputs().back();

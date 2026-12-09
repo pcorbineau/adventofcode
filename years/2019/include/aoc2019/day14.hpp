@@ -82,6 +82,7 @@ class Nanofactory {
     }
 
     // Post-order: every chemical after the ones it is made of
+    // NOLINTBEGIN(misc-no-recursion)
     constexpr auto visit(const usize chemical) -> void {
         if (visited_.at(chemical)) { return; }
         visited_.at(chemical) = true;
@@ -90,6 +91,7 @@ class Nanofactory {
         });
         order_.push_back(chemical);
     }
+    // NOLINTEND(misc-no-recursion)
 
     std::vector<Reaction> reactions_;
     std::vector<bool>     visited_;

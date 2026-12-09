@@ -12,10 +12,12 @@
 namespace aoc::y2019::day07 {
 
 // Thruster signal of the amplifiers wired in a loop until one halts
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 [[nodiscard]] constexpr auto signal(
     const std::vector<i64>& program,
     const std::vector<i64>& phases
 ) -> Result {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
     auto amplifiers = phases
                     | std::views::transform([&](const i64 phase) {
                           auto amplifier = Intcode{program};
