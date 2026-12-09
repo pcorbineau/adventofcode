@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/orthogonal.hpp>
 #include <aoc2024/inputs/day06.hpp>
 
 #include <algorithm>
@@ -14,14 +15,6 @@ namespace aoc::y2024::day06 {
 inline constexpr auto obstacle = '#';
 inline constexpr auto exited   = isize{-1};
 
-// Up, right, down, left: turning right is the next one
-inline constexpr auto directions = std::to_array<Point<isize>>({
-    {.x = 0, .y = -1},
-    {.x = 1, .y = 0},
-    {.x = 0, .y = 1},
-    {.x = -1, .y = 0},
-});
-
 struct Lab {
     Grid                              grid;
     isize                             start;
@@ -34,10 +27,10 @@ struct Lab {
     const auto& grid = lab.grid;
     lab.start        = static_cast<isize>(grid.cells.find('^'));
     const auto size  = grid.width * grid.height;
-    std::ranges::for_each(std::views::iota(usize{0}, directions.size()), [&](const usize dir) {
+    std::ranges::for_each(std::views::iota(usize{0}, orthogonal.size()), [&](const usize dir) {
         auto& stops = lab.stops.at(dir);
         stops.resize(static_cast<usize>(size));
-        const auto step = directions.at(dir);
+        const auto step = orthogonal.at(dir);
         const auto fill = [&](const isize index) {
             const auto next = grid.point_of(index) + step;
             if (not grid.contains(next)) {
@@ -45,8 +38,7 @@ struct Lab {
             } else if (grid.at(next) == obstacle) {
                 stops.at(static_cast<usize>(index)) = index;
             } else {
-                stops.at(static_cast<usize>(index))
-                    = stops.at(static_cast<usize>((next.y * grid.width) + next.x));
+                stops.at(static_cast<usize>(index)) = stops.at(cell_index(grid, next));
             }
         };
         // Up and left read smaller indices, down and right greater ones
@@ -72,10 +64,10 @@ struct Lab {
             seen.at(static_cast<usize>(index)) = true;
             visited.push_back(index);
         }
-        const auto next = point + directions.at(dir);
+        const auto next = point + orthogonal.at(dir);
         if (not grid.contains(next)) { return true; }
         if (grid.at(next) == obstacle) {
-            dir = (dir + 1) % directions.size();
+            dir = (dir + 1) % orthogonal.size();
         } else {
             point = next;
         }
@@ -98,7 +90,7 @@ struct Lab {
     auto        looped = false;
     repeat_until([&] {
         const auto point    = grid.point_of(index);
-        const auto step     = directions.at(dir);
+        const auto step     = orthogonal.at(dir);
         const auto stop     = lab.stops.at(dir).at(static_cast<usize>(index));
         // Distance to the extra obstacle when it is ahead on this line
         const auto delta    = target - point;
@@ -118,8 +110,8 @@ struct Lab {
         } else {
             index = stop;
         }
-        dir        = (dir + 1) % directions.size();
-        auto& seen = marks.at((static_cast<usize>(index) * directions.size()) + dir);
+        dir        = (dir + 1) % orthogonal.size();
+        auto& seen = marks.at((static_cast<usize>(index) * orthogonal.size()) + dir);
         if (seen == mark) {
             looped = true;
             return true;
@@ -136,7 +128,7 @@ struct Lab {
 
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto lab   = parse_input(input);
-    auto       marks = std::vector<usize>(lab.grid.cells.size() * directions.size());
+    auto       marks = std::vector<usize>(lab.grid.cells.size() * orthogonal.size());
     const auto path  = patrol(lab);
     // Visit i > 0 is marked with i
     return static_cast<Result>(
