@@ -82,7 +82,7 @@ inline constexpr std::array steps{
 }
 
 // Calls `done` until it returns true, in place of a raw loop
-constexpr auto repeat_until(auto&& done) -> void {
+constexpr auto repeat_until(auto done) -> void {
     std::ignore = std::ranges::find_if(std::views::iota(usize{0}), [&](usize) { return done(); });
 }
 
