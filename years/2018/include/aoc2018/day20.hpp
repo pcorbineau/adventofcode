@@ -67,14 +67,14 @@ struct Walk {
     const auto id = [&](const Room room) {
         return static_cast<usize>(std::ranges::lower_bound(rooms, room) - rooms.begin());
     };
-    auto neighbours = std::vector<std::vector<usize>>(rooms.size());
+    auto adjacency = std::vector<std::vector<usize>>(rooms.size());
     std::ranges::for_each(walk.doors, [&](const auto& door) {
-        neighbours.at(id(door.first)).push_back(id(door.second));
-        neighbours.at(id(door.second)).push_back(id(door.first));
+        adjacency.at(id(door.first)).push_back(id(door.second));
+        adjacency.at(id(door.second)).push_back(id(door.first));
     });
     return bfs_distances(
         rooms.size(),
-        [&](const usize room) -> const std::vector<usize>& { return neighbours.at(room); },
+        [&](const usize room) -> const std::vector<usize>& { return adjacency.at(room); },
         id(Room{})
     );
 }
