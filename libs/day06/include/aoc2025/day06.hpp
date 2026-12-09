@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc2025::day06 {
@@ -45,7 +46,8 @@ struct Worksheet {
 // Number made of the digits of `text`, ignoring spaces
 [[nodiscard]] constexpr auto read_number(auto&& text) -> Result {
     return std::ranges::fold_left(
-        text | std::views::filter([](const char c) { return c != ' '; }),
+        std::forward<decltype(text)>(text)
+            | std::views::filter([](const char c) { return c != ' '; }),
         Result{0},
         [](const Result number, const char digit) { return (number * 10) + (digit - '0'); }
     );
