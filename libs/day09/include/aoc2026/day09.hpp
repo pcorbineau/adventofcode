@@ -49,12 +49,14 @@ struct Step {
     Shapes       incoming; // traces of the adjacent tile connecting back
 };
 
+// clang-format off
 inline constexpr std::array steps{
     Step{.offset = {.x = 0, .y = -1}, .outgoing = shapes_of("|LJ"), .incoming = shapes_of("|F7")},
     Step{.offset = {.x = 0, .y = 1},  .outgoing = shapes_of("|F7"), .incoming = shapes_of("|LJ")},
     Step{.offset = {.x = 1, .y = 0},  .outgoing = shapes_of("-FL"), .incoming = shapes_of("-7J")},
     Step{.offset = {.x = -1, .y = 0}, .outgoing = shapes_of("-7J"), .incoming = shapes_of("-FL")},
 };
+// clang-format on
 
 [[nodiscard]] constexpr auto reversed(const Step& step) noexcept -> Step {
     return {

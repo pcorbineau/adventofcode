@@ -75,9 +75,9 @@ using InstructionList = std::vector<Instruction>;
         return {
             .id       = std::move(id),
             .location = OffsetLocation{
-                                       .reference_id = std::string(rest.substr(from + 6)),
-                                       .offset       = offset,
-                                       },
+                .reference_id = std::string(rest.substr(from + 6)),
+                .offset       = offset,
+            },
         };
     }
     if (rest.starts_with("between ")) {
@@ -87,9 +87,9 @@ using InstructionList = std::vector<Instruction>;
         return {
             .id       = std::move(id),
             .location = BetweenLocation{
-                                        .id1 = std::string(rest.substr(0, and_pos)),
-                                        .id2 = std::string(rest.substr(and_pos + 5)),
-                                        },
+                .id1 = std::string(rest.substr(0, and_pos)),
+                .id2 = std::string(rest.substr(and_pos + 5)),
+            },
         };
     }
     return {};
@@ -169,20 +169,20 @@ struct EquationSystem {
         if (const auto* exact = std::get_if<ExactLocation>(&instruction.location)) {
             // self = location
             equations.push_back({
-                .terms    = {{self, 1.0}                             },
+                .terms    = {{self, 1.0}},
                 .constant = {
-                             .x = static_cast<f64>(exact->location.x),
-                             .y = static_cast<f64>(exact->location.y),
-                             },
+                    .x = static_cast<f64>(exact->location.x),
+                    .y = static_cast<f64>(exact->location.y),
+                },
             });
         } else if (const auto* offset = std::get_if<OffsetLocation>(&instruction.location)) {
             // self - reference = offset
             equations.push_back({
                 .terms    = {{self, 1.0}, {index_of(offset->reference_id), -1.0}},
                 .constant = {
-                             .x = static_cast<f64>(offset->offset.x),
-                             .y = static_cast<f64>(offset->offset.y),
-                             },
+                    .x = static_cast<f64>(offset->offset.x),
+                    .y = static_cast<f64>(offset->offset.y),
+                },
             });
         } else if (const auto* between = std::get_if<BetweenLocation>(&instruction.location)) {
             // 2 * self - id1 - id2 = 0, built with subtract so repeated names are merged

@@ -110,6 +110,7 @@ struct Orientation {
     i32 yy;
 };
 
+// clang-format off
 inline constexpr std::array<Orientation, 8> square_orientations = {
     Orientation{.xx = 1,  .xy = 0,  .yx = 0,  .yy = 1 },
     Orientation{.xx = 1,  .xy = 0,  .yx = 0,  .yy = -1},
@@ -120,6 +121,7 @@ inline constexpr std::array<Orientation, 8> square_orientations = {
     Orientation{.xx = 0,  .xy = -1, .yx = 1,  .yy = 0 },
     Orientation{.xx = 0,  .xy = -1, .yx = -1, .yy = 0 },
 };
+// clang-format on
 
 [[nodiscard]] constexpr auto apply_orientation(
     const Orientation& orientation,

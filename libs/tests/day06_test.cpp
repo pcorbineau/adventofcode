@@ -37,18 +37,21 @@ static_assert(
     == WireList{
         .light     = 6,
         .neighbors = {
-                      9, 8,
-                      },
-}
+            9,
+            8,
+        },
+    }
 );
 static_assert(
     parse_wire_list("5-7,6,2")
     == WireList{
         .light     = 5,
         .neighbors = {
-                      7, 6,
-                      2, },
-}
+            7,
+            6,
+            2,
+        },
+    }
 );
 static_assert(part1(tests::input) == tests::expected_result_p1);
 static_assert(
@@ -62,20 +65,8 @@ static_assert(
 
 TEST_CASE("day06 : parse_wire_list", "[day06]") {
     CHECK(parse_wire_list("7-8") == WireList{.light = 7, .neighbors = {8}});
-    CHECK(
-        parse_wire_list("6-9,8")
-        == WireList{
-            .light     = 6,
-            .neighbors = {9, 8}
-    }
-    );
-    CHECK(
-        parse_wire_list("5-7,6,2")
-        == WireList{
-            .light     = 5,
-            .neighbors = {7, 6, 2}
-    }
-    );
+    CHECK(parse_wire_list("6-9,8") == WireList{.light = 6, .neighbors = {9, 8}});
+    CHECK(parse_wire_list("5-7,6,2") == WireList{.light = 5, .neighbors = {7, 6, 2}});
 }
 
 TEST_CASE("day06 : part1", "[day06]") {

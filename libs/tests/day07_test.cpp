@@ -19,66 +19,70 @@ static_assert(
     == Instruction{
         .id       = "A",
         .location = ExactLocation{
-                                  .location = Point<i32>{
+            .location = Point<i32>{
                 .x = 10606,
                 .y = 13707,
-            }, },
-}
+            },
+        },
+    }
 );
 static_assert(
     parse_line(tests::line_2)
     == Instruction{
         .id       = "B",
         .location = OffsetLocation{
-                                   .reference_id = "A",
-                                   .offset       = Point<i32>{
+            .reference_id = "A",
+            .offset       = Point<i32>{
                       .x = 17,
                       .y = -161,
-            }, },
-}
+            },
+        },
+    }
 );
 static_assert(
     parse_line(tests::line_6)
     == Instruction{
         .id       = "SHOVEL",
         .location = BetweenLocation{
-                                    .id1 = "F",
-                                    .id2 = "C",
-                                    },
-}
+            .id1 = "F",
+            .id2 = "C",
+        },
+    }
 );
 static_assert(
     parse_line(tests::line_8)
     == Instruction{
         .id       = "D",
         .location = BetweenLocation{
-                                    .id1 = "E",
-                                    .id2 = "B",
-                                    },
-}
+            .id1 = "E",
+            .id2 = "B",
+        },
+    }
 );
 static_assert(
     parse_line("G is +0,-0 from H")
     == Instruction{
         .id       = "G",
         .location = OffsetLocation{
-                                   .reference_id = "H",
-                                   .offset       = Point<i32>{
+            .reference_id = "H",
+            .offset       = Point<i32>{
                       .x = 0,
                       .y = 0,
-            }, },
-}
+            },
+        },
+    }
 );
 static_assert(
     parse_line("A is at 1,2\r")
     == Instruction{
         .id       = "A",
         .location = ExactLocation{
-                                  .location = Point<i32>{
+            .location = Point<i32>{
                 .x = 1,
                 .y = 2,
-            }, },
-}
+            },
+        },
+    }
 );
 static_assert(parse_line("not an instruction") == Instruction{});
 static_assert(parse_line("A is somewhere") == Instruction{});
@@ -138,24 +142,24 @@ TEST_CASE("day07 : parse_line", "[day07]") {
         == Instruction{
             .id       = "B",
             .location = OffsetLocation{
-                                       .reference_id = "A",
-                                       .offset       = Point<i32>{.x = 17, .y = -161},
-                                       },
-    }
+                .reference_id = "A",
+                .offset       = Point<i32>{.x = 17, .y = -161},
+            },
+        }
     );
     CHECK(
         parse_line(tests::line_6)
         == Instruction{
             .id       = "SHOVEL",
             .location = BetweenLocation{.id1 = "F", .id2 = "C"},
-    }
+        }
     );
     CHECK(
         parse_line(tests::line_8)
         == Instruction{
             .id       = "D",
             .location = BetweenLocation{.id1 = "E", .id2 = "B"},
-    }
+        }
     );
 }
 
@@ -178,7 +182,7 @@ TEST_CASE("day07 : parse_line edge cases", "[day07]") {
         == Instruction{
             .id       = "G",
             .location = OffsetLocation{.reference_id = "H", .offset = Point<i32>{.x = 0, .y = 0}},
-    }
+        }
     );
     CHECK(
         parse_line("A is at 1,2\r")
