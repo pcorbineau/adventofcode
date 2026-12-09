@@ -14,16 +14,15 @@
 namespace aoc2026 {
 using Result = i64;
 
-// Turns any contiguous range of characters (e.g. a std::views::split chunk)
-// into a std::string_view.
+// Contiguous range of characters (e.g. a split chunk) -> std::string_view
 constexpr auto to_string_view = std::views::transform([](const auto& rng) {
     return std::string_view{std::ranges::begin(rng), std::ranges::end(rng)};
 });
 
 constexpr auto remove_empty
-    = std::views::filter([](const std::string_view str) { return !str.empty(); });
+    = std::views::filter([](const std::string_view str) { return not str.empty(); });
 
-// Non-empty fields of `input` separated by `delimiter`, as string views.
+// Non-empty fields of `input` separated by `delimiter`
 [[nodiscard]] constexpr auto split(
     const std::string_view input,
     const char             delimiter
@@ -31,9 +30,10 @@ constexpr auto remove_empty
     return input | std::views::split(delimiter) | to_string_view | remove_empty;
 }
 
-// Non-empty lines of `input`, as string views.
+// Non-empty lines of `input`
 [[nodiscard]] constexpr auto lines(const std::string_view input) { return split(input, '\n'); }
 
+// 0 when `str` does not start with a number
 template <std::integral T>
 [[nodiscard]] constexpr auto parse_integer(const std::string_view str) -> T {
     T value{};
@@ -66,6 +66,12 @@ template <
 template <typename T = Result>
 [[nodiscard]] constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
+}
+
+// Calls `step` until it returns true
+template <std::invocable F>
+constexpr auto repeat_until(F step) -> void {
+    while (not std::invoke(step)) {}
 }
 
 template <typename T = Result>

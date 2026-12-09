@@ -141,10 +141,9 @@ AlignConsecutiveMacros:
 AlignConsecutiveShortCaseStatements:
   Enabled: true
   AlignCaseColons: false
-# Columns of brace-initialized arrays, left-aligned
-#   {{1,   "a"  },
-#    {100, "bcd"}}
-AlignArrayOfStructures: Left
+# Not aligned: it mangles nested designated initializers. Hand-aligned
+# tables use `// clang-format off` instead.
+AlignArrayOfStructures: None
 AlignTrailingComments:
   Kind: Always
   OverEmptyLines: 1

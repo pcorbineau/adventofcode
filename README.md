@@ -2,6 +2,8 @@
 
 My [Advent of Code 2026](https://adventofcode.com/2026) solutions in C++23.
 
+Coding rules: see [RULES.md](RULES.md).
+
 ## Build
 
 Requires CMake, Conan 2 and a C++23 compiler.
@@ -52,9 +54,7 @@ Example for day 2 (replace `02` / `2` with the day you're adding).
 
 3. **Add tests**: create `libs/tests/day02_test.cpp` (based on `day01_test.cpp`), with `static_assert`s on the examples so they're checked at compile time, then in `libs/tests/CMakeLists.txt` add it to the sources of `aoc2026-tests` and link `day02`.
 
-4. **Wire it into the app**:
-   - `app/CMakeLists.txt`: add `aoc_download_input(2026 2)` so the input is downloaded.
-   - `app/main.cpp`: add `AOC_DAY(2, day02)` next to the existing ones.
+4. **Wire it into the app**: in `app/main.cpp`, add `AOC_DAY(2, day02)` next to the existing ones (the input is downloaded automatically for every `libs/dayNN`).
 
 5. **Re-configure, build and run**:
 

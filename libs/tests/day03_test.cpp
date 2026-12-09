@@ -60,6 +60,7 @@ TEST_CASE("day03 : part2 input expect 196 squares ", "[day03]") {
     CHECK(part2(tests::input_p2_8) == tests::expected_196_squares);
 }
 
+// Puzzle input exceeds constexpr limits: runtime only
 TEST_CASE("day03 : puzzle input", "[day03][input]") {
     CHECK(part1(inputs::day03) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day03) == tests::puzzle_expected_p2);

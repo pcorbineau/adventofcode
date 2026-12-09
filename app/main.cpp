@@ -18,14 +18,14 @@ auto main(
     const char* const argv[]
 ) -> int {
     const auto day = parse_args({argv, static_cast<aoc2026::usize>(argc)});
-    if (!day) {
+    if (not day) {
         std::println("{}", describe(day.error()));
         return 1;
     }
     std::println("Running day {}", *day);
 
     const auto input = loading_input_file(*day);
-    if (!input) {
+    if (not input) {
         std::println("{}", describe(input.error()));
         return 1;
     }

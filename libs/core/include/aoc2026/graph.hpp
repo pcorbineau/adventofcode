@@ -9,10 +9,8 @@ namespace aoc2026 {
 
 inline constexpr auto unreached = i32{-1};
 
-// Breadth-first search over nodes numbered 0..node_count-1.
-// `neighbors(node)` returns a range of the nodes reachable in one step.
-// Returns the number of steps from `source` to every node (`unreached` when the
-// node cannot be reached, or only beyond `max_depth` steps).
+// Steps from `source` to each node 0..node_count-1 (`unreached` if unreachable
+// within `max_depth`). `neighbors(node)` returns the nodes one step away.
 template <typename NeighborsFn>
 [[nodiscard]] constexpr auto bfs_distances(
     const usize              node_count,
@@ -27,8 +25,7 @@ template <typename NeighborsFn>
     distances.at(source) = 0;
     queue.push_back(source);
 
-    // The queue grows while it is being read, so an index loop is the
-    // simplest way to walk it without a separate std::queue allocation.
+    // The queue grows while being read
     for (usize head = 0; head < queue.size(); ++head) {
         const auto node  = queue.at(head);
         const auto depth = distances.at(node);

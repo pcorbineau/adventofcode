@@ -25,6 +25,34 @@ struct StringMaker<Coordinates> {
 };
 } // namespace Catch
 
+static_assert(
+    parse_wire_list("7-8")
+    == WireList{
+        .light     = 7,
+        .neighbors = {8},
+    }
+);
+static_assert(
+    parse_wire_list("6-9,8")
+    == WireList{
+        .light     = 6,
+        .neighbors = {
+            9,
+            8,
+        },
+    }
+);
+static_assert(
+    parse_wire_list("5-7,6,2")
+    == WireList{
+        .light     = 5,
+        .neighbors = {
+            7,
+            6,
+            2,
+        },
+    }
+);
 static_assert(part1(tests::input) == tests::expected_result_p1);
 static_assert(
     locate_light(
@@ -37,20 +65,8 @@ static_assert(
 
 TEST_CASE("day06 : parse_wire_list", "[day06]") {
     CHECK(parse_wire_list("7-8") == WireList{.light = 7, .neighbors = {8}});
-    CHECK(
-        parse_wire_list("6-9,8")
-        == WireList{
-            .light     = 6,
-            .neighbors = {9, 8}
-    }
-    );
-    CHECK(
-        parse_wire_list("5-7,6,2")
-        == WireList{
-            .light     = 5,
-            .neighbors = {7, 6, 2}
-    }
-    );
+    CHECK(parse_wire_list("6-9,8") == WireList{.light = 6, .neighbors = {9, 8}});
+    CHECK(parse_wire_list("5-7,6,2") == WireList{.light = 5, .neighbors = {7, 6, 2}});
 }
 
 TEST_CASE("day06 : part1", "[day06]") {
@@ -63,6 +79,7 @@ TEST_CASE("day06 : part2 example", "[day06]") {
     CHECK(position == tests::example_expected_position);
 }
 
+// Puzzle input exceeds constexpr limits: runtime only
 TEST_CASE("day06 : puzzle input", "[day06][input]") {
     CHECK(part1(inputs::day06) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day06) == tests::puzzle_expected_p2);

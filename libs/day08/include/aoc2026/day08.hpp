@@ -7,6 +7,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace aoc2026::day08 {
 
@@ -15,33 +16,33 @@ struct Password {
     usize            start;
     usize            length;
 };
-// Returns the value part of a "Key: value" line.
-constexpr auto parse_line(std::string_view line) -> std::string_view {
+// "Key: value" -> "value"
+[[nodiscard]] constexpr auto parse_line(std::string_view line) -> std::string_view {
     const auto colon = line.find(':');
     return strip(colon == std::string_view::npos ? line : line.substr(colon + 1));
 }
 
-constexpr auto parse_input(std::string_view input) -> Password {
-    auto       rows  = lines(input);
-    auto       it    = std::ranges::begin(rows);
-    const auto seed  = parse_line(*it++);
-    const auto start = parse_integer<usize>(parse_line(*it++));
-    const auto len   = parse_integer<usize>(parse_line(*it));
-    return Password{.seed = seed, .start = start, .length = len};
+[[nodiscard]] constexpr auto parse_input(std::string_view input) -> Password {
+    const auto values
+        = lines(input) | std::views::transform(parse_line) | std::ranges::to<std::vector>();
+    return {
+        .seed   = values.at(0),
+        .start  = parse_integer<usize>(values.at(1)),
+        .length = parse_integer<usize>(values.at(2)),
+    };
 }
 
-// Each step k appends reverse(output[k-1, 2k-1)). With a seed of n >= 2
-// characters no step is ever clamped, so the length after step k is n + k(k+1)/2
-// and any position maps back to an earlier one until it lands in the seed.
+// Step k appends reverse(output[k-1, 2k-1)), so with a seed of n >= 2
+// characters the length after step k is n + k(k+1)/2.
 class LazyOutput {
   public:
     constexpr explicit LazyOutput(std::string_view seed) : seed_{seed} {}
 
     [[nodiscard]] constexpr auto at(usize pos) const -> char {
-        // A 1-character seed only ever repeats itself.
+        // A 1-character seed only repeats itself
         if (seed_.size() == 1) { return seed_.front(); }
-        // Each map-back shrinks pos to about sqrt(2 * pos): 64 rounds is far
-        // more than any usize needs, and positions in the seed stay put.
+        // Each map-back shrinks pos to ~sqrt(2 * pos): 64 rounds is plenty, and
+        // seed positions are fixed points
         constexpr usize max_rounds = 64;
         const auto      source     = std::ranges::fold_left(
             std::views::iota(usize{0}, max_rounds),
@@ -56,9 +57,9 @@ class LazyOutput {
         return seed_.size() + (step * (step + 1) / 2);
     }
 
-    // Smallest step whose resulting length exceeds pos.
+    // Smallest step whose resulting length exceeds pos
     [[nodiscard]] constexpr auto step_containing(usize pos) const -> usize {
-        // step^2 / 2 > pos once step > sqrt(2 * pos): stays far from overflow.
+        // Upper bound just above sqrt(2 * pos), far from overflow
         const auto shift = (static_cast<usize>(std::bit_width(pos)) / 2) + 1;
         const auto upper = usize{1} << shift;
         return *std::ranges::partition_point(
@@ -67,7 +68,7 @@ class LazyOutput {
         );
     }
 
-    // Position this character was copied from (always earlier).
+    // Earlier position this character was copied from
     [[nodiscard]] constexpr auto map_back(usize pos) const -> usize {
         const auto step   = step_containing(pos);
         const auto before = length_after(step - 1);
@@ -77,7 +78,7 @@ class LazyOutput {
     std::string_view seed_;
 };
 
-constexpr auto fast_algorithm(const Password& password) -> std::string {
+[[nodiscard]] constexpr auto fast_algorithm(const Password& password) -> std::string {
     const LazyOutput output{password.seed};
     const auto       first = password.start - 1;
     return std::views::iota(first, first + password.length)
@@ -85,11 +86,11 @@ constexpr auto fast_algorithm(const Password& password) -> std::string {
          | std::ranges::to<std::string>();
 }
 
-constexpr auto part1(std::string_view input) -> std::string {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> std::string {
     const auto password = parse_input(input);
     return fast_algorithm(password);
 }
-constexpr auto part2(std::string_view input) -> std::string {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> std::string {
     auto password   = parse_input(input);
     password.start += 100'000'000'000'000;
     return fast_algorithm(password);
@@ -103,7 +104,6 @@ Password length: 8
 inline constexpr auto expected_result_p1 = "dceacbed";
 inline constexpr auto expected_result_p2 = "edebcaac";
 
-// Uncomment once the puzzle answers are known
 inline constexpr auto puzzle_expected_p1 = "vgqwghpqwmbhpqvq";
 inline constexpr auto puzzle_expected_p2 = "mbqpqvgmbhpwqvgm";
 

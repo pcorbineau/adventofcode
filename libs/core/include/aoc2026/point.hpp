@@ -4,7 +4,7 @@
 
 namespace aoc2026 {
 
-// A 2D point, also used as a displacement between two points.
+// A 2D point, or a displacement between two points
 template <typename T>
 struct Point {
     T x;
@@ -27,7 +27,7 @@ struct Point {
     }
 };
 
-// The displacement turned by a quarter turn: (x, y) -> (-y, x).
+// (x, y) -> (-y, x)
 template <typename T>
 [[nodiscard]] constexpr auto quarter_turn(const Point<T>& point) noexcept -> Point<T> {
     return {.x = -point.y, .y = point.x};
