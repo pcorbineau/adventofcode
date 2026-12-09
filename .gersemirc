@@ -1,5 +1,0 @@
-line_length: 100
-indent: 4
-warn_about_unknown_commands: false
-list_expansion: favour-expansion
-sort_order: case-insensitive
