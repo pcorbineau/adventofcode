@@ -53,7 +53,7 @@ struct Region {
     return {
         .grid       = std::move(grid),
         .robots     = std::move(robots),
-        .to_shelter = std::move(to_shelter)
+        .to_shelter = std::move(to_shelter),
     };
 }
 

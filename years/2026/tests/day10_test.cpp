@@ -10,8 +10,7 @@ static_assert(compute_region(tests::region_1) == tests::expected_region_p1_1);
 static_assert(compute_region(tests::region_2) == tests::expected_region_p1_2);
 static_assert(compute_region(tests::region_3) == tests::expected_region_p1_3);
 static_assert(compute_region_together(tests::region_1) == tests::expected_region_p2_1);
-static_assert(compute_region_together(tests::region_2) == tests::expected_region_p2_2);
-// No static_assert for region 3 nor part2: exceeds the default constexpr limits
+// No static_assert for regions 2-3 nor part2: exceeds the default constexpr limits
 static_assert(part1(tests::input) == tests::expected_result_p1);
 
 TEST_CASE("day10 : regions", "[day10]") {
