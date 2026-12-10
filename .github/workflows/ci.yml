@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 env:
-  # Same major version as the local clang-tidy build (LLVM development branch)
-  LLVM_VERSION: 24
+  # Latest stable LLVM: a fixed clang-tidy keeps the ctcache valid across days
+  LLVM_VERSION: 23
   # Same GCC as locally; clang-tidy cannot parse the GCC 14 <ranges> headers
   GCC_VERSION: 15
   CC: gcc-15
@@ -50,16 +50,32 @@ jobs:
       - name: ruff
         run: ruff format --check scripts
 
-  static-analysis:
-    name: Static analysis
+  static-analysis-shard:
+    name: Static analysis (${{ matrix.name }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      # Balanced by translation unit count
+      matrix:
+        include:
+          - name: 2015-2017
+            regex: years/201[5-7]/
+          - name: 2018-2020
+            regex: years/(201[89]|2020)/
+          - name: 2021-2023
+            regex: years/202[1-3]/
+          - name: 2024-2026, app
+            regex: (years/202[4-6]|app|core)/
+    env:
+      SHARD: ${{ strategy.job-index }}
+      SHARD_REGEX: ${{ matrix.regex }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:
           aoc-session: ${{ secrets.AOC_SESSION }}
-          ccache-key: static-analysis
+          ccache-key: static-analysis-${{ strategy.job-index }}
 
       - name: Restore apt packages
         id: apt-cache
@@ -73,13 +89,14 @@ jobs:
         run: |
           mkdir -p ~/apt-archives/partial
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
-          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-${LLVM_VERSION} main" | sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives" clang-tidy-${LLVM_VERSION} cppcheck
           sudo chown -R "$USER" ~/apt-archives
 
-      # The LLVM snapshot changes daily, so save a fresh copy of the packages each run
+      # Point releases of the stable branch still update the packages
       - name: Save apt packages
+        if: strategy.job-index == 0
         uses: actions/cache/save@v6
         with:
           path: ~/apt-archives
@@ -93,7 +110,6 @@ jobs:
           git -C ~/ctcache checkout --quiet ${CTCACHE_COMMIT}
           echo "CTCACHE_CLANG_TIDY=$(command -v clang-tidy-${LLVM_VERSION})" >> "$GITHUB_ENV"
           echo "CTCACHE_DIR=$HOME/.ctcache" >> "$GITHUB_ENV"
-          # The LLVM snapshot changes daily: a new clang-tidy starts a new cache
           echo "version=$(clang-tidy-${LLVM_VERSION} --version | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore clang-tidy cache
@@ -101,23 +117,44 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.ctcache
-          key: ctcache-${{ steps.ctcache.outputs.version }}-${{ github.run_id }}
-          restore-keys: ctcache-${{ steps.ctcache.outputs.version }}-
+          key: ctcache-${{ steps.ctcache.outputs.version }}-${{ env.SHARD }}-${{ github.run_id }}
+          restore-keys: ctcache-${{ steps.ctcache.outputs.version }}-${{ env.SHARD }}-
 
+      - name: Restore cppcheck cache
+        id: cppcheck-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: build/Debug/cppcheck
+          key: cppcheck-${{ env.SHARD }}-${{ github.run_id }}
+          restore-keys: cppcheck-${{ env.SHARD }}-
+
+      # Input headers and generated sources are written at configure time: no build needed
       - name: Configure
+        run: cmake --preset conan-debug -DAOC_USE_PCH=OFF
+
+      - name: Select shard sources
+        run: |
+          mkdir -p build/shard build/Debug/cppcheck
+          jq --arg re "^${PWD}/${SHARD_REGEX}" '[.[] | select(.file | test($re))]' \
+            build/Debug/compile_commands.json > build/shard/compile_commands.json
+          echo "$(jq length build/shard/compile_commands.json) translation units"
+
+      - name: clang-tidy
+        run: run-clang-tidy-${LLVM_VERSION} -clang-tidy-binary="$HOME/ctcache/clang-tidy" -p=build/shard -quiet
+
+      - name: cppcheck
+        if: ${{ !cancelled() }}
         run: >
-          cmake --preset conan-debug
-          -DAOC_USE_PCH=OFF
-          -DCLANG_TIDY_EXE="$HOME/ctcache/clang-tidy"
-          -DRUN_CLANG_TIDY_EXE="$(command -v run-clang-tidy-${LLVM_VERSION})"
-          -DCPPCHECK_EXE="$(command -v cppcheck)"
-
-      # Generated input headers must exist before clang-tidy parses the sources
-      - name: Build
-        run: cmake --build --preset conan-debug --parallel
-
-      - name: Static analysis
-        run: cmake --build --preset conan-debug --target static-analysis
+          cppcheck
+          --project=build/shard/compile_commands.json
+          --cppcheck-build-dir=build/Debug/cppcheck
+          -j "$(nproc)"
+          --std=c++23
+          --enable=warning,style,performance,portability
+          --inline-suppr
+          --error-exitcode=1
+          --quiet
+          --suppressions-list=.cppcheck-suppressions
 
       # Saved even when analysis fails: the clean translation units stay cached
       - name: Save clang-tidy cache
@@ -127,6 +164,21 @@ jobs:
           path: ~/.ctcache
           key: ${{ steps.ctcache-cache.outputs.cache-primary-key }}
 
+      - name: Save cppcheck cache
+        if: always() && steps.cppcheck-cache.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: build/Debug/cppcheck
+          key: ${{ steps.cppcheck-cache.outputs.cache-primary-key }}
+
+  # Required status check
+  static-analysis:
+    name: Static analysis
+    needs: static-analysis-shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.static-analysis-shard.result }}" = success
 
   test:
     name: Test
