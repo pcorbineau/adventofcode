@@ -4,6 +4,19 @@ project(adventofcode LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Compiler cache, unless a launcher is already given (e.g. by CI)
+find_program(CCACHE_EXE NAMES ccache)
+if(CCACHE_EXE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
+    # Sloppiness needed for ccache to cache precompiled headers and their users
+    set(CMAKE_CXX_COMPILER_LAUNCHER
+        ${CMAKE_COMMAND}
+        -E
+        env
+        CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime
+        ${CCACHE_EXE}
+    )
+endif()
+
 include(CTest)
 enable_testing()
 

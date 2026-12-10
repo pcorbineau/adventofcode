@@ -6,15 +6,17 @@ Coding rules: see [RULES.md](RULES.md).
 
 ## Build
 
-Requires CMake, Conan 2 and a C++23 compiler.
+Requires CMake, Conan 2, Ninja and a C++23 compiler (Python 3.10+ and ccache are optional but speed things up).
 
 ```sh
-conan install . --build=missing
+conan install . --build=missing -c tools.cmake.cmaketoolchain:generator=Ninja
 cmake --preset conan-release
 cmake --build --preset conan-release
 ```
 
-Puzzle inputs are downloaded at configure time and embedded in the binaries: copy `.env.example` to `.env` and set your `AOC_SESSION` cookie.
+Puzzle inputs are downloaded at configure time and embedded in the binaries: copy `.env.example` to `.env` and set your `AOC_SESSION` cookie. They are downloaded once, concurrently, to `~/.cache/adventofcode/inputs` (`AOC_INPUTS_DIR` to change it) and shared by every build directory.
+
+Build speed: ccache is used automatically when found, the tests share a precompiled header (`-DAOC_USE_PCH=OFF` to disable) and the `aoc` runner compiles one source per year in parallel.
 
 ## Run
 

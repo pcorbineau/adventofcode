@@ -107,6 +107,7 @@ jobs:
       - name: Configure
         run: >
           cmake --preset conan-debug
+          -DAOC_USE_PCH=OFF
           -DCLANG_TIDY_EXE="$HOME/ctcache/clang-tidy"
           -DRUN_CLANG_TIDY_EXE="$(command -v run-clang-tidy-${LLVM_VERSION})"
           -DCPPCHECK_EXE="$(command -v cppcheck)"

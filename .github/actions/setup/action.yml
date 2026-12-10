@@ -69,7 +69,7 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: conan install . --settings=build_type=${{ inputs.build-type }} --settings=compiler.cppstd=23 --build=missing
+      run: conan install . --settings=build_type=${{ inputs.build-type }} --settings=compiler.cppstd=23 --conf=tools.cmake.cmaketoolchain:generator=Ninja --build=missing
 
     - name: Save Conan packages
       if: steps.conan-cache.outputs.cache-hit != 'true'
@@ -86,7 +86,7 @@ runs:
     # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
     - uses: actions/cache@v6
       with:
-        path: build/${{ inputs.build-type }}/inputs
+        path: ~/.cache/adventofcode/inputs
         key: aoc-inputs-${{ hashFiles('years/*/tests/day*_test.cpp') }}
         restore-keys: aoc-inputs-
 
@@ -98,3 +98,5 @@ runs:
         echo "AOC_SESSION=${AOC_SESSION}" >> "$GITHUB_ENV"
         echo "AOC_USER_AGENT=github.com/${GITHUB_REPOSITORY} CI" >> "$GITHUB_ENV"
         echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+        # Lets ccache cache the precompiled headers and their users
+        echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime" >> "$GITHUB_ENV"

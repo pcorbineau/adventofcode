@@ -61,6 +61,7 @@ auto main(
         std::println("{}", options.error());
         return 1;
     }
+    const auto solutions = all_solutions();
     if (const auto unsolved = find_unsolved(solutions, options->queries)) {
         std::println("{}", *unsolved);
         return 1;
