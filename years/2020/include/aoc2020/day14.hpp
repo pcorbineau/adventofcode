@@ -42,23 +42,25 @@ struct Program {
 [[nodiscard]] constexpr auto
 run(const std::string_view input,
     auto                   decode) -> Result {
-    const auto writes = std::ranges::fold_left(
-                            lines(input),
-                            Program{.mask = {.ones = 0, .floating = 0}, .writes = {}},
-                            [&](Program program, const std::string_view line) {
-                                const auto value = line.substr(line.find(" = ") + 3);
-                                if (line.starts_with("mask")) {
-                                    program.mask = parse_mask(value);
-                                } else {
-                                    program.writes.append_range(decode(
-                                        program.mask,
-                                        parse_integer<u64>(line.substr(4)),
-                                        parse_integer<u64>(value)
-                                    ));
-                                }
-                                return program;
-                            }
-    ).writes;
+    const auto writes
+        = std::ranges::fold_left(
+              lines(input),
+              Program{.mask = {.ones = 0, .floating = 0}, .writes = {}},
+              [&](Program program, const std::string_view line) {
+                  constexpr auto equals = std::string_view{" = "};
+                  const auto     value  = line.substr(line.find(equals) + equals.size());
+                  if (line.starts_with("mask")) {
+                      program.mask = parse_mask(value);
+                  } else {
+                      program.writes.append_range(decode(
+                          program.mask,
+                          parse_integer<u64>(line.substr(std::string_view{"mem["}.size())),
+                          parse_integer<u64>(value)
+                      ));
+                  }
+                  return program;
+              }
+        ).writes;
     // The last write to each address wins: sort by address, latest first
     auto order = std::views::iota(usize{0}, writes.size()) | std::ranges::to<std::vector>();
     std::ranges::sort(order, std::ranges::greater{}, [&](const usize index) {
@@ -85,7 +87,7 @@ run(const std::string_view input,
     const u64 mask
 ) -> u64 {
     return std::ranges::fold_left(
-               std::views::iota(u64{0}, u64{36})
+               std::views::iota(u64{0}, u64{36}) // 36-bit values
                    | std::views::filter([&](const u64 bit) { return ((mask >> bit) & 1U) != 0; }),
                std::pair{u64{0}, u64{0}},
                [&](const std::pair<u64, u64> state, const u64 bit) {

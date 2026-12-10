@@ -26,8 +26,10 @@ struct Food {
 
 // "a b c (contains dairy, fish)"
 [[nodiscard]] constexpr auto parse_food(const std::string_view line) -> Food {
-    const auto paren = line.find(" (contains ");
-    const auto list  = line.substr(paren + 11, line.size() - paren - 12);
+    constexpr auto marker = std::string_view{" (contains "};
+    const auto     paren  = line.find(marker);
+    const auto     start  = paren + marker.size();
+    const auto     list   = line.substr(start, line.size() - start - std::string_view{")"}.size());
     return {
         .ingredients = sorted(split(line.substr(0, paren), ' ') | std::ranges::to<std::vector>()),
         .allergens

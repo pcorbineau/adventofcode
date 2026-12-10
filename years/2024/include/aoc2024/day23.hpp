@@ -32,8 +32,9 @@ struct Network {
         .neighbours = std::vector<std::vector<usize>>(names),
     };
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
-        const auto a                       = node(line.substr(0, 2));
-        const auto b                       = node(line.substr(3, 2));
+        const auto dash                    = line.find('-');
+        const auto a                       = node(line.substr(0, dash));
+        const auto b                       = node(line.substr(dash + 1));
         network.linked.at((a * names) + b) = true;
         network.linked.at((b * names) + a) = true;
         network.neighbours.at(a).push_back(b);

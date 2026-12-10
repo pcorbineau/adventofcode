@@ -36,6 +36,7 @@ struct Hasher {
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Hasher {
     const auto program = lines(input) | std::views::drop(1) | std::ranges::to<std::vector>();
+    // program.at(7): "seti <seed> _ 4", program.at(11): "muli 4 <multiplier> 4"
     return {
         .seed       = integers<u64>(program.at(7)).front(),
         .multiplier = integers<u64>(program.at(11)).at(1),

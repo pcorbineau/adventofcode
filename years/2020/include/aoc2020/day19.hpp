@@ -35,7 +35,7 @@ struct Rule {
     std::ranges::for_each(lines(text), [&](const std::string_view line) {
         const auto number = parse_integer<usize>(line);
         rules.resize(std::max(rules.size(), number + 1));
-        rules.at(number) = parse_body(line.substr(line.find(':') + 2));
+        rules.at(number) = parse_body(line.substr(line.find(':') + std::string_view{": "}.size()));
     });
     return rules;
 }

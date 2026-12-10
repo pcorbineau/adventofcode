@@ -21,18 +21,23 @@ using Items = std::vector<u8>;
 // Elevator floor + sorted (generator, microchip) floor pairs: interchangeable pairs share a key
 using Key = u64;
 
+// A floor 0..3 takes 2 bits; a pair packs its generator and microchip floors
+inline constexpr auto floor_bits = 2U;
+inline constexpr auto floor_mask = (Key{1} << floor_bits) - 1;
+inline constexpr auto pair_bits  = 2 * floor_bits;
+
 [[nodiscard]] constexpr auto encode(
     const u8     elevator,
     const Items& items
 ) -> Key {
     auto pairs = std::views::iota(usize{0}, items.size() / 2)
                | std::views::transform([&](const usize pair) {
-                     return Key{items.at(2 * pair)} | (Key{items.at((2 * pair) + 1)} << 2U);
+                     return Key{items.at(2 * pair)} | (Key{items.at((2 * pair) + 1)} << floor_bits);
                  })
                | std::ranges::to<std::vector>();
     std::ranges::sort(pairs);
     return std::ranges::fold_left(pairs, Key{elevator}, [](const Key key, const Key pair) {
-        return (key << 4U) | pair;
+        return (key << pair_bits) | pair;
     });
 }
 
@@ -47,9 +52,9 @@ using Key = u64;
     std::ranges::for_each(
         std::views::iota(usize{0}, pair_count) | std::views::reverse,
         [&](const usize pair) {
-            items.at(2 * pair)         = static_cast<u8>(key & 3U);
-            items.at((2 * pair) + 1)   = static_cast<u8>((key >> 2U) & 3U);
-            key                      >>= 4U;
+            items.at(2 * pair)         = static_cast<u8>(key & floor_mask);
+            items.at((2 * pair) + 1)   = static_cast<u8>((key >> floor_bits) & floor_mask);
+            key                      >>= pair_bits;
         }
     );
     return {static_cast<u8>(key), items};

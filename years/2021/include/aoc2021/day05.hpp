@@ -32,6 +32,7 @@ struct Segment {
                                  | std::views::join
                                  | to_integer<isize>
                                  | std::ranges::to<std::vector>();
+               // "0,9 -> 5,9"
                return Segment{
                    .from = {.x = values.at(0), .y = values.at(1)},
                    .to   = {.x = values.at(2), .y = values.at(3)},

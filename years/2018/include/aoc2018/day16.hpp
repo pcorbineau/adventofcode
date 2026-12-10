@@ -37,7 +37,7 @@ struct Sample {
 [[nodiscard]] constexpr auto parse_samples(const std::string_view input) -> std::vector<Sample> {
     const auto values = integers<Result>(input.substr(0, input.find("\n\n\n")));
     return values
-         | std::views::chunk(12)
+         | std::views::chunk(3 * 4) // before, instruction, after: 4 values each
          | std::views::transform([](const auto chunk) {
                auto sample = Sample{};
                std::ranges::copy(chunk | std::views::take(4), sample.before.begin());
@@ -59,8 +59,8 @@ struct Sample {
 
 // Runs the program once the opcode numbers are deduced from the samples
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    auto candidates = std::array<u32, 16>{};
-    candidates.fill(0xFFFFU);
+    auto candidates = std::array<u32, opcode_names.size()>{};
+    candidates.fill((1U << opcode_names.size()) - 1); // any opcode
     std::ranges::for_each(parse_samples(input), [&](const Sample& sample) {
         candidates.at(static_cast<usize>(sample.instruction.front())) &= sample.candidates();
     });

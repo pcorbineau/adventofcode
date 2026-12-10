@@ -31,15 +31,18 @@ struct Monkey {
 };
 
 [[nodiscard]] constexpr auto parse_monkey(const std::string_view block) -> Monkey {
-    const auto rows      = lines(block) | std::ranges::to<std::vector>();
-    const auto operation = rows.at(2).substr(rows.at(2).find("old") + 4);
-    const auto last      = [&](const usize row) {
+    // "Monkey 0:", "Starting items: 79, 98", "Operation: new = old * 19",
+    // "Test: divisible by 23", "If true: throw to monkey 2", "If false: throw to monkey 3"
+    constexpr auto old       = std::string_view{"old "};
+    const auto     rows      = lines(block) | std::ranges::to<std::vector>();
+    const auto     operation = rows.at(2).substr(rows.at(2).find(old) + old.size());
+    const auto     last      = [&](const usize row) {
         return static_cast<usize>(integers<Result>(rows.at(row)).back());
     };
     return {
         .items    = integers<Result>(rows.at(1)),
         .multiply = operation.front() == '*',
-        .operand  = parse_integer<Result>(operation.substr(2)),
+        .operand  = parse_integer<Result>(operation.substr(std::string_view{"* "}.size())),
         .divisor  = static_cast<Result>(last(3)),
         .if_true  = last(4),
         .if_false = last(5),

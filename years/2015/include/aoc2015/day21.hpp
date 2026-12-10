@@ -65,7 +65,9 @@ struct Fighter {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Fighter {
     const auto stats = lines(input)
                      | std::views::transform([](const std::string_view line) {
-                           return parse_integer<Result>(line.substr(line.find(':') + 2));
+                           return parse_integer<Result>(
+                               line.substr(line.find(": ") + std::string_view{": "}.size())
+                           );
                        })
                      | std::ranges::to<std::vector>();
     return {.hit_points = stats.at(0), .damage = stats.at(1), .armor = stats.at(2)};

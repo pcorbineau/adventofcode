@@ -79,6 +79,7 @@ struct Steps {
         | std::ranges::to<std::vector>(),
         .cuboids = rows
                  | std::views::transform([](const std::string_view line) {
+                       // "on x=10..12,y=10..12,z=10..12"
                        const auto values = integers<Result>(line);
                        return Cuboid{
                            .low  = {values.at(0), values.at(2), values.at(4)},

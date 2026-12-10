@@ -13,6 +13,14 @@
 
 namespace aoc::y2021::day16 {
 
+// BITS field widths, in bits
+inline constexpr auto version_bits  = usize{3};
+inline constexpr auto type_bits     = usize{3};
+inline constexpr auto length_bits   = usize{15}; // length type 0: subpackets size
+inline constexpr auto count_bits    = usize{11}; // length type 1: subpacket count
+inline constexpr auto literal_group = usize{4};  // after a "more groups" bit
+inline constexpr auto literal_type  = Result{4};
+
 struct Packet {
     Result version_sum;
     Result value;
@@ -38,17 +46,17 @@ class Decoder {
           } {}
 
     [[nodiscard]] constexpr auto packet() -> Packet {
-        const auto version = read(3);
-        const auto type    = read(3);
-        if (type == 4) { return {.version_sum = version, .value = literal()}; }
+        const auto version = read(version_bits);
+        const auto type    = read(type_bits);
+        if (type == literal_type) { return {.version_sum = version, .value = literal()}; }
 
         auto subpackets = std::vector<Packet>{};
         if (read(1) == 0) {
-            const auto length = static_cast<usize>(read(15));
+            const auto length = static_cast<usize>(read(length_bits));
             const auto end    = position_ + length;
             subpackets        = packets_until(end, {});
         } else {
-            subpackets = std::views::iota(Result{0}, read(11))
+            subpackets = std::views::iota(Result{0}, read(count_bits))
                        | std::views::transform([this](const Result) { return packet(); })
                        | std::ranges::to<std::vector>();
         }
@@ -82,7 +90,7 @@ class Decoder {
         auto value = Result{0};
         repeat_until([&] {
             const auto last = read(1) == 0;
-            value           = (value * 16) + read(4);
+            value           = (value * 16) + read(literal_group); // 16 = 2^literal_group
             return last;
         });
         return value;

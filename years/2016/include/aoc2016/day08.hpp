@@ -34,7 +34,8 @@ using Screen = std::vector<std::string>;
             });
             return;
         }
-        const auto index = parse_integer<usize>(words.at(2).substr(2));
+        // "rotate row y=0 by 4"
+        const auto index = parse_integer<usize>(words.at(2).substr(std::string_view{"y="}.size()));
         const auto by    = parse_integer<usize>(words.at(4));
         if (words.at(1) == "row") {
             auto& row = screen.at(index);

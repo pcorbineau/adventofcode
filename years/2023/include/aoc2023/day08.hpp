@@ -26,10 +26,13 @@ struct Network {
     auto nodes = lines(input)
                | std::views::drop(1)
                | std::views::transform([](const std::string_view line) {
+                     constexpr auto size  = std::string_view{"AAA"}.size();
+                     constexpr auto left  = std::string_view{"AAA = ("}.size();
+                     constexpr auto right = std::string_view{"AAA = (BBB, "}.size();
                      return Node{
-                         .name  = line.substr(0, 3),
-                         .left  = line.substr(7, 3),
-                         .right = line.substr(12, 3),
+                         .name  = line.substr(0, size),
+                         .left  = line.substr(left, size),
+                         .right = line.substr(right, size),
                      };
                  })
                | std::ranges::to<std::vector>();

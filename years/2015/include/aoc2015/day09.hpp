@@ -30,6 +30,7 @@ namespace aoc::y2015::day09 {
 
     const auto count     = cities.size();
     auto       distances = std::vector<Result>(count * count);
+    // "London to Dublin = 464"
     std::ranges::for_each(roads, [&](const auto& words) {
         const auto from                   = index_of(cities, words.at(0));
         const auto to                     = index_of(cities, words.at(2));

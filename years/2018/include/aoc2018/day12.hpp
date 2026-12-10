@@ -45,10 +45,11 @@ struct Tunnel {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Tunnel {
     auto rules = Rules{};
     std::ranges::for_each(lines(input) | std::views::drop(1), [&](const std::string_view rule) {
-        rules.at(pattern_of(rule.substr(0, 5))) = rule.back() == '#';
+        rules.at(pattern_of(rule.substr(0, rule.find(' ')))) = rule.back() == '#';
     });
+    constexpr auto header = std::string_view{"initial state: "};
     return {
-        .row   = {.pots = std::string{(*lines(input).begin()).substr(15)}, .first = 0},
+        .row   = {.pots = std::string{(*lines(input).begin()).substr(header.size())}, .first = 0},
         .rules = rules,
     };
 }

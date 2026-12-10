@@ -83,7 +83,7 @@ struct Tile {
                const auto rows
                    = lines(block) | std::views::drop(1) | std::ranges::to<std::vector>();
                return Tile{
-                   .id     = parse_integer<Result>(block.substr(5)),
+                   .id     = parse_integer<Result>(block.substr(std::string_view{"Tile "}.size())),
                    .square = {
                        .side  = rows.size(),
                        .cells = rows | std::views::join | std::ranges::to<std::string>(),

@@ -20,7 +20,8 @@ struct Field {
          | std::views::transform([](const std::string_view line) { return split(line, ' '); })
          | std::views::join
          | std::views::transform([](const std::string_view field) {
-               return Field{.key = field.substr(0, 3), .value = field.substr(4)};
+               const auto colon = field.find(':');
+               return Field{.key = field.substr(0, colon), .value = field.substr(colon + 1)};
            });
 }
 

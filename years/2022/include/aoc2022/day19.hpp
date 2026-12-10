@@ -23,6 +23,9 @@ struct Blueprint {
     -> std::vector<Blueprint> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
+               // "Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore.
+               // Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7
+               // obsidian."
                const auto v = integers<Result>(line);
                return Blueprint{
                    .id    = v.at(0),

@@ -4,13 +4,14 @@
 #include <aoc2016/inputs/day20.hpp>
 
 #include <algorithm>
+#include <limits>
 #include <ranges>
 #include <string_view>
 #include <vector>
 
 namespace aoc::y2016::day20 {
 
-inline constexpr auto max_address = i64{4294967295};
+inline constexpr auto max_address = i64{std::numeric_limits<u32>::max()}; // 32-bit IPs
 
 struct Range {
     i64 first;

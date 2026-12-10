@@ -30,6 +30,7 @@ namespace aoc::y2015::day13 {
 
     const auto count     = names.size() + extra_guests;
     auto       happiness = std::vector<Result>(count * count);
+    // "Alice would gain 54 happiness units by sitting next to Bob."
     std::ranges::for_each(rules, [&](const auto& words) {
         const auto units = parse_integer<Result>(words.at(3));
         happiness.at((index_of(names, words.at(0)) * count) + index_of(names, words.at(10)))

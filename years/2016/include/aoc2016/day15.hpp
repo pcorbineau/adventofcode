@@ -23,6 +23,7 @@ struct Sieve {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Disc> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
+               // "Disc #1 has 5 positions; at time=0, it is at position 4."
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Disc{
                    .positions = parse_integer<i64>(words.at(3)),

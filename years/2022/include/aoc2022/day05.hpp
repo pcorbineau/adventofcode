@@ -39,6 +39,7 @@ using Stacks = std::vector<std::string>;
     const auto separator = input.find("\n\n");
     auto       stacks    = parse_stacks(input.substr(0, separator));
     std::ranges::for_each(lines(input.substr(separator)), [&](const std::string_view line) {
+        // "move 1 from 2 to 1"
         const auto move   = integers<isize>(line);
         auto&      source = stacks.at(static_cast<usize>(move.at(1) - 1));
         auto&      target = stacks.at(static_cast<usize>(move.at(2) - 1));

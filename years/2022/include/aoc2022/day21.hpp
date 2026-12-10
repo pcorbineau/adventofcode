@@ -25,16 +25,22 @@ struct Monkey {
 };
 
 // NOLINTBEGIN(misc-no-recursion)
+// "root: pppw + sjmn"
+inline constexpr auto name_size = std::string_view{"root"}.size();
+inline constexpr auto job_start = std::string_view{"root: "}.size();
+inline constexpr auto op_at     = std::string_view{"pppw "}.size();
+inline constexpr auto right_at  = std::string_view{"pppw + "}.size();
+
 class Troop {
   public:
     constexpr explicit Troop(const std::string_view input)
         : monkeys_(
               lines(input)
               | std::views::transform([](const std::string_view line) {
-                    const auto job = line.substr(6);
+                    const auto job = line.substr(job_start);
                     if (job.front() >= '0' and job.front() <= '9') {
                         return Monkey{
-                            .name  = line.substr(0, 4),
+                            .name  = line.substr(0, name_size),
                             .value = parse_integer<Result>(job),
                             .left  = {},
                             .op    = '\0',
@@ -42,10 +48,10 @@ class Troop {
                         };
                     }
                     return Monkey{
-                        .name  = line.substr(0, 4),
-                        .left  = job.substr(0, 4),
-                        .op    = job.at(5),
-                        .right = job.substr(7, 4),
+                        .name  = line.substr(0, name_size),
+                        .left  = job.substr(0, name_size),
+                        .op    = job.at(op_at),
+                        .right = job.substr(right_at, name_size),
                     };
                 })
               | std::ranges::to<std::vector>()
