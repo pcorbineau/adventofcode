@@ -35,7 +35,7 @@ def post(year: int, day: int, level: int, answer: str) -> str:
     )
     with urllib.request.urlopen(request) as response:
         page = response.read().decode()
-    article = re.search(r"<article>(.*?)</article>", page, re.S)
+    article = re.search(r"<article>(.*?)</article>", page, re.DOTALL)
     return html.unescape(re.sub(r"<[^>]+>", "", article.group(1) if article else page)).strip()
 
 
