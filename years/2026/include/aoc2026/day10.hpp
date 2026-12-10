@@ -3,8 +3,6 @@
 #include <aoc/dijkstra.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
-#include <aoc/paragraphs.hpp>
 #include <aoc/u64_map.hpp>
 #include <aoc2026/inputs/day10.hpp>
 
@@ -32,7 +30,7 @@ struct Region {
     const Point<isize> step
 ) -> usize {
     const auto next = grid.point_of(static_cast<isize>(index)) + step;
-    return grid.contains(next) and grid.at(next) != '#' ? cell_index(grid, next) : index;
+    return grid.contains(next) and grid.at(next) != '#' ? grid.index_of(next) : index;
 }
 
 [[nodiscard]] constexpr auto parse_region(const std::string_view input) -> Region {

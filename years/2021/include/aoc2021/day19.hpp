@@ -2,7 +2,6 @@
 #include <aoc/core.hpp>
 #include <aoc/integers.hpp>
 #include <aoc/math.hpp>
-#include <aoc/paragraphs.hpp>
 #include <aoc2021/inputs/day19.hpp>
 
 #include <algorithm>

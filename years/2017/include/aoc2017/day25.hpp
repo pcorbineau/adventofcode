@@ -1,6 +1,5 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/count.hpp>
 #include <aoc2017/inputs/day25.hpp>
 
 #include <algorithm>
@@ -73,7 +72,7 @@ struct Tape {
     const auto blueprint = parse_input(input);
     auto       tape      = Tape{};
     auto       state     = blueprint.start;
-    repeat_n(blueprint.steps, [&] {
+    std::ranges::for_each(std::views::iota(usize{0}, blueprint.steps), [&](usize) {
         auto&         cell   = tape.cells.at(static_cast<usize>(tape.cursor));
         const Action& action = blueprint.states.at(state).at(cell);
         cell                 = action.write;

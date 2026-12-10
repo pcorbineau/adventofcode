@@ -33,6 +33,11 @@ constexpr auto remove_empty
 // Non-empty lines of `input`
 [[nodiscard]] constexpr auto lines(const std::string_view input) { return split(input, '\n'); }
 
+// Non-empty blocks of `input` separated by blank lines
+[[nodiscard]] constexpr auto paragraphs(const std::string_view input) {
+    return input | std::views::split(std::string_view{"\n\n"}) | to_string_view | remove_empty;
+}
+
 // 0 when `str` does not start with a number
 template <std::integral T>
 [[nodiscard]] constexpr auto parse_integer(const std::string_view str) -> T {

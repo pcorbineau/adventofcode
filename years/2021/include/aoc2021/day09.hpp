@@ -2,7 +2,6 @@
 #include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
 #include <aoc2021/inputs/day09.hpp>
 
 #include <algorithm>
@@ -33,7 +32,7 @@ namespace aoc::y2021::day09 {
 // Basins are the connected components of non-9 cells
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     const auto grid    = parse_grid(input);
-    const auto cell_of = [&](const Point<isize> point) { return cell_index(grid, point); };
+    const auto cell_of = [&](const Point<isize> point) { return grid.index_of(point); };
     const auto in_basin
         = [&](const Point<isize> point) { return grid.contains(point) and grid.at(point) != '9'; };
     auto basins = DisjointSets{grid.cells.size()};

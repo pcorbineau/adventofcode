@@ -2,7 +2,6 @@
 #include <aoc/core.hpp>
 #include <aoc/dijkstra.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
 #include <aoc2021/inputs/day15.hpp>
 
 #include <algorithm>

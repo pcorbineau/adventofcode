@@ -1,7 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
 #include <aoc2024/inputs/day08.hpp>
 
 #include <algorithm>
@@ -37,7 +36,7 @@ constexpr auto for_each_pair(
     auto       marked = std::vector<bool>(grid.cells.size());
     for_each_pair(grid, [&](const Point<isize> a, const Point<isize> b) {
         const auto node = b + (b - a);
-        if (grid.contains(node)) { marked.at(cell_index(grid, node)) = true; }
+        if (grid.contains(node)) { marked.at(grid.index_of(node)) = true; }
     });
     return count_marked(marked);
 }
@@ -52,8 +51,8 @@ constexpr auto for_each_pair(
         auto       node    = b;
         repeat_until([&] {
             if (not grid.contains(node)) { return true; }
-            marked.at(cell_index(grid, node)) = true;
-            node                              = node + step;
+            marked.at(grid.index_of(node)) = true;
+            node                           = node + step;
             return false;
         });
     });

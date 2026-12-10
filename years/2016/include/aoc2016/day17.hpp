@@ -1,6 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/md5_digest.hpp>
+#include <aoc/md5.hpp>
 #include <aoc/point.hpp>
 #include <aoc2016/inputs/day17.hpp>
 

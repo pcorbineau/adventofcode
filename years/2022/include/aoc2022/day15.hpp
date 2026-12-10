@@ -1,6 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/extract_integers.hpp>
+#include <aoc/integers.hpp>
 #include <aoc2022/inputs/day15.hpp>
 
 #include <algorithm>
@@ -34,7 +34,7 @@ struct Sensor {
 [[nodiscard]] constexpr auto parse_sensors(const std::string_view input) -> std::vector<Sensor> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
-               const auto values = extract_integers<Result>(line);
+               const auto values = integers<Result>(line);
                return Sensor{
                    .x     = values.at(0),
                    .y     = values.at(1),

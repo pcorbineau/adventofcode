@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/md5_digest.hpp>
+#include <aoc/md5.hpp>
+#include <aoc/number_text.hpp>
 #include <aoc/parallel_map.hpp>
 #include <aoc2016/inputs/day05.hpp>
 
@@ -31,7 +32,7 @@ template <typename Done>
     usize start  = 0;
     repeat_until([&] {
         const auto batch = parallel_map(batch_size, [&](const usize offset) {
-            const auto digest = md5(std::string{door} + to_decimal(start + offset));
+            const auto digest = md5(std::string{door} + number_text(start + offset));
             return starts_with_five_zeroes(digest) ? std::optional{digest} : std::nullopt;
         });
         std::ranges::copy(

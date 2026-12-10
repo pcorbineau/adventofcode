@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
+#include <aoc/number_text.hpp>
 #include <aoc2017/day10.hpp>
 #include <aoc2017/inputs/day14.hpp>
 
@@ -15,21 +16,12 @@ namespace aoc::y2017::day14 {
 
 inline constexpr auto side = usize{128};
 
-// Decimal digits of a row number, below 1000
-[[nodiscard]] constexpr auto to_decimal(const usize row) -> std::string {
-    const auto digits
-        = std::array{row / 100, (row / 10) % 10, row % 10}
-        | std::views::transform([](const usize digit) { return static_cast<char>('0' + digit); })
-        | std::ranges::to<std::string>();
-    return digits.substr(std::min(digits.find_first_not_of('0'), digits.size() - 1));
-}
-
 // Used squares, row-major
 [[nodiscard]] constexpr auto disk(const std::string_view input) -> std::vector<bool> {
     const auto key = std::string{strip(input)} + '-';
     return std::views::iota(usize{0}, side)
          | std::views::transform([&](const usize row) {
-               return day10::knot_hash(key + to_decimal(row));
+               return day10::knot_hash(key + number_text(row));
            })
          | std::views::join
          | std::views::transform([](const u8 byte) {

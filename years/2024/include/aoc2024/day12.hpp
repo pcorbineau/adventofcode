@@ -2,7 +2,6 @@
 #include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
 #include <aoc2024/inputs/day12.hpp>
 
 #include <algorithm>
@@ -59,14 +58,14 @@ template <typename F>
             orthogonal | std::views::drop(1) | std::views::take(2),
             [&](const Point<isize> step) {
                 if (same_plant(grid, point, point + step)) {
-                    regions.unite(cell_index(grid, point), cell_index(grid, point + step));
+                    regions.unite(grid.index_of(point), grid.index_of(point + step));
                 }
             }
         );
     });
     auto costs = std::vector<Result>(grid.cells.size());
     std::ranges::for_each(grid.points(), [&](const Point<isize> point) {
-        costs.at(regions.find(cell_index(grid, point))) += cost(grid, point);
+        costs.at(regions.find(grid.index_of(point))) += cost(grid, point);
     });
     return sum(
         std::views::iota(usize{0}, grid.cells.size())

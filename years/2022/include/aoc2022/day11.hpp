@@ -1,7 +1,6 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/extract_integers.hpp>
-#include <aoc/paragraphs.hpp>
+#include <aoc/integers.hpp>
 #include <aoc2022/inputs/day11.hpp>
 
 #include <algorithm>
@@ -34,10 +33,10 @@ struct Monkey {
     const auto rows      = lines(block) | std::ranges::to<std::vector>();
     const auto operation = rows.at(2).substr(rows.at(2).find("old") + 4);
     const auto last      = [&](const usize row) {
-        return static_cast<usize>(extract_integers<Result>(rows.at(row)).back());
+        return static_cast<usize>(integers<Result>(rows.at(row)).back());
     };
     return {
-        .items    = extract_integers<Result>(rows.at(1)),
+        .items    = integers<Result>(rows.at(1)),
         .multiply = operation.front() == '*',
         .operand  = parse_integer<Result>(operation.substr(2)),
         .divisor  = static_cast<Result>(last(3)),

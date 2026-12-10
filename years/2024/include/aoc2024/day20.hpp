@@ -2,8 +2,7 @@
 #include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/manhattan.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/point.hpp>
 #include <aoc2024/inputs/day20.hpp>
 
 #include <algorithm>
@@ -31,7 +30,7 @@ namespace aoc::y2024::day20 {
                  | std::views::transform([=](const Point<isize> step) { return point + step; })
                  | std::views::filter([&](const Point<isize> next) { return grid.at(next) != '#'; })
                  | std::views::transform([&](const Point<isize> next) {
-                       return cell_index(grid, next);
+                       return grid.index_of(next);
                    });
         },
         grid.cells.find('S')
@@ -49,16 +48,15 @@ namespace aoc::y2024::day20 {
                        | std::ranges::to<std::vector>();
     const auto track = grid.points()
                      | std::views::filter([&](const Point<isize> from) {
-                           return distances.at(cell_index(grid, from)) != unreached;
+                           return distances.at(grid.index_of(from)) != unreached;
                        })
                      | std::ranges::to<std::vector>();
     return sum(track | std::views::transform([&](const Point<isize> from) {
-                   const auto start = distances.at(cell_index(grid, from));
+                   const auto start = distances.at(grid.index_of(from));
                    return std::ranges::count_if(offsets, [&](const Point<isize> offset) {
                        const auto to = from + offset;
                        return grid.contains(to)
-                          and distances.at(cell_index(grid, to)) - start - manhattan(offset)
-                                  >= saving;
+                          and distances.at(grid.index_of(to)) - start - manhattan(offset) >= saving;
                    });
                }));
 }

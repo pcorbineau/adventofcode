@@ -3,7 +3,6 @@
 #include <aoc/types.hpp>
 
 #include <array>
-#include <string>
 #include <string_view>
 
 namespace aoc {
@@ -118,23 +117,6 @@ constexpr auto compress(
 ) -> char {
     const auto nibble = (u32{digest.at(index / 2)} >> (index % 2 == 0 ? 4U : 0U)) & 0xfU;
     return static_cast<char>(nibble < 10 ? '0' + nibble : 'a' + nibble - 10);
-}
-
-// Decimal digits of `number`
-[[nodiscard]] constexpr auto to_decimal(u64 number) -> std::string {
-    auto digits = std::string(1, static_cast<char>('0' + (number % 10)));
-    for (number /= 10; number != 0; number /= 10) {
-        digits.insert(digits.begin(), static_cast<char>('0' + (number % 10)));
-    }
-    return digits;
-}
-
-[[nodiscard]] constexpr auto to_hex(const Md5Digest& digest) -> std::array<
-    char,
-    32> {
-    auto hex = std::array<char, 32>{};
-    for (usize i = 0; i < hex.size(); ++i) { hex.at(i) = hex_digit(digest, i); }
-    return hex;
 }
 
 } // namespace aoc

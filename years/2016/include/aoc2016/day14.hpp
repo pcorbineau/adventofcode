@@ -1,6 +1,7 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/md5_digest.hpp>
+#include <aoc/md5.hpp>
+#include <aoc/number_text.hpp>
 #include <aoc/parallel_map.hpp>
 #include <aoc2016/inputs/day14.hpp>
 
@@ -18,6 +19,18 @@ namespace aoc::y2016::day14 {
 inline constexpr auto keys_needed = isize{64};
 inline constexpr auto window      = usize{1000};
 inline constexpr auto batch_size  = usize{2048};
+
+[[nodiscard]] constexpr auto to_hex(const Md5Digest& digest) -> std::array<
+    char,
+    32> {
+    auto hex = std::array<char, 32>{};
+    std::ranges::copy(
+        std::views::iota(usize{0}, hex.size())
+            | std::views::transform([&](const usize index) { return hex_digit(digest, index); }),
+        hex.begin()
+    );
+    return hex;
+}
 
 // What matters in a hash: its first tripled digit and the set of quintupled ones
 struct Runs {
@@ -95,7 +108,7 @@ struct Runs {
                 batch_size,
                 [&](const usize offset) {
                     return runs(
-                        stretched_hash(std::string{salt} + to_decimal(start + offset), stretch)
+                        stretched_hash(std::string{salt} + number_text(start + offset), stretch)
                     );
                 }
             ),
