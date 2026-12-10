@@ -41,8 +41,10 @@ struct Blueprint {
     };
     // 2 header lines, then 9 lines per state
     return {
-        .start  = static_cast<usize>(last_word(rows.at(0)) - 'A'),
-        .steps  = parse_integer<usize>(rows.at(1).substr(rows.at(1).find("after ") + 6)),
+        .start = static_cast<usize>(last_word(rows.at(0)) - 'A'),
+        .steps = parse_integer<usize>(
+            rows.at(1).substr(rows.at(1).find("after ") + std::string_view{"after "}.size())
+        ),
         .states = std::views::iota(usize{0}, (rows.size() - 2) / 9)
                 | std::views::transform([&](const usize state) {
                       const auto first = 2 + (state * 9);

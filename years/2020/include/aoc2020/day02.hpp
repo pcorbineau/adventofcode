@@ -16,6 +16,7 @@ struct Policy {
     std::string_view password;
 };
 
+// "1-3 a: abcde"
 [[nodiscard]] constexpr auto parse_policy(const std::string_view line) -> Policy {
     const auto dash  = line.find('-');
     const auto space = line.find(' ');
@@ -23,7 +24,7 @@ struct Policy {
         .low      = parse_integer<usize>(line.substr(0, dash)),
         .high     = parse_integer<usize>(line.substr(dash + 1)),
         .letter   = line.at(space + 1),
-        .password = line.substr(space + 4),
+        .password = line.substr(space + std::string_view{" a: "}.size()),
     };
 }
 

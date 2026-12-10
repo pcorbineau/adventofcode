@@ -33,10 +33,11 @@ struct Notes {
 };
 
 [[nodiscard]] constexpr auto parse_rule(const std::string_view line) -> Rule {
-    const auto colon  = line.find(':');
-    const auto ranges = line.substr(colon + 2);
-    const auto first  = ranges.substr(0, ranges.find(" or "));
-    const auto second = ranges.substr(ranges.find(" or ") + 4);
+    constexpr auto separator = std::string_view{" or "};
+    const auto     colon     = line.find(':');
+    const auto     ranges    = line.substr(colon + std::string_view{": "}.size());
+    const auto     first     = ranges.substr(0, ranges.find(separator));
+    const auto     second    = ranges.substr(ranges.find(separator) + separator.size());
     return {
         .name  = line.substr(0, colon),
         .low1  = parse_integer<Result>(first),

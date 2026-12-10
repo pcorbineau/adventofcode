@@ -28,8 +28,11 @@ struct Instructions {
         lines(input),
         Instructions{},
         [](Instructions instructions, const std::string_view line) {
-            const auto before                    = static_cast<usize>(line.at(5) - 'A');
-            const auto after                     = static_cast<usize>(line.at(36) - 'A');
+            constexpr auto before_at = std::string_view{"Step "}.size();
+            constexpr auto after_at
+                = std::string_view{"Step C must be finished before step "}.size();
+            const auto before                    = static_cast<usize>(line.at(before_at) - 'A');
+            const auto after                     = static_cast<usize>(line.at(after_at) - 'A');
             instructions.all                    |= bit(before) | bit(after);
             instructions.requirements.at(after) |= bit(before);
             return instructions;

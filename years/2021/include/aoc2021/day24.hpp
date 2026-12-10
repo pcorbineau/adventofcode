@@ -34,6 +34,7 @@ struct Constraint {
     };
     const auto blocks = std::views::iota(usize{0}, program.size() / block_size)
                       | std::views::transform([&](const usize index) {
+                            // lines 4, 5, 15 of a block: "div z 26", "add x -11", "add y 14"
                             const auto start = index * block_size;
                             return Block{
                                 .pops   = constant(program.at(start + 4)) == 26,

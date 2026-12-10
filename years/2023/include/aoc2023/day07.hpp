@@ -24,7 +24,8 @@ struct Hand {
 ) -> Hand {
     constexpr auto order = std::string_view{"J23456789TQKA"};
     constexpr auto plain = std::string_view{"23456789TJQKA"};
-    const auto     cards = line.substr(0, 5);
+    const auto     space = line.find(' ');
+    const auto     cards = line.substr(0, space);
 
     auto counts = std::array<Result, 13>{};
     std::ranges::for_each(cards, [&](const char card) { ++counts.at(index_of(plain, card)); });
@@ -34,7 +35,7 @@ struct Hand {
 
     auto hand = Hand{
         .strength = {(3 * counts.at(0)) + counts.at(1)},
-        .bid      = parse_integer<Result>(line.substr(6)),
+        .bid      = parse_integer<Result>(line.substr(space + 1)),
     };
     std::ranges::transform(cards, std::next(hand.strength.begin()), [&](const char card) {
         return static_cast<Result>(index_of(jokers ? order : plain, card));

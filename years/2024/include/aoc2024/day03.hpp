@@ -27,8 +27,9 @@ struct Number {
 
 // Product of a valid `mul(X,Y)` at the start of `text`
 [[nodiscard]] constexpr auto parse_mul(std::string_view text) -> std::optional<Result> {
-    if (not text.starts_with("mul(")) { return std::nullopt; }
-    text           = text.substr(4);
+    constexpr auto prefix = std::string_view{"mul("};
+    if (not text.starts_with(prefix)) { return std::nullopt; }
+    text           = text.substr(prefix.size());
     const auto lhs = parse_number(text);
     if (not lhs or not text.substr(lhs->length).starts_with(',')) { return std::nullopt; }
     text           = text.substr(lhs->length + 1);

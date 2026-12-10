@@ -24,7 +24,7 @@ struct Game {
 [[nodiscard]] constexpr auto parse_game(const std::string_view line) -> Game {
     const auto colon = line.find(':');
     return {
-        .id     = parse_integer<Result>(line.substr(5)),
+        .id     = parse_integer<Result>(line.substr(std::string_view{"Game "}.size())),
         .needed = std::ranges::fold_left(
             split(line.substr(colon + 1), ' ') | std::views::chunk(2),
             Cubes{},

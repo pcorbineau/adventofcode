@@ -35,7 +35,8 @@ struct Watch {
                records,
                Watch{},
                [](Watch watch, const std::string_view record) {
-                   const auto minute = parse_integer<usize>(record.substr(15, 2));
+                   constexpr auto minute_at = std::string_view{"[1518-11-01 00:"}.size();
+                   const auto     minute    = parse_integer<usize>(record.substr(minute_at, 2));
                    if (record.contains('#')) {
                        const auto id = integers<Result>(record.substr(record.find('#'))).front();
                        watch.guard = index_of(watch.guards | std::views::transform(&Guard::id), id);

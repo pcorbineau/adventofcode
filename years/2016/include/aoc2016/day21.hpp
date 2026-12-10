@@ -56,6 +56,7 @@ struct Move {
     const std::string_view operation,
     const bool             inverse
 ) -> std::string {
+    // "swap position 4 with position 0", "rotate based on position of letter b"
     const auto words  = split(operation, ' ') | std::ranges::to<std::vector>();
     const auto number = [&](const usize word) { return parse_integer<usize>(words.at(word)); };
     if (operation.starts_with("swap position")) {

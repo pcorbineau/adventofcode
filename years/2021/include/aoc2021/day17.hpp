@@ -18,6 +18,7 @@ struct Target {
 };
 
 [[nodiscard]] constexpr auto parse_target(const std::string_view input) -> Target {
+    // "target area: x=20..30, y=-10..-5"
     const auto values = integers<Result>(input);
     return {
         .x_min = values.at(0),

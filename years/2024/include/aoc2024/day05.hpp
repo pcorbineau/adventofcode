@@ -24,7 +24,8 @@ inline constexpr auto pages = usize{100};
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
         if (line.contains('|')) {
             manual.before.at(
-                (parse_integer<usize>(line) * pages) + parse_integer<usize>(line.substr(3))
+                (parse_integer<usize>(line) * pages)
+                + parse_integer<usize>(line.substr(line.find('|') + 1))
             ) = true;
         } else {
             manual.updates.push_back(

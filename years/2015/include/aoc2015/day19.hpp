@@ -21,13 +21,15 @@ struct Machine {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Machine {
     const auto rows = lines(input) | std::ranges::to<std::vector>();
     return {
-        .replacements = rows
-                      | std::views::take(rows.size() - 1)
-                      | std::views::transform([](const std::string_view line) {
-                            const auto arrow = line.find(" => ");
-                            return Replacement{line.substr(0, arrow), line.substr(arrow + 4)};
-                        })
-                      | std::ranges::to<std::vector>(),
+        .replacements
+        = rows
+        | std::views::take(rows.size() - 1)
+        | std::views::transform([](const std::string_view line) {
+              constexpr auto marker = std::string_view{" => "};
+              const auto     arrow  = line.find(marker);
+              return Replacement{line.substr(0, arrow), line.substr(arrow + marker.size())};
+          })
+        | std::ranges::to<std::vector>(),
         .molecule = rows.back(),
     };
 }

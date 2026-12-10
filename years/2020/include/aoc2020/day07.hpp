@@ -37,7 +37,8 @@ struct Rules {
     rules.contents
         = lines(input)
         | std::views::transform([&](const std::string_view line) {
-              const auto list = line.substr(line.find("contain ") + 8);
+              constexpr auto contain = std::string_view{"contain "};
+              const auto     list    = line.substr(line.find(contain) + contain.size());
               if (list.starts_with("no")) { return std::vector<Content>{}; }
               return split(list, ',')
                    | std::views::transform([&](const std::string_view item) {

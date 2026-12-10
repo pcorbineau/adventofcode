@@ -129,7 +129,9 @@ struct Battle {
 ) -> Result {
     const auto stats = lines(input)
                      | std::views::transform([](const std::string_view line) {
-                           return parse_integer<Result>(line.substr(line.find(':') + 2));
+                           return parse_integer<Result>(
+                               line.substr(line.find(": ") + std::string_view{": "}.size())
+                           );
                        })
                      | std::ranges::to<std::vector>();
     return least_mana(stats.at(0), stats.at(1), 50, 500, hard);

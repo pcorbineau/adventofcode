@@ -22,11 +22,13 @@ inline constexpr auto ticker_tape = std::to_array<std::pair<std::string_view, Re
     const std::string_view input,
     auto                   matches
 ) -> Result {
-    const auto is_match = [&](const std::string_view line) {
-        const auto compounds = line.substr(line.find(':') + 2);
+    constexpr auto separator = std::string_view{": "};
+    const auto     is_match  = [&](const std::string_view line) {
+        const auto compounds = line.substr(line.find(separator) + separator.size());
         return std::ranges::all_of(split(compounds, ','), [&](const std::string_view field) {
             const auto compound = strip(field.substr(0, field.find(':')));
-            const auto count    = parse_integer<Result>(field.substr(field.find(':') + 2));
+            const auto count
+                = parse_integer<Result>(field.substr(field.find(separator) + separator.size()));
             const auto expected = std::ranges::find(
                                       ticker_tape,
                                       compound,
@@ -38,7 +40,7 @@ inline constexpr auto ticker_tape = std::to_array<std::pair<std::string_view, Re
     };
     auto       sues = lines(input);
     const auto sue  = *std::ranges::find_if(sues, is_match);
-    return parse_integer<Result>(sue.substr(4));
+    return parse_integer<Result>(sue.substr(std::string_view{"Sue "}.size()));
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {

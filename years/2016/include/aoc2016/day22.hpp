@@ -25,11 +25,14 @@ struct Node {
     return lines(input)
          | std::views::filter([](const std::string_view line) { return line.starts_with("/dev"); })
          | std::views::transform([](const std::string_view line) {
-               const auto words = split(line, ' ') | std::ranges::to<std::vector>();
+               // "/dev/grid/node-x0-y0   10T    8T     2T   80%"
+               constexpr auto x_marker = std::string_view{"-x"};
+               constexpr auto y_marker = std::string_view{"-y"};
+               const auto     words    = split(line, ' ') | std::ranges::to<std::vector>();
                return Node{
                    .position
-                   = {.x = parse_integer<i64>(words.at(0).substr(words.at(0).find("-x") + 2)),
-                      .y = parse_integer<i64>(words.at(0).substr(words.at(0).find("-y") + 2)),},
+                   = {.x = parse_integer<i64>(words.at(0).substr(words.at(0).find(x_marker) + x_marker.size())),
+                      .y = parse_integer<i64>(words.at(0).substr(words.at(0).find(y_marker) + y_marker.size())),},
                    .size = parse_integer<i64>(words.at(1)),
                    .used = parse_integer<i64>(words.at(2)),
                };

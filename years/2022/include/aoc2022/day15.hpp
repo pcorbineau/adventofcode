@@ -33,6 +33,7 @@ struct Sensor {
 [[nodiscard]] constexpr auto parse_sensors(const std::string_view input) -> std::vector<Sensor> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
+               // "Sensor at x=2, y=18: closest beacon is at x=-2, y=15"
                const auto values = integers<Result>(line);
                return Sensor{
                    .x     = values.at(0),

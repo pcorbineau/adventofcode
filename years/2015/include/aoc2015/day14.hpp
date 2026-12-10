@@ -25,6 +25,7 @@ struct Reindeer {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Reindeer> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
+               // "Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds."
                const auto words = split(line, ' ') | std::ranges::to<std::vector>();
                return Reindeer{
                    .speed = parse_integer<Result>(words.at(3)),

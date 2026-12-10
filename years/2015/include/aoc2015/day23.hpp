@@ -19,10 +19,13 @@ struct Instruction {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Instruction> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
-               const auto sign = line.find_first_of("+-");
+               // "jio a, +2"
+               constexpr auto op_size = std::string_view{"jio"}.size();
+               constexpr auto reg_at  = std::string_view{"jio "}.size();
+               const auto     sign    = line.find_first_of("+-");
                return Instruction{
-                   .op  = line.substr(0, 3),
-                   .reg = line.at(4) == 'b' ? usize{1} : usize{0},
+                   .op  = line.substr(0, op_size),
+                   .reg = line.at(reg_at) == 'b' ? usize{1} : usize{0},
                    .offset
                    = sign == std::string_view::npos
                        ? 1

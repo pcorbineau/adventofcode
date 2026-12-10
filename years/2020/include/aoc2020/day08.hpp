@@ -18,10 +18,11 @@ struct Instruction {
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> std::vector<Instruction> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
-               const auto argument = line.substr(4);
+               const auto space    = line.find(' ');
+               const auto argument = line.substr(space + 1);
                const auto value    = parse_integer<isize>(argument.substr(1));
                return Instruction{
-                   .operation = line.substr(0, 3),
+                   .operation = line.substr(0, space),
                    .argument  = argument.front() == '-' ? -value : value,
                };
            })

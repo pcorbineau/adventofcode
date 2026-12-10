@@ -23,7 +23,7 @@ inline constexpr auto screen_height = isize{6};
         values.push_back(x);
         if (line.starts_with("addx")) {
             values.push_back(x);
-            x += parse_integer<isize>(line.substr(5));
+            x += parse_integer<isize>(line.substr(std::string_view{"addx "}.size()));
         }
     });
     return values;

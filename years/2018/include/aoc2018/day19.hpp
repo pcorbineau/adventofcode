@@ -25,7 +25,7 @@ struct Program {
                       | std::views::transform([](const std::string_view line) {
                             const auto values = integers<Result>(line);
                             return Instruction{
-                                .opcode = index_of(opcode_names, line.substr(0, 4)),
+                                .opcode = index_of(opcode_names, line.substr(0, line.find(' '))),
                                 .a      = values.at(0),
                                 .b      = values.at(1),
                                 .c      = values.at(2),

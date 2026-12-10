@@ -17,6 +17,7 @@ template <typename Predicate>
     Predicate              matches
 ) -> Result {
     return std::ranges::count_if(lines(input), [&](const std::string_view line) {
+        // "2-4,6-8"
         auto text = std::string{line};
         std::ranges::replace(text, '-', ',');
         const auto bounds = split(text, ',') | to_integer<Result> | std::ranges::to<std::vector>();

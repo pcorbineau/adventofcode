@@ -58,6 +58,7 @@ struct Factory {
 [[nodiscard]] constexpr auto run(const std::string_view input) -> Factory {
     auto factory = Factory{};
     std::ranges::for_each(lines(input), [&](const std::string_view line) {
+        // "value 5 goes to bot 2" / "bot 2 gives low to bot 1 and high to bot 0"
         const auto words = split(line, ' ') | std::ranges::to<std::vector>();
         if (words.at(0) == "value") {
             factory.give(
