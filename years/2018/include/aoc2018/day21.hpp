@@ -11,6 +11,10 @@ namespace aoc::y2018::day21 {
 
 // The puzzle programs hash register values until one equals register 0. Decompiled, with the
 // seed of instruction 7 and the multiplier of instruction 11, the halting values are:
+// Values are 24 bits, consumed a byte at a time
+inline constexpr auto value_mask = (u64{1} << 24U) - 1;
+inline constexpr auto byte_mask  = (u64{1} << 8U) - 1;
+
 struct Hasher {
     u64 seed       = 0;
     u64 multiplier = 0;
@@ -18,11 +22,11 @@ struct Hasher {
 
     // Next value compared to register 0
     constexpr auto next() -> u64 {
-        auto bytes = value | 0x10000U;
+        auto bytes = value | (u64{1} << 16U); // at least three bytes
         value      = seed;
         repeat_until([&] {
-            value = (((value + (bytes & 0xFFU)) & 0xFFFFFFU) * multiplier) & 0xFFFFFFU;
-            if (bytes < 0x100U) { return true; }
+            value = (((value + (bytes & byte_mask)) & value_mask) * multiplier) & value_mask;
+            if (bytes <= byte_mask) { return true; }
             bytes >>= 8U;
             return false;
         });
@@ -47,7 +51,7 @@ struct Hasher {
 // Register 0 halting the program the latest: the last value before they cycle
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
     auto hasher = parse_input(input);
-    auto seen   = std::vector<bool>(0x1000000U);
+    auto seen   = std::vector<bool>(value_mask + 1);
     auto last   = u64{0};
     repeat_until([&] {
         const auto value = hasher.next();

@@ -67,7 +67,7 @@ struct Scoreboard {
         return (acc << 4U) | static_cast<u64>(digit - '0');
     });
     const auto mask   = (u64{1} << (4 * digits.size())) - 1;
-    auto       window = u64{0x37};
+    auto       window = u64{(3U << 4U) | 7U}; // initial scores 3 and 7
     auto       board  = Scoreboard{};
     auto       end    = usize{0};
     repeat_until([&] {

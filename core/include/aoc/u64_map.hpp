@@ -34,14 +34,17 @@ class U64Map {
   private:
     using Slot = std::optional<std::pair<u64, Value>>;
 
+    // Power of two: indices are masked with size - 1
     std::vector<Slot> slots_ = std::vector<Slot>(64);
     usize             size_  = 0;
 
     // Slot holding `key`, or the empty slot where it would go
     [[nodiscard]] constexpr auto index_of(const u64 key) const -> usize {
-        auto hash   = key * 0x9e3779b97f4a7c15ULL;
-        hash       ^= hash >> 32U;
-        auto index  = static_cast<usize>(hash) & (slots_.size() - 1);
+        // 2^64 / golden ratio (Fibonacci hashing), then fold the well-mixed high half down
+        constexpr auto multiplier  = u64{0x9e3779b97f4a7c15};
+        auto           hash        = key * multiplier;
+        hash                      ^= hash >> (8U * sizeof(u32));
+        auto index                 = static_cast<usize>(hash) & (slots_.size() - 1);
         while (true) {
             const auto& slot = slots_.at(index);
             if (not slot.has_value() or slot->first == key) { return index; }

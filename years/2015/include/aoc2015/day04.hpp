@@ -51,13 +51,15 @@ struct KeyBlock {
     auto        digits = std::array<char, 24>{};
     // Leave room for the 0x80 terminator that to_chars does not write
     auto* const end    = std::to_chars(digits.begin(), std::prev(digits.end()), number).ptr;
-    *end               = static_cast<char>(0x80);
+    *end               = static_cast<char>(md5_detail::end_marker);
     const auto count   = static_cast<usize>(std::ranges::distance(digits.begin(), end));
     std::ranges::for_each(std::views::iota(usize{0}, count + 1), [&](const usize i) {
         put_byte(base, key.size + i, static_cast<u8>(digits.at(i)));
     });
-    base.at(14) = static_cast<u32>((key.size + count) * 8);
-    auto state  = md5_detail::State{0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476};
+    // The bit length fills the last 8 bytes: its low word is the 14th of 16
+    base.at((md5_detail::block_bytes - md5_detail::length_bytes) / sizeof(u32))
+        = static_cast<u32>((key.size + count) * 8);
+    auto state = md5_detail::initial_state();
     md5_detail::compress(state, base);
     return state.at(0);
 }
@@ -84,13 +86,24 @@ struct KeyBlock {
     return static_cast<Result>(found.value_or(0));
 }
 
+// Mask of the first `zeros` hex digits of a digest, in its little-endian first word: byte 0
+// holds digits 0 (high nibble) and 1 (low nibble)
+[[nodiscard]] consteval auto leading_zeros_mask(const u32 zeros) -> u32 {
+    auto mask = u32{0};
+    for (u32 digit = 0; digit < zeros; ++digit) {
+        mask |= u32{0xF} << ((8 * (digit / 2)) + (digit % 2 == 0 ? 4 : 0));
+    }
+    return mask;
+}
+static_assert(leading_zeros_mask(5) == 0xf0ffff and leading_zeros_mask(6) == 0xffffff);
+
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
-    return mine(0xf0ffff, input, 1);
+    return mine(leading_zeros_mask(5), input, 1);
 }
 
 // Six zeros imply five: start the search from part 1
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
-    return mine(0xffffff, input, static_cast<usize>(part1(input)));
+    return mine(leading_zeros_mask(6), input, static_cast<usize>(part1(input)));
 }
 
 namespace tests {

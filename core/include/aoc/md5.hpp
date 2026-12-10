@@ -11,6 +11,7 @@ using Md5Digest = std::array<u8, 16>;
 
 namespace md5_detail {
 
+// Per-round left rotations (RFC 1321)
 // clang-format off
 inline constexpr auto shifts = std::to_array<int>({
     7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
@@ -19,6 +20,7 @@ inline constexpr auto shifts = std::to_array<int>({
     6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
 });
 
+// floor(|sin(i + 1)| * 2^32): std::sin is not constexpr
 inline constexpr auto sines = std::to_array<u32>({
     0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
     0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
@@ -33,6 +35,31 @@ inline constexpr auto sines = std::to_array<u32>({
 
 using Block = std::array<u32, 16>;
 using State = std::array<u32, 4>;
+
+inline constexpr auto block_bytes  = usize{sizeof(Block)};
+inline constexpr auto length_bytes = usize{sizeof(u64)}; // message bit count ending the padding
+inline constexpr auto steps        = usize{4} * 16;      // 4 rounds of 16 operations
+inline constexpr auto end_marker   = u32{1U << 7U};      // a single 1 bit after the message
+
+// Initial A, B, C, D: bytes 01 23 45 67 89 ab cd ef then fe dc ba 98 76 54 32 10, little-endian
+[[nodiscard]] consteval auto initial_state() -> State {
+    auto state = State{};
+    for (u32 byte = 0; byte < 16; ++byte) {
+        const auto nibble = byte < 8 ? 2 * byte : (2 * (15 - byte)) + 1;
+        const auto value = byte < 8 ? (nibble << 4U) | (nibble + 1) : (nibble << 4U) | (nibble - 1);
+        state.at(byte / 4) |= value << (8 * (byte % 4));
+    }
+    return state;
+}
+static_assert(
+    initial_state()
+    == State{
+        0x67452301,
+        0xefcdab89,
+        0x98badcfe,
+        0x10325476,
+    }
+);
 
 // clang-format off
 inline constexpr auto word_order = std::to_array<u8>({
@@ -56,7 +83,7 @@ constexpr auto compress(
     u32              b     = std::get<1>(state);
     u32              c     = std::get<2>(state);
     u32              d     = std::get<3>(state);
-    for (usize i = 0; i < 64; ++i) {
+    for (usize i = 0; i < steps; ++i) {
         const usize group = i / 16;
         u32         f     = c ^ (b | ~d);
         if (group == 0) {
@@ -86,22 +113,27 @@ constexpr auto compress(
 
 // MD5 of a message of any length
 [[nodiscard]] constexpr auto md5(const std::string_view message) -> Md5Digest {
-    auto       state       = md5_detail::State{0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476};
+    auto       state       = md5_detail::initial_state();
     auto       block       = md5_detail::Block{};
     const auto size        = message.size();
-    const auto padded_size = (((size + 8) / 64) + 1) * 64;
+    const auto padded_size = (((size + md5_detail::length_bytes) / md5_detail::block_bytes) + 1)
+                           * md5_detail::block_bytes;
     for (usize i = 0; i < padded_size; ++i) {
         u32 byte = 0;
         if (i < size) {
             byte = static_cast<u8>(message.at(i));
         } else if (i == size) {
-            byte = 0x80;
-        } else if (i >= padded_size - 8) {
-            byte = static_cast<u32>(((size * 8) >> ((i - (padded_size - 8)) * 8)) & 0xffU);
+            byte = md5_detail::end_marker;
+        } else if (i >= padded_size - md5_detail::length_bytes) {
+            byte = static_cast<u32>(
+                ((size * 8) >> ((i - (padded_size - md5_detail::length_bytes)) * 8)) & 0xffU
+            );
         }
-        auto& word = block.at((i % 64) / 4);
+        auto& word = block.at((i % md5_detail::block_bytes) / 4);
         word       = (i % 4 == 0 ? 0 : word) | (byte << ((i % 4) * 8));
-        if (i % 64 == 63) { md5_detail::compress(state, block); }
+        if (i % md5_detail::block_bytes == md5_detail::block_bytes - 1) {
+            md5_detail::compress(state, block);
+        }
     }
     auto digest = Md5Digest{};
     for (usize i = 0; i < digest.size(); ++i) {
