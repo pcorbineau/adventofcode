@@ -11,6 +11,9 @@
 
 namespace aoc::y2019 {
 
+// The opcode is the last two decimal digits
+inline constexpr auto opcode_modulus = i64{100};
+
 [[nodiscard]] constexpr auto parse_program(const std::string_view input) -> std::vector<i64> {
     return split(strip(input), ',') | to_integer<i64> | std::ranges::to<std::vector>();
 }
@@ -55,9 +58,11 @@ class Intcode {
 
   private:
     [[nodiscard]] constexpr auto address(const i64 parameter) -> i64 {
-        constexpr auto divisors = std::array<i64, 4>{0, 100, 1000, 10000};
-        const auto     mode     = (at(ip_) / divisors.at(static_cast<usize>(parameter))) % 10;
-        const auto     position = ip_ + parameter;
+        // Instruction digits: ...CBA DE, opcode DE then the mode of parameter 1, 2, 3
+        constexpr auto divisors
+            = std::array<i64, 4>{0, opcode_modulus, opcode_modulus * 10, opcode_modulus * 100};
+        const auto mode     = (at(ip_) / divisors.at(static_cast<usize>(parameter))) % 10;
+        const auto position = ip_ + parameter;
         if (mode == 1) { return position; }
         if (mode == 2) { return relative_base_ + at(position); }
         return at(position);
@@ -75,7 +80,7 @@ class Intcode {
 
     // True when `state` is set and the run stops
     [[nodiscard]] constexpr auto step(State& state) -> bool {
-        switch (at(ip_) % 100) {
+        switch (at(ip_) % opcode_modulus) {
         case 1: write(param(1) + param(2)); return false;
         case 2: write(param(1) * param(2)); return false;
         case 3:

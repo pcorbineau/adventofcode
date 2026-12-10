@@ -85,7 +85,7 @@ run(const std::string_view input,
     const u64 mask
 ) -> u64 {
     return std::ranges::fold_left(
-               std::views::iota(u64{0}, u64{36})
+               std::views::iota(u64{0}, u64{36}) // 36-bit values
                    | std::views::filter([&](const u64 bit) { return ((mask >> bit) & 1U) != 0; }),
                std::pair{u64{0}, u64{0}},
                [&](const std::pair<u64, u64> state, const u64 bit) {

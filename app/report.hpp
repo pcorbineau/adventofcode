@@ -110,7 +110,8 @@ inline constexpr auto max_column_width = std::size_t{30};
 // Number of terminal columns of a cell (its only multi-byte characters are arrows)
 [[nodiscard]] inline auto display_width(const std::string_view text) -> std::size_t {
     return static_cast<std::size_t>(std::ranges::count_if(text, [](const char c) {
-        return (static_cast<unsigned char>(c) & 0xC0U) != 0x80U;
+        // UTF-8 continuation bytes are 10xxxxxx
+        return (static_cast<unsigned char>(c) & 0b1100'0000U) != 0b1000'0000U;
     }));
 }
 

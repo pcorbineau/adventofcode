@@ -20,6 +20,7 @@ inline constexpr auto stride    = grid_size + 1;
     const isize y,
     const isize serial
 ) -> isize {
+    // Puzzle: hundreds digit of (rack id * y + serial) * rack id, minus 5
     const auto rack_id = x + 10;
     return ((((rack_id * y) + serial) * rack_id) / 100 % 10) - 5;
 }
