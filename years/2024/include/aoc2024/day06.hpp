@@ -1,7 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc2024/inputs/day06.hpp>
 
 #include <algorithm>
@@ -38,7 +37,7 @@ struct Lab {
             } else if (grid.at(next) == obstacle) {
                 stops.at(static_cast<usize>(index)) = index;
             } else {
-                stops.at(static_cast<usize>(index)) = stops.at(cell_index(grid, next));
+                stops.at(static_cast<usize>(index)) = stops.at(grid.index_of(next));
             }
         };
         // Up and left read smaller indices, down and right greater ones

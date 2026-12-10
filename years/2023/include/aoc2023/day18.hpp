@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/point.hpp>
+#include <aoc/text.hpp>
 #include <aoc2023/inputs/day18.hpp>
 
 #include <algorithm>

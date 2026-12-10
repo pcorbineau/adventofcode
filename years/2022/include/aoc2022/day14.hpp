@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/extract_integers.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/point.hpp>
+#include <aoc/text.hpp>
 #include <aoc2022/inputs/day14.hpp>
 
 #include <algorithm>
@@ -38,7 +38,7 @@ struct Cave {
 [[nodiscard]] constexpr auto parse_cave(const std::string_view input) -> Cave {
     const auto paths = lines(input)
                      | std::views::transform([](const std::string_view line) {
-                           return extract_integers<isize>(line)
+                           return integers<isize>(line)
                                 | std::views::chunk(2)
                                 | std::views::transform([](const auto pair) {
                                       return Point<isize>{.x = pair.front(), .y = pair.back()};

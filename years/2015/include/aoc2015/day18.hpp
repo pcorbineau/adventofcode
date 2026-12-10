@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/types.hpp>
 #include <aoc2015/inputs/day18.hpp>
 
 #include <algorithm>

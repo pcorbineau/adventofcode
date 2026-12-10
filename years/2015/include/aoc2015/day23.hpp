@@ -1,5 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/text.hpp>
 #include <aoc2015/inputs/day23.hpp>
 
 #include <array>

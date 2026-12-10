@@ -1,8 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/dijkstra.hpp>
+#include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/types.hpp>
 #include <aoc2024/inputs/day16.hpp>
 
 #include <algorithm>
@@ -46,7 +45,7 @@ struct Maze {
             const auto step = orthogonal.at(dir);
             const auto next = grid.point_of(static_cast<isize>(cell))
                             + Point<isize>{.x = step.x * sign, .y = step.y * sign};
-            if (grid.at(next) != '#') { push((cell_index(grid, next) * dirs) + dir, 1); }
+            if (grid.at(next) != '#') { push((grid.index_of(next) * dirs) + dir, 1); }
             push((cell * dirs) + ((dir + 1) % dirs), turn_cost);
             push((cell * dirs) + ((dir + dirs - 1) % dirs), turn_cost);
         },

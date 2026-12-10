@@ -7,6 +7,26 @@
 
 namespace aoc {
 
+// Calls `step` until it returns true
+template <std::invocable F>
+constexpr auto repeat_until(F step) -> void {
+    while (not std::invoke(step)) {}
+}
+
+// Number of the `calls` successive calls of `predicate()` that return true
+// (a plain loop: hot paths with side effects, where views are too slow in Debug)
+template <std::predicate F>
+[[nodiscard]] constexpr auto count_true(
+    const usize calls,
+    F           predicate
+) -> usize {
+    auto count = usize{0};
+    for (usize call = 0; call < calls; ++call) {
+        if (predicate()) { ++count; }
+    }
+    return count;
+}
+
 struct Cycle {
     usize start;  // steps before entering the cycle
     usize length; // steps of one loop

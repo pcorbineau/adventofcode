@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/extract_integers.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2022/inputs/day19.hpp>
 
 #include <algorithm>
@@ -23,7 +23,7 @@ struct Blueprint {
     -> std::vector<Blueprint> {
     return lines(input)
          | std::views::transform([](const std::string_view line) {
-               const auto v = extract_integers<Result>(line);
+               const auto v = integers<Result>(line);
                return Blueprint{
                    .id    = v.at(0),
                    .costs = std::to_array<Amounts>({

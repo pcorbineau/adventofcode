@@ -1,7 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/nesting.hpp>
-#include <aoc/paragraphs.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2022/inputs/day13.hpp>
 
 #include <algorithm>
@@ -9,15 +8,43 @@
 #include <ranges>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace aoc::y2022::day13 {
+
+// Comma separated fields of `str` outside of any bracket pair
+// ("1,[2,3],4" -> {"1", "[2,3]", "4"})
+[[nodiscard]] constexpr auto split_top_level(const std::string_view str)
+    -> std::vector<std::string_view> {
+    struct Scan {
+        std::vector<std::string_view> fields;
+        usize                         depth;
+        usize                         start;
+    };
+    auto scan = std::ranges::fold_left(
+        std::views::iota(usize{0}, str.size()),
+        Scan{.fields = {}, .depth = 0, .start = 0},
+        [&](Scan acc, const usize index) {
+            const auto chr = str.at(index);
+            if (chr == '[') { ++acc.depth; }
+            if (chr == ']') { --acc.depth; }
+            if (chr == ',' and acc.depth == 0) {
+                acc.fields.push_back(str.substr(acc.start, index - acc.start));
+                acc.start = index + 1;
+            }
+            return acc;
+        }
+    );
+    if (scan.start < str.size()) { scan.fields.push_back(str.substr(scan.start)); }
+    return std::move(scan.fields);
+}
 
 // Elements of a list, or the integer itself wrapped in a list
 [[nodiscard]] constexpr auto elements(const std::string_view packet)
     -> std::vector<std::string_view> {
     if (packet.front() != '[') { return {packet}; }
-    return split_top_level(packet.substr(1, packet.size() - 2), ',', '[', ']');
+    return split_top_level(packet.substr(1, packet.size() - 2));
 }
 
 // NOLINTBEGIN(misc-no-recursion)

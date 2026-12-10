@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/text.hpp>
 #include <aoc2020/inputs/day13.hpp>
 
 #include <algorithm>

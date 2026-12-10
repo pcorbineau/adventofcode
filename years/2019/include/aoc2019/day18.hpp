@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/point.hpp>
 #include <aoc/u64_map.hpp>
 #include <aoc2019/inputs/day18.hpp>

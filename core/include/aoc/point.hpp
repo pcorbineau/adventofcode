@@ -1,5 +1,7 @@
 #pragma once
 
+#include <aoc/math.hpp>
+
 #include <format>
 
 namespace aoc {
@@ -31,6 +33,12 @@ struct Point {
 template <typename T>
 [[nodiscard]] constexpr auto quarter_turn(const Point<T>& point) noexcept -> Point<T> {
     return {.x = -point.y, .y = point.x};
+}
+
+// |x| + |y|
+template <typename T>
+[[nodiscard]] constexpr auto manhattan(const Point<T>& offset) noexcept -> T {
+    return absolute(offset.x) + absolute(offset.y);
 }
 
 } // namespace aoc

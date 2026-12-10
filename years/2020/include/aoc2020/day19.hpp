@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/paragraphs.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/text.hpp>
 #include <aoc2020/inputs/day19.hpp>
 
 #include <algorithm>

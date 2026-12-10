@@ -1,7 +1,7 @@
 #pragma once
 #include <aoc/cellular_automaton.hpp>
-#include <aoc/core.hpp>
 #include <aoc/point.hpp>
+#include <aoc/text.hpp>
 #include <aoc2020/inputs/day24.hpp>
 
 #include <algorithm>

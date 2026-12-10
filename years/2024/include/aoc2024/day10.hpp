@@ -1,8 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2024/inputs/day10.hpp>
 
 #include <algorithm>
@@ -24,9 +23,7 @@ namespace aoc::y2024::day10 {
          | std::views::filter([&grid, point](const Point<isize> next) {
                return grid.contains(next) and grid.at(next) == grid.at(point) + 1;
            })
-         | std::views::transform([&grid](const Point<isize> next) {
-               return cell_index(grid, next);
-           });
+         | std::views::transform([&grid](const Point<isize> next) { return grid.index_of(next); });
 }
 
 [[nodiscard]] constexpr auto trailheads(const Grid& grid) {

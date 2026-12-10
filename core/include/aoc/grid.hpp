@@ -1,7 +1,7 @@
 #pragma once
 
-#include <aoc/core.hpp>
 #include <aoc/point.hpp>
+#include <aoc/text.hpp>
 #include <aoc/types.hpp>
 
 #include <array>
@@ -27,11 +27,16 @@ struct Grid {
     }
 
     [[nodiscard]] constexpr auto at(const Point<isize> point) const -> char {
-        return cells.at(static_cast<usize>((point.y * width) + point.x));
+        return cells.at(index_of(point));
     }
 
     [[nodiscard]] constexpr auto at(const Point<isize> point) -> char& {
-        return cells.at(static_cast<usize>((point.y * width) + point.x));
+        return cells.at(index_of(point));
+    }
+
+    // Index of `point` in `cells`
+    [[nodiscard]] constexpr auto index_of(const Point<isize> point) const noexcept -> usize {
+        return static_cast<usize>((point.y * width) + point.x);
     }
 
     [[nodiscard]] constexpr auto points() const {
@@ -48,6 +53,14 @@ struct Grid {
         .cells  = rows | std::views::join | std::ranges::to<std::string>(),
     };
 }
+
+// Up, right, down, left: turning right is the next one
+inline constexpr auto orthogonal = std::to_array<Point<isize>>({
+    {.x = 0, .y = -1},
+    {.x = 1, .y = 0},
+    {.x = 0, .y = 1},
+    {.x = -1, .y = 0},
+});
 
 // clang-format off
 inline constexpr auto neighbours = std::to_array<Point<isize>>({

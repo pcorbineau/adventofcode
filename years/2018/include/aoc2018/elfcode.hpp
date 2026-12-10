@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/types.hpp>
 
 #include <array>
 #include <string_view>

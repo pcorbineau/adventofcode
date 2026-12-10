@@ -1,13 +1,32 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/count.hpp>
-#include <aoc/integers.hpp>
-#include <aoc/lehmer.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/text.hpp>
 #include <aoc2017/inputs/day15.hpp>
 
 #include <string_view>
 
 namespace aoc::y2017::day15 {
+
+// Lehmer (Park-Miller) generator: value <- value * factor mod 2^31 - 1
+struct Lehmer {
+    static constexpr auto modulus = u64{2147483647};
+
+    u64 value;
+    u64 factor;
+
+    constexpr auto next() noexcept -> u64 {
+        const auto next_value = value * factor;
+        value                 = (next_value & modulus) + (next_value >> 31U);
+        if (value >= modulus) { value -= modulus; }
+        return value;
+    }
+
+    // Next value that is a multiple of `multiple`, a power of two
+    constexpr auto next_multiple(const u64 multiple) noexcept -> u64 {
+        repeat_until([&] { return (next() & (multiple - 1)) == 0; });
+        return value;
+    }
+};
 
 // Powers of two the values of each generator must be multiples of
 struct Multiples {

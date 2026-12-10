@@ -1,6 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/extract_integers.hpp>
+#include <aoc/text.hpp>
 #include <aoc2022/inputs/day05.hpp>
 
 #include <algorithm>
@@ -40,7 +39,7 @@ using Stacks = std::vector<std::string>;
     const auto separator = input.find("\n\n");
     auto       stacks    = parse_stacks(input.substr(0, separator));
     std::ranges::for_each(lines(input.substr(separator)), [&](const std::string_view line) {
-        const auto move   = extract_integers<isize>(line);
+        const auto move   = integers<isize>(line);
         auto&      source = stacks.at(static_cast<usize>(move.at(1) - 1));
         auto&      target = stacks.at(static_cast<usize>(move.at(2) - 1));
         auto       crates = source.substr(source.size() - static_cast<usize>(move.at(0)));

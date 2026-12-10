@@ -1,6 +1,8 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/integers.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/math.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2018/inputs/day23.hpp>
 
 #include <algorithm>
@@ -30,10 +32,6 @@ struct Nanobot {
                };
            })
          | std::ranges::to<std::vector>();
-}
-
-[[nodiscard]] constexpr auto absolute(const Result value) -> Result {
-    return value < 0 ? -value : value;
 }
 
 [[nodiscard]] constexpr auto distance(
@@ -111,7 +109,8 @@ struct Cube {
     const auto bots  = parse_input(input);
     const auto reach = std::ranges::max(
         bots | std::views::transform([](const Nanobot& bot) {
-            return std::ranges::max(bot.position | std::views::transform(absolute)) + bot.radius;
+            return std::ranges::max(bot.position | std::views::transform(absolute<Result>))
+                 + bot.radius;
         })
     );
     auto size = Result{1};

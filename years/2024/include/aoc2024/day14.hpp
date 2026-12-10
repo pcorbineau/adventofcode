@@ -1,6 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/integers.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2024/inputs/day14.hpp>
 
 #include <algorithm>

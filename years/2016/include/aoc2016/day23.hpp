@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/types.hpp>
 #include <aoc2016/assembunny.hpp>
 #include <aoc2016/inputs/day23.hpp>
 

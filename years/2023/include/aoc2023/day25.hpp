@@ -1,6 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/min_cut.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2023/inputs/day25.hpp>
 
 #include <algorithm>
@@ -9,6 +10,84 @@
 #include <vector>
 
 namespace aoc::y2023::day25 {
+
+struct Cut {
+    usize flow;        // Number of edges cut, or `limit + 1` if more than `limit`
+    usize source_side; // Nodes on the source side of the cut
+};
+
+// Minimum cut between `source` and `sink` of an undirected graph with unit
+// capacities (Edmonds-Karp), giving up after `limit` augmenting paths
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+[[nodiscard]] constexpr auto min_cut(
+    const std::vector<std::vector<usize>>& adjacency,
+    const usize                            source,
+    const usize                            sink,
+    const usize                            limit
+) -> Cut {
+    // NOLINTEND(bugprone-easily-swappable-parameters)
+    const auto node_count = adjacency.size();
+    // flows[node][k]: flow along the k-th edge of `node`, in -1..1
+    auto       flows      = adjacency
+               | std::views::transform([](const std::vector<usize>& edges) {
+                     return std::vector<i8>(edges.size(), 0);
+                 })
+               | std::ranges::to<std::vector>();
+    // Index of the reverse edge
+    const auto reverse = [&](const usize node, const usize k) {
+        return index_of(adjacency.at(adjacency.at(node).at(k)), node);
+    };
+
+    constexpr auto none   = static_cast<usize>(-1);
+    auto           parent = std::vector<usize>{};
+    auto           via    = std::vector<usize>{};
+    auto           queue  = std::vector<usize>{};
+    // Residual BFS from the source; true when the sink is reached
+    const auto     search = [&] {
+        parent.assign(node_count, none);
+        via.assign(node_count, none);
+        queue.assign(1, source);
+        parent.at(source) = source;
+        auto head         = usize{0};
+        auto found        = false;
+        // The queue grows while being read
+        repeat_until([&] {
+            const auto node = queue.at(head++);
+            found           = std::ranges::any_of(
+                std::views::iota(usize{0}, adjacency.at(node).size()),
+                [&](const usize k) {
+                    const auto next = adjacency.at(node).at(k);
+                    if (parent.at(next) != none or flows.at(node).at(k) >= 1) { return false; }
+                    parent.at(next) = node;
+                    via.at(next)    = k;
+                    if (next == sink) { return true; }
+                    queue.push_back(next);
+                    return false;
+                }
+            );
+            return found or head == queue.size();
+        });
+        return found;
+    };
+
+    auto flow = usize{0};
+    repeat_until([&] {
+        if (flow > limit or not search()) { return true; }
+        auto node = sink;
+        repeat_until([&] {
+            const auto from = parent.at(node);
+            const auto k    = via.at(node);
+            ++flows.at(from).at(k);
+            --flows.at(node).at(reverse(from, k));
+            node = from;
+            return node == source;
+        });
+        ++flow;
+        return false;
+    });
+    if (flow > limit) { return {.flow = flow, .source_side = 0}; }
+    return {.flow = flow, .source_side = queue.size()};
+}
 
 [[nodiscard]] constexpr auto parse_input(const std::string_view input)
     -> std::vector<std::vector<usize>> {

@@ -1,6 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/number_text.hpp>
+#include <aoc/text.hpp>
 #include <aoc2018/inputs/day11.hpp>
 
 #include <algorithm>

@@ -1,8 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/graph.hpp>
-#include <aoc/integers.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/grid.hpp>
+#include <aoc/text.hpp>
 #include <aoc2024/inputs/day18.hpp>
 
 #include <algorithm>
@@ -50,7 +49,7 @@ namespace aoc::y2024::day18 {
                        return grid.contains(next) and grid.at(next) != '#';
                    })
                  | std::views::transform([&](const Point<isize> next) {
-                       return cell_index(grid, next);
+                       return grid.index_of(next);
                    });
         },
         0

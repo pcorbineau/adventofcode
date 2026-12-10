@@ -1,8 +1,8 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
-#include <aoc/orthogonal.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2016/inputs/day24.hpp>
 
 #include <algorithm>
@@ -25,7 +25,7 @@ inline constexpr auto wall = '#';
              | std::views::filter([&](const Point<isize> to) {
                    return grid.contains(to) and grid.at(to) != wall;
                })
-             | std::views::transform([&](const Point<isize> to) { return cell_index(grid, to); })
+             | std::views::transform([&](const Point<isize> to) { return grid.index_of(to); })
              | std::ranges::to<std::vector>();
     };
     auto locations = std::views::iota(usize{0}, grid.cells.size())

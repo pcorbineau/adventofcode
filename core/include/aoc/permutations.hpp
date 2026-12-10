@@ -1,6 +1,6 @@
 #pragma once
 
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
 
 #include <algorithm>
 #include <vector>
