@@ -1,11 +1,16 @@
+#include "report.hpp"
 #include "runner.hpp"
 #include "solutions.hpp"
 
 #include <chrono>
 #include <cstddef>
+#include <cstdio>
 #include <map>
 #include <print>
+#include <ranges>
 #include <span>
+#include <unistd.h>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -18,35 +23,43 @@ auto list(const std::span<const Solution> selected) -> void {
     }
 }
 
-auto run(const std::span<const Solution> selected) -> void {
-    using Clock        = std::chrono::steady_clock;
-    using Milliseconds = std::chrono::duration<double, std::milli>;
-
-    auto total = Milliseconds{};
-    for (const auto& solution : selected) {
-        if (solution.input.empty()) {
-            std::println(
-                "{} day {:02} | input missing: set AOC_SESSION and re-run CMake configure",
-                solution.year,
-                solution.day
-            );
-            continue;
-        }
-        const auto start    = Clock::now();
-        const auto part1    = solution.part1(solution.input);
-        const auto part2    = solution.part2(solution.input);
-        const auto elapsed  = Milliseconds{Clock::now() - start};
-        total              += elapsed;
-        std::println(
-            "{} day {:02} | part 1: {:<20} | part 2: {:<20} | {:9.3f} ms",
-            solution.year,
-            solution.day,
-            part1,
-            part2,
-            elapsed.count()
-        );
+auto solve(const Solution& solution) -> Outcome {
+    using Clock = std::chrono::steady_clock;
+    if (solution.input.empty()) {
+        return Outcome{
+            .year    = solution.year,
+            .day     = solution.day,
+            .part1   = {},
+            .part2   = {},
+            .elapsed = {},
+        };
     }
-    std::println("{} days in {:.3f} ms", selected.size(), total.count());
+    const auto start = Clock::now();
+    auto       part1 = solution.part1(solution.input);
+    auto       part2 = solution.part2(solution.input);
+    return Outcome{
+        .year    = solution.year,
+        .day     = solution.day,
+        .part1   = std::move(part1),
+        .part2   = std::move(part2),
+        .elapsed = Milliseconds{Clock::now() - start},
+    };
+}
+
+// Prints each year as soon as all its days are solved
+auto run(const std::span<const Solution> selected) -> void {
+    const auto& style    = isatty(STDOUT_FILENO) != 0 ? ansi_style : plain_style;
+    auto        outcomes = std::vector<Outcome>{};
+    for (const auto year :
+         selected | std::views::chunk_by([](const Solution& a, const Solution& b) {
+             return a.year == b.year;
+         })) {
+        const auto first = outcomes.size();
+        for (const auto& solution : year) { outcomes.push_back(solve(solution)); }
+        std::print("{}", format_year(year.front().year, std::span{outcomes}.subspan(first), style));
+        static_cast<void>(std::fflush(stdout));
+    }
+    if (const auto summary = format_summary(outcomes, style)) { std::println("{}", *summary); }
 }
 
 } // namespace
