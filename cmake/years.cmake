@@ -5,7 +5,7 @@
 #
 # Targets:
 #   aoc<year>          header-only library (days and inputs, linked to core)
-#   aoc<year>-tests    Catch2 tests
+#   aoc<year>-tests    Catch2 tests (sharing one precompiled header, see AOC_USE_PCH)
 #
 # The days of each year are recorded in the AOC_YEARS / AOC_DAYS_<year> global
 # properties, used by the app to register every solution.
@@ -13,6 +13,40 @@
 include_guard(GLOBAL)
 
 include(${CMAKE_CURRENT_LIST_DIR}/input_headers.cmake)
+
+option(AOC_USE_PCH "Precompile the standard (and Catch2) headers" ON)
+
+# The first test target builds the precompiled header, the others reuse it
+function(aoc_use_test_pch target)
+    if(NOT AOC_USE_PCH)
+        return()
+    endif()
+    get_property(pch_target GLOBAL PROPERTY AOC_PCH_TARGET)
+    if(pch_target)
+        target_precompile_headers(${target} REUSE_FROM ${pch_target})
+        return()
+    endif()
+    set_property(
+        GLOBAL
+        PROPERTY
+            AOC_PCH_TARGET
+                ${target}
+    )
+    target_precompile_headers(
+        ${target}
+        PRIVATE
+            <algorithm>
+            <array>
+            <functional>
+            <optional>
+            <ranges>
+            <string>
+            <string_view>
+            <utility>
+            <vector>
+            <catch2/catch_test_macros.hpp>
+    )
+endfunction()
 
 function(aoc_add_year year)
     set(dir "${PROJECT_SOURCE_DIR}/years/${year}")
@@ -45,6 +79,7 @@ function(aoc_add_year year)
                 aoc${year}
                 Catch2::Catch2WithMain
         )
+        aoc_use_test_pch(aoc${year}-tests)
         catch_discover_tests(aoc${year}-tests TEST_PREFIX "${year} ")
     endif()
 

@@ -16,7 +16,7 @@ TEST_CASE("day08 : part2", "[day08]") {
     CHECK(part2(tests::input) == tests::expected_result_p2);
 }
 
-// Puzzle input exceeds constexpr limits: runtime only
+// Puzzle input exceeds clang constexpr limits: runtime only
 TEST_CASE("day08 : puzzle input", "[day08][input]") {
     CHECK(part1(inputs::day08) == tests::puzzle_expected_p1);
     CHECK(part2(inputs::day08) == tests::puzzle_expected_p2);

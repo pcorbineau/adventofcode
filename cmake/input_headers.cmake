@@ -2,7 +2,7 @@
 #
 #   #include <aoc2025/inputs/day01.hpp>   // aoc2025::inputs::day01 (std::string_view)
 #
-# Each input file is downloaded (see download_inputs.cmake) and converted into a
+# The inputs are downloaded (see download_inputs.cmake) and converted into a
 # constexpr char array at configure time, using cmake/templates/input.hpp.in.
 # Editing an input file re-triggers the configure step.
 #
@@ -23,6 +23,19 @@ set(_AOC_INPUT_MISSING_TEMPLATE "${CMAKE_CURRENT_LIST_DIR}/templates/input_missi
 
 # Writes <output> exposing the content of <input> as aoc<year>::inputs::<name>
 function(aoc_generate_input_header input output year name)
+    # The hex conversion is slow: skip it when the header is up to date
+    if(
+        EXISTS
+            "${output}"
+        AND "${output}"
+            IS_NEWER_THAN
+            "${input}"
+        AND "${output}"
+            IS_NEWER_THAN
+            "${_AOC_INPUT_TEMPLATE}"
+    )
+        return()
+    endif()
     file(READ "${input}" hex HEX)
     file(SIZE "${input}" size)
 
@@ -64,8 +77,9 @@ function(aoc_add_input_headers target year)
     file(MAKE_DIRECTORY "${gen_dir}")
     target_include_directories(${target} INTERFACE "${gen_root}")
 
+    aoc_download_inputs(${year} ${ARGN})
     foreach(day IN LISTS ARGN)
-        aoc_download_input(${year} ${day} OUTPUT_VARIABLE input_file)
+        aoc_input_path(${year} ${day} input_file)
         get_filename_component(day_padded "${input_file}" NAME_WE)
         set(header "${gen_dir}/day${day_padded}.hpp")
 

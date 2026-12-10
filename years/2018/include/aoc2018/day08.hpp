@@ -1,8 +1,8 @@
 #pragma once
 #include <aoc/core.hpp>
-#include <aoc/integers.hpp>
 #include <aoc2018/inputs/day08.hpp>
 
+#include <algorithm>
 #include <ranges>
 #include <string_view>
 #include <vector>
@@ -14,37 +14,68 @@ struct Node {
     Result value;
 };
 
-// NOLINTBEGIN(misc-no-recursion)
-// Reads the node starting at `cursor`, moving it past the node
-[[nodiscard]] constexpr auto read_node(
-    const std::vector<Result>& numbers,
-    usize&                     cursor
-) -> Node {
-    const auto child_count     = static_cast<usize>(numbers.at(cursor));
-    const auto metadata_count  = static_cast<usize>(numbers.at(cursor + 1));
-    cursor                    += 2;
-    const auto children        = std::views::iota(usize{0}, child_count)
-                        | std::views::transform([&](usize) { return read_node(numbers, cursor); })
-                        | std::ranges::to<std::vector>();
-    const auto metadata = numbers
-                        | std::views::drop(cursor)
-                        | std::views::take(metadata_count)
-                        | std::ranges::to<std::vector>();
-    cursor += metadata_count;
-    if (children.empty()) { return {.metadata_sum = sum(metadata), .value = sum(metadata)}; }
-    return {
-        .metadata_sum = sum(children | std::views::transform(&Node::metadata_sum)) + sum(metadata),
-        .value        = sum(metadata | std::views::transform([&](const Result entry) {
-                         const auto index = static_cast<usize>(entry - 1);
-                         return index < children.size() ? children.at(index).value : 0;
-                     })),
-    };
-}
+// A node being read; its children's values sit on the value stack from `base`
+struct Frame {
+    usize children;
+    usize metadata_left;
+    usize base;
+    bool  header_done;
+};
 
-// NOLINTEND(misc-no-recursion)
+// Single pass over the input with an explicit stack (metadata counts are never 0)
 [[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Node {
-    auto cursor = usize{0};
-    return read_node(integers<Result>(input), cursor);
+    auto       frames       = std::vector<Frame>{};
+    auto       values       = std::vector<Result>{};
+    auto       metadata_sum = Result{0};
+    auto       value        = Result{0};
+    auto       expect_child = true;
+    const auto feed         = [&](const Result number) {
+        if (expect_child) {
+            frames.push_back({
+                        .children      = static_cast<usize>(number),
+                        .metadata_left = 0,
+                        .base          = values.size(),
+                        .header_done   = false,
+            });
+            expect_child = false;
+            return;
+        }
+        auto& frame = frames.back();
+        if (not frame.header_done) {
+            frame.metadata_left = static_cast<usize>(number);
+            frame.header_done   = true;
+            expect_child        = frame.children > 0;
+            return;
+        }
+        metadata_sum     += number;
+        const auto index  = static_cast<usize>(number - 1);
+        if (frame.children == 0) {
+            value += number;
+        } else if (index < frame.children) {
+            value += values.at(frame.base + index);
+        }
+        if (--frame.metadata_left > 0) { return; }
+        values.resize(frame.base);
+        values.push_back(value);
+        value = 0;
+        frames.pop_back();
+        expect_child
+            = not frames.empty() and values.size() - frames.back().base < frames.back().children;
+    };
+    // Parsed by hand: `integers` exceeds the constexpr limits on the puzzle input
+    auto number = Result{0};
+    std::ranges::for_each(input, [&](const char c) {
+        if (c >= '0' and c <= '9') {
+            number = (number * 10) + (c - '0');
+            return;
+        }
+        if (c == ' ' or c == '\n') {
+            feed(number);
+            number = 0;
+        }
+    });
+    if (not input.ends_with('\n')) { feed(number); }
+    return {.metadata_sum = metadata_sum, .value = values.back()};
 }
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
