@@ -101,7 +101,8 @@ function(aoc_add_input_headers target year)
                 COMMAND
                     ${CMAKE_COMMAND} "-DINPUT=${input_file}" "-DOUTPUT=${header}" -DYEAR=${year}
                     -DNAME=day${day_padded} -P "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
-                COMMAND ${CMAKE_COMMAND} -E touch "${stamp}"
+                COMMAND
+                    ${CMAKE_COMMAND} -E touch "${stamp}"
                 DEPENDS
                     "${input_file}"
                     "${_AOC_INPUT_TEMPLATE}"
