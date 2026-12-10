@@ -89,19 +89,27 @@ function(aoc_add_input_headers target year)
             set(YEAR "${year}")
             configure_file("${_AOC_INPUT_MISSING_TEMPLATE}" "${header}" @ONLY)
         else()
+            # configure_file keeps the header's timestamp when its content is
+            # unchanged (avoids recompiling its users), so track the rule with
+            # a stamp file; the header is a byproduct (restat'ed by Ninja)
+            set(stamp "${header}.stamp")
             add_custom_command(
                 OUTPUT
+                    "${stamp}"
+                BYPRODUCTS
                     "${header}"
                 COMMAND
                     ${CMAKE_COMMAND} "-DINPUT=${input_file}" "-DOUTPUT=${header}" -DYEAR=${year}
                     -DNAME=day${day_padded} -P "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
+                COMMAND
+                    ${CMAKE_COMMAND} -E touch "${stamp}"
                 DEPENDS
                     "${input_file}"
                     "${_AOC_INPUT_TEMPLATE}"
                     "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
                 VERBATIM
             )
-            list(APPEND headers "${header}")
+            list(APPEND headers "${stamp}")
         endif()
         target_sources(${target} INTERFACE "${header}")
     endforeach()
