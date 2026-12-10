@@ -51,20 +51,20 @@ jobs:
         run: ruff format --check scripts
 
   static-analysis-shard:
-    name: Static analysis (${{ matrix.name }})
+    name: Static analysis (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       # Balanced by translation unit count
       matrix:
         include:
-          - name: 2015-2017
+          - shard: 1
             regex: years/201[5-7]/
-          - name: 2018-2020
+          - shard: 2
             regex: years/(201[89]|2020)/
-          - name: 2021-2023
+          - shard: 3
             regex: years/202[1-3]/
-          - name: 2024-2026, app
+          - shard: 4
             regex: (years/202[4-6]|app|core)/
     env:
       SHARD: ${{ strategy.job-index }}
@@ -178,7 +178,10 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test "${{ needs.static-analysis-shard.result }}" = success
+      # Fails on failure, cancelled or skipped shards
+      - run: jq --exit-status 'length > 0 and all(. == "success")' <<< "$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
 
   test:
     name: Test
