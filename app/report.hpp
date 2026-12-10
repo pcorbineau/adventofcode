@@ -3,6 +3,7 @@
 #include "solution.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <format>
@@ -121,12 +122,91 @@ pad(const std::string_view text,
     );
 }
 
-// Renders the table of one year's outcomes
+// The lines showing an answer too large for its cell, empty when it fits
+[[nodiscard]] inline auto detail_lines(
+    const Day              day,
+    const int              part,
+    const std::string_view answer
+) -> std::vector<std::string> {
+    if (fits_cell(answer)) { return {}; }
+    const auto screen = is_screen(answer);
+    auto       lines  = std::vector{std::format("Day {} part {}:", day, part)};
+    std::ranges::transform(
+        split_lines(answer),
+        std::back_inserter(lines),
+        [&](const std::string_view line) {
+            return std::format("  {}", screen ? draw_screen_line(line) : std::string{line});
+        }
+    );
+    return lines;
+}
+
+// Right-aligns `text` to `width` columns
+[[nodiscard]] inline auto pad_left(
+    const std::string_view text,
+    const std::size_t      width
+) -> std::string {
+    return std::format(
+        "{}{}",
+        std::string(width - std::min(width, display_width(text)), ' '),
+        text
+    );
+}
+
+// The characters joining a border line: its two ends and its cell separators
+struct Junctions {
+    std::string_view left;
+    std::string_view middle;
+    std::string_view right;
+};
+
+// A border line over cells of `widths` columns, e.g. "├─────┼─────┤"
+[[nodiscard]] inline auto rule(
+    const std::span<const std::size_t> widths,
+    const Junctions&                   junctions,
+    const Style&                       style
+) -> std::string {
+    const auto line = [](const std::size_t width) {
+        return std::views::repeat(std::string_view{"─"}, width)
+             | std::views::join
+             | std::ranges::to<std::string>();
+    };
+    return std::format(
+        "{}{}{}{}{}",
+        style.dim,
+        junctions.left,
+        widths
+            | std::views::transform(line)
+            | std::views::join_with(junctions.middle)
+            | std::ranges::to<std::string>(),
+        junctions.right,
+        style.reset
+    );
+}
+
+// A row of cells, already padded to their column widths, between vertical borders
+[[nodiscard]] inline auto grid_row(
+    const std::span<const std::string> cells,
+    const Style&                       style
+) -> std::string {
+    const auto border = std::format("{}│{}", style.dim, style.reset);
+    return std::format(
+        "{}{}{}",
+        border,
+        cells | std::views::join_with(std::string_view{border}) | std::ranges::to<std::string>(),
+        border
+    );
+}
+
+// Renders the table of one year's outcomes; answers that do not fit a cell (pixel screens, long
+// lists) span the whole table below their row
 [[nodiscard]] inline auto format_year(
     const Year                     year,
     const std::span<const Outcome> outcomes,
     const Style&                   style
 ) -> std::string {
+    constexpr auto time_width = std::size_t{9};
+
     const auto part1_cell = [](const Outcome& o) { return answer_cell(o.part1, 1); };
     const auto part2_cell = [](const Outcome& o) {
         return is_free_star(o) ? std::string{"★"} : answer_cell(o.part2, 2);
@@ -142,85 +222,150 @@ pad(const std::string_view text,
             [](const std::size_t a, const std::size_t b) { return std::max(a, b); }
         );
     };
-    const auto w1 = column_width(part1_cell);
-    const auto w2 = column_width(part2_cell);
+    const auto w1     = column_width(part1_cell);
+    const auto w2     = column_width(part2_cell);
+    // Cell contents plus one space of margin on each side
+    const auto widths = std::to_array<std::size_t>(
+        {3 + 2, w1 + 2, time_width + 2, w2 + 2, time_width + 2, time_width + 2}
+    );
+    const auto inner = std::ranges::fold_left(widths, widths.size() - 1, std::plus{});
 
-    auto       out        = std::string{};
-    auto       total      = Milliseconds{};
-    const auto rule_width = 3 + 2 + w1 + 10 + 2 + w2 + 10 + 10;
-    std::format_to(
-        std::back_inserter(out),
-        "\n{}{} {}{}\n",
-        style.bold,
-        year,
-        std::string(rule_width - 5, '-'),
-        style.reset
+    const auto cell = [](const std::string_view styled, const std::string_view prefix) {
+        return std::format(" {}{} ", prefix, styled);
+    };
+    const auto styled
+        = [](const std::string_view text, const std::string_view on, const Style& st) {
+              return std::format("{}{}{}", on, text, st.reset);
+          };
+    const auto span_line = [&](const std::string_view text) {
+        return grid_row(std::array{std::format(" {}", pad(text, inner - 1))}, style);
+    };
+
+    // Rows are either grid rows or full-width spans; borders change at each transition
+    auto       lines   = std::vector<std::string>{};
+    auto       in_span = true;
+    const auto push    = [&](std::string line, const bool span) {
+        if (span != in_span) {
+            lines.push_back(rule(
+                widths,
+                span ? Junctions{.left = "├", .middle = "┴", .right = "┤"}
+                        : Junctions{.left = "├", .middle = "┬", .right = "┤"},
+                style
+            ));
+            in_span = span;
+        }
+        lines.push_back(std::move(line));
+    };
+
+    lines.push_back(rule(std::array{inner}, {.left = "┌", .middle = "─", .right = "┐"}, style));
+    lines.push_back(grid_row(
+        std::array{
+            std::format(" {}{}{}{}", style.bold, style.yellow, year, style.reset)
+                + std::string(inner - 1 - 4, ' '),
+        },
+        style
+    ));
+    const auto header = [&](const std::string_view text,
+                            const std::size_t      width,
+                            const bool             right) {
+        return cell(styled(right ? pad_left(text, width) : pad(text, width), style.dim, style), "");
+    };
+    push(
+        grid_row(
+            std::array{
+                header("Day", 3, true),
+                header("Part 1", w1, false),
+                header("Time", time_width, true),
+                header("Part 2", w2, false),
+                header("Time", time_width, true),
+                header("Total", time_width, true),
+            },
+            style
+        ),
+        false
     );
-    std::format_to(
-        std::back_inserter(out),
-        "{}Day  {}{:>10}  {}{:>10}{:>10}{}\n",
-        style.dim,
-        pad("Part 1", w1),
-        "Time",
-        pad("Part 2", w2),
-        "Time",
-        "Total",
-        style.reset
-    );
+    lines.push_back(rule(widths, {.left = "├", .middle = "┼", .right = "┤"}, style));
+
+    auto time1 = Milliseconds{};
+    auto time2 = Milliseconds{};
     for (const auto& outcome : outcomes) {
         if (outcome.part1.empty()) {
-            std::format_to(
-                std::back_inserter(out),
-                " {:>2}  {}input missing: set AOC_SESSION and re-run CMake configure{}\n",
-                outcome.day,
-                style.red,
-                style.reset
+            push(
+                span_line(
+                    std::format(
+                        "Day {}: input missing, set AOC_SESSION and re-run CMake configure",
+                        outcome.day
+                    )
+                ),
+                true
             );
             continue;
         }
-        total                += outcome.elapsed();
         const auto free_star  = is_free_star(outcome);
-        std::format_to(
-            std::back_inserter(out),
-            " {:>2}  {}{}{:>10}{}  {}{}{:>10}{:>10}{}\n",
-            outcome.day,
-            pad(part1_cell(outcome), w1),
-            style.dim,
-            format_duration(outcome.time1),
-            style.reset,
-            free_star ? std::format("{}{}{}", style.yellow, pad("★", w2), style.reset)
-                      : pad(part2_cell(outcome), w2),
-            style.dim,
-            free_star ? std::string{} : format_duration(outcome.time2),
-            format_duration(outcome.elapsed()),
-            style.reset
-        );
-        const auto details = [&](const std::string_view answer, const std::string_view part) {
-            if (fits_cell(answer)) { return; }
-            std::format_to(std::back_inserter(out), "     {}{}:{}\n", style.dim, part, style.reset);
-            const auto screen = is_screen(answer);
-            for (const auto line : split_lines(answer)) {
-                std::format_to(
-                    std::back_inserter(out),
-                    "       {}\n",
-                    screen ? draw_screen_line(line) : std::string{line}
-                );
-            }
+        time1                += outcome.time1;
+        time2                += outcome.time2;
+        const auto duration   = [&](const Milliseconds ms) {
+            return cell(styled(pad_left(format_duration(ms), time_width), style.dim, style), "");
         };
-        details(outcome.part1, "part 1");
-        if (not is_free_star(outcome)) { details(outcome.part2, "part 2"); }
+        push(
+            grid_row(
+                std::array{
+                    cell(pad_left(std::format("{}", outcome.day), 3), ""),
+                    cell(pad(part1_cell(outcome), w1), ""),
+                    duration(outcome.time1),
+                    free_star ? cell(styled(pad("★", w2), style.yellow, style), "")
+                              : cell(pad(part2_cell(outcome), w2), ""),
+                    free_star ? cell(std::string(time_width, ' '), "") : duration(outcome.time2),
+                    duration(outcome.elapsed()),
+                },
+                style
+            ),
+            false
+        );
+        auto details = detail_lines(outcome.day, 1, outcome.part1);
+        if (not free_star) {
+            std::ranges::copy(
+                detail_lines(outcome.day, 2, outcome.part2),
+                std::back_inserter(details)
+            );
+        }
+        std::ranges::for_each(details, [&](const std::string& line) {
+            push(span_line(line), true);
+        });
     }
-    const auto count  = std::ranges::distance(solved);
-    const auto footer = std::format("{} day{}", count, count == 1 ? "" : "s");
-    std::format_to(
-        std::back_inserter(out),
-        "{}{}{:>{}}{}\n",
-        style.dim,
-        footer,
-        format_duration(total),
-        rule_width - footer.size(),
-        style.reset
+
+    const auto count = std::ranges::distance(solved);
+    lines.push_back(
+        rule(widths, {.left = "├", .middle = in_span ? "┬" : "┼", .right = "┤"}, style)
     );
+    const auto total = [&](const Milliseconds ms) {
+        return cell(styled(pad_left(format_duration(ms), time_width), style.bold, style), "");
+    };
+    lines.push_back(grid_row(
+        std::array{
+            cell(std::string(3, ' '), ""),
+            cell(
+                styled(
+                    pad(std::format("{} day{}", count, count == 1 ? "" : "s"), w1),
+                    style.bold,
+                    style
+                ),
+                ""
+            ),
+            total(time1),
+            cell(std::string(w2, ' '), ""),
+            total(time2),
+            total(time1 + time2),
+        },
+        style
+    ));
+    lines.push_back(rule(widths, {.left = "└", .middle = "┴", .right = "┘"}, style));
+
+    auto out = std::string{"\n"};
+    for (const auto& line : lines) {
+        out += line;
+        out += '\n';
+    }
     return out;
 }
 
@@ -255,34 +400,15 @@ pad(const std::string_view text,
 inline constexpr auto calendar_cell  = std::size_t{5};
 inline constexpr auto calendar_width = ((calendar_cell + 1) * 7) + 1;
 
-// A border line of the calendar grid, e.g. "├─────┼─────┤"
-// The characters joining a border line: its two ends and its cell separators
-struct Junctions {
-    std::string_view left;
-    std::string_view middle;
-    std::string_view right;
+inline constexpr auto calendar_columns = std::array<std::size_t, 7>{
+    calendar_cell,
+    calendar_cell,
+    calendar_cell,
+    calendar_cell,
+    calendar_cell,
+    calendar_cell,
+    calendar_cell,
 };
-
-[[nodiscard]] inline auto calendar_rule(
-    const Junctions& junctions,
-    const Style&     style
-) -> std::string {
-    auto cell = std::string{};
-    for ([[maybe_unused]] const auto _ : std::views::iota(std::size_t{0}, calendar_cell)) {
-        cell += "─";
-    }
-    auto cells = std::views::repeat(cell, 7)
-               | std::views::join_with(junctions.middle)
-               | std::ranges::to<std::string>();
-    return std::format(
-        "{}{}{}{}{}",
-        style.dim,
-        junctions.left,
-        cells,
-        junctions.right,
-        style.reset
-    );
-}
 
 // Renders a year's puzzle days as a framed calendar, solved days starred; every line is exactly
 // `calendar_width` columns wide so that calendars can be laid side by side
@@ -291,23 +417,19 @@ struct Junctions {
     const std::span<const Day> solved,
     const Style&               style
 ) -> std::vector<std::string> {
-    using namespace std::chrono;
+    namespace chrono = std::chrono;
 
     const auto last  = puzzle_days(year);
-    const auto first = weekday{sys_days{std::chrono::year{year} / December / 1}}.iso_encoding() - 1;
-    const auto stars = std::format("{}/{} ★", solved.size(), last);
+    const auto first = chrono::weekday{chrono::sys_days{chrono::year{year} / chrono::December / 1}}
+                           .iso_encoding()
+                     - 1;
+    const auto stars  = std::format("{}/{} ★", solved.size(), last);
     const auto border = std::format("{}│{}", style.dim, style.reset);
-    const auto row    = [&](const std::span<const std::string> cells) {
-        return std::format(
-            "{}{}{}",
-            border,
-            cells | std::views::join_with(border) | std::ranges::to<std::string>(),
-            border
-        );
-    };
+    const auto row
+        = [&](const std::span<const std::string> cells) { return grid_row(cells, style); };
 
     auto lines = std::vector<std::string>{
-        calendar_rule({.left = "┌", .middle = "─", .right = "┐"}, style),
+        rule(calendar_columns, {.left = "┌", .middle = "─", .right = "┐"}, style),
         std::format(
             "{} {}{}{}{}{}{:>{}}{} {}",
             border,
@@ -321,7 +443,7 @@ struct Junctions {
             style.reset,
             border
         ),
-        calendar_rule({.left = "├", .middle = "┬", .right = "┤"}, style),
+        rule(calendar_columns, {.left = "├", .middle = "┬", .right = "┤"}, style),
     };
     const auto names
         = std::to_array<std::string_view>({"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"});
@@ -332,7 +454,7 @@ struct Junctions {
               })
             | std::ranges::to<std::vector>())
     );
-    lines.push_back(calendar_rule({.left = "├", .middle = "┼", .right = "┤"}, style));
+    lines.push_back(rule(calendar_columns, {.left = "├", .middle = "┼", .right = "┤"}, style));
 
     const auto day_cell = [&](const std::size_t slot) {
         if (slot < first or slot >= first + last) { return std::string(calendar_cell, ' '); }
@@ -354,7 +476,7 @@ struct Junctions {
             );
         }
     );
-    lines.push_back(calendar_rule({.left = "└", .middle = "┴", .right = "┘"}, style));
+    lines.push_back(rule(calendar_columns, {.left = "└", .middle = "┴", .right = "┘"}, style));
     return lines;
 }
 
