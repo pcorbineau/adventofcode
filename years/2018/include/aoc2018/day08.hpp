@@ -31,12 +31,12 @@ struct Frame {
     auto       expect_child = true;
     const auto feed         = [&](const Result number) {
         if (expect_child) {
-            frames.push_back(
-                {.children      = static_cast<usize>(number),
-                         .metadata_left = 0,
-                         .base          = values.size(),
-                         .header_done   = false}
-            );
+            frames.push_back({
+                        .children      = static_cast<usize>(number),
+                        .metadata_left = 0,
+                        .base          = values.size(),
+                        .header_done   = false,
+            });
             expect_child = false;
             return;
         }
