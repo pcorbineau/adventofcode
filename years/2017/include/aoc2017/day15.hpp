@@ -9,7 +9,7 @@ namespace aoc::y2017::day15 {
 
 // Lehmer (Park-Miller) generator: value <- value * factor mod 2^31 - 1
 struct Lehmer {
-    static constexpr auto modulus = u64{2147483647};
+    static constexpr auto modulus = (u64{1} << 31U) - 1; // Mersenne prime: reduce by shift + add
 
     u64 value;
     u64 factor;
@@ -40,10 +40,10 @@ struct Multiples {
     const usize            pairs,
     const Multiples        multiples
 ) -> Result {
-    constexpr auto low_bits = u64{0xFFFF};
+    constexpr auto low_bits = u64{(1U << 16U) - 1};
     const auto     starts   = integers<u64>(input);
-    auto           a        = Lehmer{.value = starts.at(0), .factor = 16807};
-    auto           b        = Lehmer{.value = starts.at(1), .factor = 48271};
+    auto           a = Lehmer{.value = starts.at(0), .factor = 16807}; // 7^5, Park-Miller MINSTD
+    auto           b = Lehmer{.value = starts.at(1), .factor = 48271}; // MINSTD revised multiplier
     return static_cast<Result>(count_true(pairs, [&] {
         return ((a.next_multiple(multiples.a) ^ b.next_multiple(multiples.b)) & low_bits) == 0;
     }));

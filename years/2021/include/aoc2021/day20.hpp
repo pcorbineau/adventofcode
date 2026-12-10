@@ -42,7 +42,8 @@ struct Image {
                       return algorithm.at(code);
                   })
                 | std::ranges::to<std::vector>(),
-        .background = algorithm.at(image.background == 1 ? 511 : 0),
+        // Index of a 3x3 square all lit (9 bits set) or all dark
+        .background = algorithm.at(image.background == 1 ? (1U << 9U) - 1 : 0),
     };
 }
 

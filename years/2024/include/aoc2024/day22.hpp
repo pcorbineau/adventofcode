@@ -13,7 +13,8 @@ namespace aoc::y2024::day22 {
 inline constexpr auto rounds = 2000;
 
 [[nodiscard]] constexpr auto next_secret(u64 secret) -> u64 {
-    constexpr auto prune = u64{16777216};
+    // Mix with secret * 64, / 32 and * 2048, pruned modulo 16777216
+    constexpr auto prune = u64{1} << 24U;
     secret               = (secret ^ (secret << 6U)) % prune;
     secret               = (secret ^ (secret >> 5U)) % prune;
     return (secret ^ (secret << 11U)) % prune;

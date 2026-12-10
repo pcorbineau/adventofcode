@@ -38,11 +38,14 @@ class WordsSet {
     usize                         size_    = 0;
 
     [[nodiscard]] constexpr auto index_of(const Key& key) const noexcept -> usize {
-        auto hash
-            = std::ranges::fold_left(key, 0xcbf29ce484222325ULL, [](const u64 acc, const u64 word) {
-                  return (acc ^ word) * 0x100000001b3ULL;
-              });
-        hash ^= hash >> 29U;
+        // FNV-1a 64-bit: offset basis and prime 2^40 + 2^8 + 0xb3
+        constexpr auto offset_basis = u64{0xcbf29ce484222325};
+        constexpr auto prime        = (u64{1} << 40U) + (u64{1} << 8U) + 0xb3;
+        auto hash  = std::ranges::fold_left(key, offset_basis, [](const u64 acc, const u64 word) {
+            return (acc ^ word) * prime;
+        });
+        // FNV mixes high bits best: fold them into the low ones the modulo keeps
+        hash      ^= hash >> 29U;
         return static_cast<usize>(hash % buckets_.size());
     }
 

@@ -11,6 +11,12 @@
 - No compiler-specific optimisation attributes or pragmas.
 - Logical operators are spelled `and`, `or`, `not`.
 
+## Magic numbers
+
+- A non-obvious constant shows where it comes from: build it from its parts (`(u64{1} << 24U) - 1`, `sizeof(Block)`, `(3U << 4U) | 7U`) or give it a short comment (source, formula, puzzle statement).
+- A `consteval` function may build a constant, followed by a `static_assert` against the literal; it may use raw loops and stays in the day (exempt from the two-day rule of `core/`).
+- Values that cannot be derived at compile time (e.g. `std::sin` tables) keep a comment with their formula.
+
 ## Tests
 
 - Every runtime `CHECK` has a `static_assert` twin, unless it exceeds the default constexpr limits (then add a one-line comment saying so).

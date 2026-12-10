@@ -41,6 +41,7 @@ struct Cave {
         const auto row            = index / cave.width;
         const auto geologic_index = [&] -> usize {
             if (index == 0 or index == cave.target) { return 0; }
+            // Puzzle constants, the MINSTD multipliers (as in 2017 day 15)
             if (row == 0) { return column * 16807; }
             if (column == 0) { return row * 48271; }
             return erosion.at(index - 1) * erosion.at(index - cave.width);
@@ -61,6 +62,7 @@ struct Cave {
 // Fewest minutes to reach the target with the torch. Node = region * 3 + tool, tool 0 being
 // neither, 1 the torch and 2 the climbing gear: a tool fits every region type but its own.
 [[nodiscard]] constexpr auto part2(const std::string_view input) -> Result {
+    // Detour room past the target, found by trial
     const auto cave  = parse_input(input, 60);
     const auto edges = [&](const usize node, const auto& add) {
         const auto region = node / 3;
