@@ -65,7 +65,11 @@ template <
 
 template <typename T = Result>
 [[nodiscard]] constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
-    return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
+    return std::ranges::fold_left(
+        std::forward<decltype(rng)>(rng),
+        T{0},
+        [](const T acc, const auto x) { return acc + static_cast<T>(x); }
+    );
 }
 
 // Calls `step` until it returns true

@@ -32,7 +32,7 @@ namespace aoc::y2022::day13 {
     const auto rhs = elements(right);
     const auto first
         = std::ranges::mismatch(lhs, rhs, [](const std::string_view a, const std::string_view b) {
-              return compare(a, b) == 0;
+              return std::is_eq(compare(a, b));
           });
     if (first.in1 != lhs.end() and first.in2 != rhs.end()) {
         return compare(*first.in1, *first.in2);
@@ -47,7 +47,7 @@ namespace aoc::y2022::day13 {
         | std::views::enumerate
         | std::views::filter([](const auto& pair) {
               const auto packets = lines(std::get<1>(pair)) | std::ranges::to<std::vector>();
-              return compare(packets.at(0), packets.at(1)) < 0;
+              return std::is_lt(compare(packets.at(0), packets.at(1)));
           })
         | std::views::transform([](const auto& pair) { return std::get<0>(pair) + 1; })
     );
@@ -60,7 +60,7 @@ namespace aoc::y2022::day13 {
              + 1
              + static_cast<Result>(
                    std::ranges::count_if(lines(input), [&](const std::string_view packet) {
-                       return compare(packet, divider) < 0;
+                       return std::is_lt(compare(packet, divider));
                    })
              );
     };
