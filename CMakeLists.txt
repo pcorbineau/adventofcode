@@ -17,7 +17,7 @@ if(CCACHE_EXE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
     )
 endif()
 
-include(CTest)
+# Not include(CTest): its dashboard tool lookups slow down every configure
 enable_testing()
 
 find_package(Catch2 CONFIG REQUIRED)
