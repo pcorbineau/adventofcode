@@ -128,9 +128,12 @@ jobs:
           key: cppcheck-${{ env.SHARD }}-${{ github.run_id }}
           restore-keys: cppcheck-${{ env.SHARD }}-
 
-      # Input headers and generated sources are written at configure time: no build needed
       - name: Configure
         run: cmake --preset conan-debug -DAOC_USE_PCH=OFF
+
+      # Only the generated input headers are needed, not a full build
+      - name: Generate input headers
+        run: ninja -C build/Debug $(ninja -C build/Debug -t targets all | grep -o '^[^:]*-inputs' | sort -u)
 
       - name: Select shard sources
         run: |
