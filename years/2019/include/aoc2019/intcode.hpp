@@ -1,5 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/text.hpp>
 
 #include <algorithm>
 #include <array>

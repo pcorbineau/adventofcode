@@ -1,8 +1,8 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
 #include <aoc/point.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2024/inputs/day20.hpp>
 
 #include <algorithm>

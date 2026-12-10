@@ -21,4 +21,7 @@ using isize = std::ptrdiff_t;
 using f32 = float;
 using f64 = double;
 
+// Answer of a puzzle part
+using Result = i64;
+
 } // namespace aoc

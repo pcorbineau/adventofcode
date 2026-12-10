@@ -1,6 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2020/inputs/day11.hpp>
 
 #include <algorithm>
@@ -72,11 +73,10 @@ inline constexpr char seat = 'L';
     auto       next     = occupied;
     repeat_until([&] {
         std::ranges::for_each(std::views::iota(usize{0}, visible.size()), [&](const usize number) {
-            const auto around = std::ranges::fold_left(
-                visible.at(number),
-                isize{0},
-                [&](const isize count, const usize other) { return count + occupied.at(other); }
-            );
+            const auto around
+                = sum<isize>(visible.at(number) | std::views::transform([&](const usize other) {
+                                 return occupied.at(other);
+                             }));
             next.at(number)
                 = static_cast<u8>(occupied.at(number) != 0 ? around < tolerance : around == 0);
         });

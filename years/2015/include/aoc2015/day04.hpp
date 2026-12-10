@@ -1,7 +1,9 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/md5.hpp>
 #include <aoc/parallel_map.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2015/inputs/day04.hpp>
 
 #include <algorithm>

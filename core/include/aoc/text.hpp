@@ -5,14 +5,13 @@
 #include <algorithm>
 #include <charconv>
 #include <concepts>
-#include <functional>
 #include <memory>
 #include <ranges>
+#include <string>
 #include <string_view>
-#include <utility>
+#include <vector>
 
 namespace aoc {
-using Result = i64;
 
 // Contiguous range of characters (e.g. a split chunk) -> std::string_view
 constexpr auto to_string_view = std::views::transform([](const auto& rng) {
@@ -57,35 +56,36 @@ constexpr auto to_integer = std::views::transform(parse_integer<T>);
     return str.substr(first, last - first + 1);
 }
 
-template <
-    std::ranges::forward_range R,
-    typename T>
-[[nodiscard]] constexpr auto index_of(
-    const R& rng,
-    const T& value
-) -> usize {
-    const auto it = std::ranges::find(rng, value);
-    return static_cast<usize>(std::ranges::distance(std::ranges::begin(rng), it));
+// Every (possibly negative) integer found in `text`, ignoring other characters
+template <std::integral T>
+[[nodiscard]] constexpr auto integers(const std::string_view text) -> std::vector<T> {
+    const auto is_numeric = [](const char c) { return (c >= '0' and c <= '9') or c == '-'; };
+    return text
+         | std::views::chunk_by([&](const char a, const char b) {
+               return is_numeric(a) == is_numeric(b) and b != '-';
+           })
+         | to_string_view
+         | std::views::filter([](const std::string_view token) {
+               const auto digits = token.starts_with('-') ? token.substr(1) : token;
+               return not digits.empty() and digits.front() >= '0' and digits.front() <= '9';
+           })
+         | to_integer<T>
+         | std::ranges::to<std::vector>();
 }
 
-template <typename T = Result>
-[[nodiscard]] constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
-    return std::ranges::fold_left(
-        std::forward<decltype(rng)>(rng),
-        T{0},
-        [](const T acc, const auto x) { return acc + static_cast<T>(x); }
-    );
-}
-
-// Calls `step` until it returns true
-template <std::invocable F>
-constexpr auto repeat_until(F step) -> void {
-    while (not std::invoke(step)) {}
-}
-
-template <typename T = Result>
-[[nodiscard]] constexpr auto product(std::ranges::input_range auto&& rng) -> T {
-    return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{1}, std::multiplies{});
+// Decimal text of `value` (std::to_string is not constexpr)
+template <std::integral T>
+[[nodiscard]] constexpr auto number_text(const T value) -> std::string {
+    auto text = std::string{};
+    auto rest = value < 0 ? -static_cast<i64>(value) : static_cast<i64>(value);
+    if (rest == 0) { text.push_back('0'); }
+    while (rest != 0) {
+        text.push_back(static_cast<char>('0' + (rest % 10)));
+        rest /= 10;
+    }
+    if (value < 0) { text.push_back('-'); }
+    std::ranges::reverse(text);
+    return text;
 }
 
 } // namespace aoc

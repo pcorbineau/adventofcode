@@ -1,6 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2021/inputs/day11.hpp>
 
 #include <algorithm>

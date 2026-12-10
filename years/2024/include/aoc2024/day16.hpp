@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/dijkstra.hpp>
+#include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/types.hpp>
 #include <aoc2024/inputs/day16.hpp>
 
 #include <algorithm>

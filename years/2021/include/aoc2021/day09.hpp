@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/ranges.hpp>
 #include <aoc2021/inputs/day09.hpp>
 
 #include <algorithm>

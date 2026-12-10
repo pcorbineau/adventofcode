@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/text.hpp>
 #include <aoc2016/inputs/day09.hpp>
 
 #include <string_view>

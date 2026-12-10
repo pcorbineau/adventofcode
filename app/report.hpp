@@ -2,6 +2,8 @@
 
 #include "solution.hpp"
 
+#include <aoc/ranges.hpp>
+
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -228,7 +230,7 @@ struct Junctions {
     const auto widths = std::to_array<std::size_t>(
         {3 + 2, w1 + 2, time_width + 2, w2 + 2, time_width + 2, time_width + 2}
     );
-    const auto inner = std::ranges::fold_left(widths, widths.size() - 1, std::plus{});
+    const auto inner = aoc::sum<std::size_t>(widths) + widths.size() - 1;
 
     const auto cell = [](const std::string_view styled, const std::string_view prefix) {
         return std::format(" {}{} ", prefix, styled);
@@ -381,10 +383,8 @@ struct Junctions {
     auto       distinct = years;
     const auto unique   = std::ranges::unique(distinct);
     distinct.erase(unique.begin(), unique.end());
-    const auto total = std::ranges::fold_left(
-        outcomes | std::views::transform([](const Outcome& o) { return o.elapsed(); }),
-        Milliseconds{},
-        std::plus{}
+    const auto total = aoc::sum<Milliseconds>(
+        outcomes | std::views::transform([](const Outcome& o) { return o.elapsed(); })
     );
     return std::format(
         "\n{}{} years, {} days in {}{}",

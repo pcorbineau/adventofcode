@@ -1,7 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/types.hpp>
 #include <aoc2023/inputs/day21.hpp>
 
 #include <algorithm>

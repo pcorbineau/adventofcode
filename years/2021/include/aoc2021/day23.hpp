@@ -1,6 +1,7 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/math.hpp>
+#include <aoc/text.hpp>
 #include <aoc/u64_map.hpp>
 #include <aoc2021/inputs/day23.hpp>
 

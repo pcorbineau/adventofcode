@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc2019/inputs/day13.hpp>
 #include <aoc2019/intcode.hpp>
 

@@ -1,7 +1,8 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/number_text.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/point.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc2018/inputs/day13.hpp>
 
 #include <algorithm>

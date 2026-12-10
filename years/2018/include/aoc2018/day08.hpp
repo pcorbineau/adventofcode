@@ -1,5 +1,5 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/types.hpp>
 #include <aoc2018/inputs/day08.hpp>
 
 #include <algorithm>

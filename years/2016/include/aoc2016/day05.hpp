@@ -1,8 +1,8 @@
 #pragma once
-#include <aoc/core.hpp>
+#include <aoc/iterate.hpp>
 #include <aoc/md5.hpp>
-#include <aoc/number_text.hpp>
 #include <aoc/parallel_map.hpp>
+#include <aoc/text.hpp>
 #include <aoc2016/inputs/day05.hpp>
 
 #include <algorithm>

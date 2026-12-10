@@ -1,8 +1,9 @@
 #pragma once
-#include <aoc/core.hpp>
-#include <aoc/dijkstra.hpp>
 #include <aoc/graph.hpp>
 #include <aoc/grid.hpp>
+#include <aoc/iterate.hpp>
+#include <aoc/ranges.hpp>
+#include <aoc/text.hpp>
 #include <aoc/u64_map.hpp>
 #include <aoc2026/inputs/day10.hpp>
 

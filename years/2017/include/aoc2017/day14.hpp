@@ -1,7 +1,6 @@
 #pragma once
-#include <aoc/core.hpp>
 #include <aoc/disjoint_sets.hpp>
-#include <aoc/number_text.hpp>
+#include <aoc/text.hpp>
 #include <aoc2017/day10.hpp>
 #include <aoc2017/inputs/day14.hpp>
 
