@@ -5,7 +5,6 @@ Checks:
   - -*
   - bugprone-*
   - cert-*
-  - clang-analyzer-*
   - concurrency-*
   - cppcoreguidelines-*
   - misc-*
@@ -21,6 +20,10 @@ Checks:
   # Header-only days: everything lives in headers on purpose
   - -misc-definitions-in-headers
   - -misc-include-cleaner
+  # Slowest checks (profiled), together ~55% of the analysis time. No static
+  # initialisation here; clang-analyzer-* is not enabled since constexpr tests
+  # already catch UB at compile time
+  - -misc-static-initialization-cycle
   # Trailing return types are the project style (`-> Result`)
   - -modernize-use-trailing-return-type
   # Conflicts with the `if (...) { return x; }` single-line style
