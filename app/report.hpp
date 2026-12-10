@@ -417,11 +417,13 @@ inline constexpr auto calendar_columns = std::array<std::size_t, 7>{
     const std::span<const Day> solved,
     const Style&               style
 ) -> std::vector<std::string> {
-    using namespace std::chrono;
+    namespace chrono = std::chrono;
 
     const auto last  = puzzle_days(year);
-    const auto first = weekday{sys_days{std::chrono::year{year} / December / 1}}.iso_encoding() - 1;
-    const auto stars = std::format("{}/{} ★", solved.size(), last);
+    const auto first = chrono::weekday{chrono::sys_days{chrono::year{year} / chrono::December / 1}}
+                           .iso_encoding()
+                     - 1;
+    const auto stars  = std::format("{}/{} ★", solved.size(), last);
     const auto border = std::format("{}│{}", style.dim, style.reset);
     const auto row
         = [&](const std::span<const std::string> cells) { return grid_row(cells, style); };
