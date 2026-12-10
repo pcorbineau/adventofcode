@@ -16,6 +16,7 @@
 - A non-obvious constant shows where it comes from: build it from its parts (`(u64{1} << 24U) - 1`, `sizeof(Block)`, `(3U << 4U) | 7U`) or give it a short comment (source, formula, puzzle statement).
 - A `consteval` function may build a constant, followed by a `static_assert` against the literal; it may use raw loops and stays in the day (exempt from the two-day rule of `core/`).
 - Values that cannot be derived at compile time (e.g. `std::sin` tables) keep a comment with their formula.
+- Puzzle values (statement parameters, inputs, expected results) explain themselves: leave them as plain literals.
 
 ## Tests
 
