@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2023/day15.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,7 +9,7 @@ using namespace aoc::y2023::day15;
 
 static_assert(hash("HASH") == tests::expected_hash);
 static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT_HEAVY(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day15 : hash", "[day15]") {
     CHECK(hash("HASH") == tests::expected_hash);

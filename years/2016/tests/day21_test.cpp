@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2016/day21.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day21;
 
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     scramble(
         tests::input,
         tests::password

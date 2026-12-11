@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2026/day06.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -54,8 +55,8 @@ static_assert(
         },
     }
 );
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT_HEAVY(
     locate_light(
         tests::input,
         tests::example_target_light,

@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2020/day24.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,7 +9,7 @@ using namespace aoc::y2020::day24;
 
 static_assert(part1(tests::input) == tests::expected_result_p1);
 // 100 days exceed constexpr limits: runtime only
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     part2(
         tests::input,
         tests::days

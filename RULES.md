@@ -21,7 +21,8 @@
 
 ## Tests
 
-- Every runtime `CHECK` has a `static_assert` twin, unless it exceeds the default constexpr limits (then add a one-line comment saying so).
+- Every runtime `CHECK` has an `AOC_STATIC_ASSERT` twin.
+- Always keep the example-input assertion. Use `AOC_STATIC_ASSERT_HEAVY` when MSVC cannot evaluate it (C2131): kept on GCC/Clang, dropped on MSVC.
 - Never raise constexpr limits in CMake.
 - No single test case may take more than 0.5 s (Release build): optimise the algorithm under test instead.
 - Examples and expected answers live in the day's `tests` namespace.
