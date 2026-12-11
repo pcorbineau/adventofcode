@@ -42,6 +42,8 @@ auto write_console(
 
 } // namespace
 
+auto terminal_is_tty() -> bool { return _isatty(_fileno(stdout)) != 0; }
+
 auto terminal_style() -> const Style& {
     // Turn on ANSI escapes for the classic console; recent terminals already support them
     const auto handle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -49,7 +51,7 @@ auto terminal_style() -> const Style& {
     if (GetConsoleMode(handle, &mode) != 0) {
         SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
     }
-    return _isatty(_fileno(stdout)) != 0 ? ansi_style : plain_style;
+    return terminal_is_tty() ? ansi_style : plain_style;
 }
 
 auto terminal_columns() -> std::size_t {

@@ -7,9 +7,12 @@
 #include "thread_pool.hpp"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
+#include <format>
 #include <map>
 #include <mutex>
 #include <ranges>
@@ -20,10 +23,31 @@
 
 namespace {
 
+// A frame per 100ms while the pool works; ASCII so every code page renders it
+inline constexpr auto spinner_frames = std::array<std::string_view, 4>{"|", "/", "-", "\\"};
+
 auto print_line(const std::string_view text) -> void {
     terminal_write(text);
     terminal_write("\n");
 }
+
+auto draw_spinner(
+    const std::size_t completed,
+    const std::size_t total,
+    const std::size_t frame
+) -> void {
+    terminal_write(
+        std::format(
+            "\r{} Solving {}/{} days",
+            spinner_frames.at(frame % spinner_frames.size()),
+            completed,
+            total
+        )
+    );
+}
+
+// Returns the cursor to the start of the spinner line and erases it
+auto clear_spinner() -> void { terminal_write("\r\x1b[2K"); }
 
 auto list(const std::span<const Solution> selected) -> void {
     auto days = std::map<Year, std::vector<Day>>{};
@@ -95,13 +119,15 @@ auto solve_and_report(
     auto remaining = batches
                    | std::views::transform([](const YearBatch& batch) { return batch.count; })
                    | std::ranges::to<std::vector>();
-    auto progress = std::mutex{};
-    auto finished = std::condition_variable{};
-    auto pool     = ThreadPool{std::min<std::size_t>(selected.size(), threads)};
+    auto progress  = std::mutex{};
+    auto finished  = std::condition_variable{};
+    auto completed = std::atomic<std::size_t>{0};
+    auto pool      = ThreadPool{std::min<std::size_t>(selected.size(), threads)};
 
     for (const auto index : std::views::iota(std::size_t{0}, selected.size())) {
         pool.submit([&, index, batch = batch_of.at(index)] {
             outcomes.at(index) = solve(selected.subspan(index).front());
+            completed.fetch_add(1, std::memory_order_relaxed);
             {
                 const auto lock      = std::scoped_lock{progress};
                 remaining.at(batch) -= 1;
@@ -110,11 +136,27 @@ auto solve_and_report(
         });
     }
 
+    // Only a terminal gets the spinner; a redirected file must stay free of progress and escapes
+    const auto show_spinner = terminal_is_tty() and not selected.empty();
+    auto       frame        = std::size_t{0};
+    auto       spinning     = false;
     for (const auto index : std::views::iota(std::size_t{0}, batches.size())) {
         {
             auto lock = std::unique_lock{progress};
-            finished.wait(lock, [&] { return remaining.at(index) == 0; });
+            while (not finished.wait_for(lock, std::chrono::milliseconds{100}, [&] {
+                return remaining.at(index) == 0;
+            })) {
+                lock.unlock();
+                if (show_spinner) {
+                    draw_spinner(completed.load(std::memory_order_relaxed), selected.size(), frame);
+                    ++frame;
+                    spinning = true;
+                }
+                lock.lock();
+            }
         }
+        // Each year is printed from the start of a clean line
+        if (spinning) { clear_spinner(); }
         const auto& batch = batches.at(index);
         terminal_write(
             format_year(batch.year, std::span{outcomes}.subspan(batch.first, batch.count), style)
@@ -122,6 +164,7 @@ auto solve_and_report(
     }
     pool.wait();
 
+    if (spinning) { clear_spinner(); }
     if (const auto summary = format_summary(outcomes, style)) { print_line(*summary); }
 }
 
