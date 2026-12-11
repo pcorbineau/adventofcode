@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2026/day09.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -13,21 +14,21 @@ static_assert(to_string(parse_input(tests::input_3)) == tests::input_3);
 static_assert(to_string(deduced(parse_input(tests::input_1))) == tests::deduced_1);
 static_assert(to_string(deduced(parse_input(tests::input_2))) == tests::deduced_2);
 static_assert(to_string(deduced(parse_input(tests::input_3))) == tests::deduced_3);
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     repaired(deduced(parse_input(tests::input_1))).transform(day09::to_string) == tests::repaired_1
 );
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     repaired(deduced(parse_input(tests::input_2))).transform(day09::to_string) == tests::repaired_2
 );
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     repaired(deduced(parse_input(tests::input_3))).transform(day09::to_string) == tests::repaired_3
 );
 static_assert(part1(tests::input_1) == tests::expected_result_p1_1);
 static_assert(part1(tests::input_2) == tests::expected_result_p1_2);
 static_assert(part1(tests::input_3) == tests::expected_result_p1_3);
-static_assert(part2(tests::input_1) == tests::expected_result_p2_1);
-static_assert(part2(tests::input_2) == tests::expected_result_p2_2);
-static_assert(part2(tests::input_3) == tests::expected_result_p2_3);
+AOC_STATIC_ASSERT_HEAVY(part2(tests::input_1) == tests::expected_result_p2_1);
+AOC_STATIC_ASSERT_HEAVY(part2(tests::input_2) == tests::expected_result_p2_2);
+AOC_STATIC_ASSERT_HEAVY(part2(tests::input_3) == tests::expected_result_p2_3);
 
 TEST_CASE("day09 : parse_input", "[day09]") {
     const auto board = parse_input(tests::input_1);

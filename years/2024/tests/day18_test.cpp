@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2024/day18.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2024;
 using namespace aoc::y2024::day18;
 
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     part1(
         tests::input,
         tests::size,
@@ -14,7 +15,7 @@ static_assert(
     )
     == tests::expected_result_p1
 );
-static_assert(
+AOC_STATIC_ASSERT_HEAVY(
     part2(
         tests::input,
         tests::size

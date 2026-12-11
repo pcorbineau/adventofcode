@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2019/day17.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,7 +9,7 @@ using namespace aoc::y2019::day17;
 
 static_assert(alignment(tests::view) == tests::expected_alignment);
 static_assert(join(path(tests::path_view)) == tests::expected_path);
-static_assert(routine(path(tests::path_view)) == tests::expected_routine);
+AOC_STATIC_ASSERT_HEAVY(routine(path(tests::path_view)) == tests::expected_routine);
 
 TEST_CASE("day17 : example 1", "[day17]") {
     CHECK(alignment(tests::view) == tests::expected_alignment);

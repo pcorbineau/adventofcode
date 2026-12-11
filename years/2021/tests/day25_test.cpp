@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2021/day25.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2021;
 using namespace aoc::y2021::day25;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT_HEAVY(part1(tests::input) == tests::expected_result_p1);
 // part2 is constant: compile time only
 static_assert(part2(tests::input) == tests::expected_result_p2);
 static_assert(part2(inputs::day25) == tests::puzzle_expected_p2);
