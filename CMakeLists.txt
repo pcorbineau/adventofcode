@@ -2,6 +2,12 @@ cmake_minimum_required(VERSION 3.23)
 
 project(adventofcode LANGUAGES CXX)
 
+option(AOC_TSAN "Build with ThreadSanitizer" OFF)
+if(AOC_TSAN)
+    add_compile_options(-fsanitize=thread)
+    add_link_options(-fsanitize=thread)
+endif()
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Compiler cache, unless a launcher is already given (e.g. by CI)
