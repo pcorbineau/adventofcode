@@ -90,6 +90,9 @@ jobs:
           mkdir -p ~/apt-archives/partial
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
           echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-${LLVM_VERSION} main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          # The runner image's Microsoft repo can return 403 and break apt-get update
+          sudo find /etc/apt/sources.list.d -type f -exec grep -li 'packages.microsoft.com' {} + \
+            | xargs -r sudo rm -f
           sudo apt-get update
           sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives" clang-tidy-${LLVM_VERSION} cppcheck
           sudo chown -R "$USER" ~/apt-archives
