@@ -10,16 +10,20 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
-#include <cstdio>
 #include <map>
 #include <mutex>
-#include <print>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 namespace {
+
+auto print_line(const std::string_view text) -> void {
+    terminal_write(text);
+    terminal_write("\n");
+}
 
 auto list(const std::span<const Solution> selected) -> void {
     auto days = std::map<Year, std::vector<Day>>{};
@@ -29,7 +33,7 @@ auto list(const std::span<const Solution> selected) -> void {
                                return format_calendar(entry.first, entry.second, terminal_style());
                            })
                          | std::ranges::to<std::vector>();
-    std::print("{}", format_calendars(calendars, terminal_columns()));
+    terminal_write(format_calendars(calendars, terminal_columns()));
 }
 
 auto solve(const Solution& solution) -> Outcome {
@@ -112,15 +116,13 @@ auto solve_and_report(
             finished.wait(lock, [&] { return remaining.at(index) == 0; });
         }
         const auto& batch = batches.at(index);
-        std::print(
-            "{}",
+        terminal_write(
             format_year(batch.year, std::span{outcomes}.subspan(batch.first, batch.count), style)
         );
-        static_cast<void>(std::fflush(stdout));
     }
     pool.wait();
 
-    if (const auto summary = format_summary(outcomes, style)) { std::println("{}", *summary); }
+    if (const auto summary = format_summary(outcomes, style)) { print_line(*summary); }
 }
 
 } // namespace
@@ -128,12 +130,12 @@ auto solve_and_report(
 auto run(const std::span<const char* const> args) -> int {
     const auto options = parse_args(args);
     if (not options) {
-        std::println("{}", options.error());
+        print_line(options.error());
         return 1;
     }
     const auto solutions = all_solutions();
     if (const auto unsolved = find_unsolved(solutions, options->queries)) {
-        std::println("{}", *unsolved);
+        print_line(*unsolved);
         return 1;
     }
 
