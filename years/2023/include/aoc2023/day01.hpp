@@ -24,7 +24,8 @@ inline constexpr auto words = std::to_array<std::string_view>(
     const auto c = line.at(index);
     if (c >= '0' and c <= '9') { return c - '0'; }
     if (not spelled) { return std::nullopt; }
-    const auto* const word = std::ranges::find_if(words, [&](const std::string_view w) {
+    // NOLINTNEXTLINE(readability-qualified-auto): the iterator is a class on MSVC
+    const auto word = std::ranges::find_if(words, [&](const std::string_view w) {
         return line.substr(index).starts_with(w);
     });
     if (word == words.end()) { return std::nullopt; }

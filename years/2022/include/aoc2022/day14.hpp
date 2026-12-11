@@ -80,7 +80,8 @@ struct Cave {
     repeat_until([&] {
         const auto sand = path.back();
         if (not has_floor and sand.y > cave.lowest_rock) { return true; }
-        const auto* const fall = std::ranges::find_if(falls, [&](const Point<isize> offset) {
+        // NOLINTNEXTLINE(readability-qualified-auto): the iterator is a class on MSVC
+        const auto fall = std::ranges::find_if(falls, [&](const Point<isize> offset) {
             const auto next = sand + offset;
             return next.y < floor_y and not cave.at(next);
         });
