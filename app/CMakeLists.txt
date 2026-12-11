@@ -34,6 +34,7 @@ configure_file(solutions.hpp.in "${generated_dir}/solutions.hpp" @ONLY)
 add_executable(
     aoc
     main.cpp
+    run.cpp
     ${year_sources}
 )
 target_include_directories(

@@ -1,0 +1,147 @@
+#include "run.hpp"
+
+#include "report.hpp"
+#include "runner.hpp"
+#include "solutions.hpp"
+#include "terminal.hpp"
+#include "thread_pool.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <cstddef>
+#include <cstdio>
+#include <map>
+#include <mutex>
+#include <print>
+#include <ranges>
+#include <span>
+#include <utility>
+#include <vector>
+
+namespace {
+
+auto list(const std::span<const Solution> selected) -> void {
+    auto days = std::map<Year, std::vector<Day>>{};
+    for (const auto& solution : selected) { days[solution.year].push_back(solution.day); }
+    const auto calendars = days
+                         | std::views::transform([](const auto& entry) {
+                               return format_calendar(entry.first, entry.second, terminal_style());
+                           })
+                         | std::ranges::to<std::vector>();
+    std::print("{}", format_calendars(calendars, terminal_columns()));
+}
+
+auto solve(const Solution& solution) -> Outcome {
+    using Clock = std::chrono::steady_clock;
+    if (solution.input.empty()) {
+        return Outcome{
+            .year  = solution.year,
+            .day   = solution.day,
+            .part1 = {},
+            .part2 = {},
+            .time1 = {},
+            .time2 = {},
+        };
+    }
+    const auto start = Clock::now();
+    auto       part1 = solution.part1(solution.input);
+    const auto split = Clock::now();
+    auto       part2 = solution.part2(solution.input);
+    return Outcome{
+        .year  = solution.year,
+        .day   = solution.day,
+        .part1 = std::move(part1),
+        .part2 = std::move(part2),
+        .time1 = Milliseconds{split - start},
+        .time2 = Milliseconds{Clock::now() - split},
+    };
+}
+
+struct YearBatch {
+    Year        year;
+    std::size_t first;
+    std::size_t count;
+};
+
+// Solves the days on at most `threads` worker threads, printing each year as soon as all its days
+// are done
+auto solve_and_report(
+    const std::span<const Solution> selected,
+    const unsigned                  threads
+) -> void {
+    const auto& style = terminal_style();
+
+    auto outcomes = std::vector<Outcome>(selected.size());
+    auto batches  = std::vector<YearBatch>{};
+    auto batch_of = std::vector<std::size_t>(selected.size());
+    for (const auto year :
+         selected | std::views::chunk_by([](const Solution& a, const Solution& b) {
+             return a.year == b.year;
+         })) {
+        const auto first
+            = batches.empty() ? std::size_t{0} : batches.back().first + batches.back().count;
+        const auto count = static_cast<std::size_t>(std::ranges::distance(year));
+        batches.push_back({.year = year.front().year, .first = first, .count = count});
+        for (auto index = first; index < first + count; ++index) {
+            batch_of.at(index) = batches.size() - 1;
+        }
+    }
+
+    auto remaining = batches
+                   | std::views::transform([](const YearBatch& batch) { return batch.count; })
+                   | std::ranges::to<std::vector>();
+    auto progress = std::mutex{};
+    auto finished = std::condition_variable{};
+    auto pool     = ThreadPool{std::min<std::size_t>(selected.size(), threads)};
+
+    for (const auto index : std::views::iota(std::size_t{0}, selected.size())) {
+        pool.submit([&, index, batch = batch_of.at(index)] {
+            outcomes.at(index) = solve(selected.subspan(index).front());
+            {
+                const auto lock      = std::scoped_lock{progress};
+                remaining.at(batch) -= 1;
+            }
+            finished.notify_all();
+        });
+    }
+
+    for (const auto index : std::views::iota(std::size_t{0}, batches.size())) {
+        {
+            auto lock = std::unique_lock{progress};
+            finished.wait(lock, [&] { return remaining.at(index) == 0; });
+        }
+        const auto& batch = batches.at(index);
+        std::print(
+            "{}",
+            format_year(batch.year, std::span{outcomes}.subspan(batch.first, batch.count), style)
+        );
+        static_cast<void>(std::fflush(stdout));
+    }
+    pool.wait();
+
+    if (const auto summary = format_summary(outcomes, style)) { std::println("{}", *summary); }
+}
+
+} // namespace
+
+auto run(const std::span<const char* const> args) -> int {
+    const auto options = parse_args(args);
+    if (not options) {
+        std::println("{}", options.error());
+        return 1;
+    }
+    const auto solutions = all_solutions();
+    if (const auto unsolved = find_unsolved(solutions, options->queries)) {
+        std::println("{}", *unsolved);
+        return 1;
+    }
+
+    const auto selected = select(solutions, options->queries);
+    if (options->list) {
+        list(selected);
+    } else {
+        solve_and_report(selected, options->threads);
+    }
+    return 0;
+}

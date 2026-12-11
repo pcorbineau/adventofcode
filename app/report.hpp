@@ -21,12 +21,12 @@ using Milliseconds = std::chrono::duration<double, std::milli>;
 
 // The answers and timings of one day; an empty `part1` means the input is missing
 struct Outcome {
-    Year         year;
-    Day          day;
+    Year         year{};
+    Day          day{};
     std::string  part1;
     std::string  part2;
-    Milliseconds time1;
-    Milliseconds time2;
+    Milliseconds time1{};
+    Milliseconds time2{};
 
     [[nodiscard]] auto elapsed() const -> Milliseconds { return time1 + time2; }
 };

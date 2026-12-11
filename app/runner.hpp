@@ -13,16 +13,18 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <utility>
 #include <vector>
 
-inline constexpr auto usage = R"(Usage: aoc [--list] [<year> [<day>...]]...
+inline constexpr auto usage = R"(Usage: aoc [-j <threads>] [--list] [<year> [<day>...]]...
 
   aoc                  run every day of every year
   aoc 2025             run every day of 2025
   aoc 2025 1 3         run days 1 and 3 of 2025
   aoc 2024 2025 5      run every day of 2024 and day 5 of 2025
-  aoc --list [<year>]  list the solved days instead of running them)";
+  aoc --list [<year>]  list the solved days instead of running them
+  -j, --threads <n>    solve days on n threads (default: every hardware thread))";
 
 inline constexpr auto first_year = Year{2015};
 inline constexpr auto last_day   = Day{25};
@@ -34,7 +36,8 @@ struct Query {
 };
 
 struct Options {
-    bool               list = false;
+    bool               list    = false;
+    unsigned           threads = std::max(1U, std::thread::hardware_concurrency());
     std::vector<Query> queries;
 };
 
@@ -50,20 +53,37 @@ struct Options {
     Options,
     std::string> {
     auto options = Options{};
-    for (const std::string_view arg : args | std::views::drop(1)) {
-        if (arg == "-h" or arg == "--help") { return std::unexpected{std::string{usage}}; }
-        if (arg == "-l" or arg == "--list") {
+    if (args.empty()) { return options; }
+    for (auto arg = args.begin() + 1; arg != args.end(); ++arg) {
+        const auto text = std::string_view{*arg};
+        if (text == "-h" or text == "--help") { return std::unexpected{std::string{usage}}; }
+        if (text == "-l" or text == "--list") {
             options.list = true;
             continue;
         }
-        const auto number = parse_number(arg);
+        if (text == "-j" or text == "--threads") {
+            if (++arg == args.end()) {
+                return std::unexpected{
+                    std::format("Missing thread count after '{}'.\n\n{}", text, usage)
+                };
+            }
+            const auto threads = parse_number(*arg);
+            if (not threads or *threads == 0) {
+                return std::unexpected{
+                    std::format("Invalid thread count '{}'.\n\n{}", *arg, usage)
+                };
+            }
+            options.threads = *threads;
+            continue;
+        }
+        const auto number = parse_number(text);
         if (not number or *number == 0 or (*number > last_day and *number < first_year)) {
-            return std::unexpected{std::format("Invalid argument '{}'.\n\n{}", arg, usage)};
+            return std::unexpected{std::format("Invalid argument '{}'.\n\n{}", text, usage)};
         }
         if (*number >= first_year) {
             options.queries.push_back(Query{.year = static_cast<Year>(*number), .days = {}});
         } else if (options.queries.empty()) {
-            return std::unexpected{std::format("Day {} given before any year.\n\n{}", arg, usage)};
+            return std::unexpected{std::format("Day {} given before any year.\n\n{}", text, usage)};
         } else {
             options.queries.back().days.push_back(static_cast<Day>(*number));
         }
