@@ -42,7 +42,7 @@ inline constexpr auto ocr_font = std::to_array<std::pair<char, std::string_view>
                    = std::views::iota(usize{0}, rows * 4)
                    | std::views::transform([&](const usize cell) { return pixel(letter, cell); })
                    | std::ranges::to<std::string>();
-               const auto* const found
+               const auto found
                    = std::ranges::find(ocr_font, glyph, &std::pair<char, std::string_view>::second);
                return found == ocr_font.end() ? '?' : found->first;
            })

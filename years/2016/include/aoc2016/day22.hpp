@@ -42,10 +42,14 @@ struct Node {
 
 [[nodiscard]] constexpr auto part1(const std::string_view input) -> Result {
     const auto nodes = parse_input(input);
-    return std::ranges::count_if(std::views::cartesian_product(nodes, nodes), [](const auto& pair) {
-        const auto& [from, to] = pair;
-        return from.used > 0 and from.position != to.position and from.used <= to.available();
-    });
+    // Counted by hand: the difference type of cartesian_product is 128-bit on MSVC
+    auto       count = i64{};
+    for (const auto& [from, to] : std::views::cartesian_product(nodes, nodes)) {
+        if (from.used > 0 and from.position != to.position and from.used <= to.available()) {
+            ++count;
+        }
+    }
+    return count;
 }
 
 // Only the empty node can receive data and nodes too full for it are walls: walk the empty

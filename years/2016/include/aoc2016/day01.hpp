@@ -41,7 +41,7 @@ namespace aoc::y2016::day01 {
     auto       seen  = std::vector<u8>(static_cast<usize>(width * (max_y - min_y + 1)));
     const auto twice = std::ranges::find_if(visited, [&](const Point<i64> point) {
         const auto index = static_cast<usize>(((point.y - min_y) * width) + point.x - min_x);
-        return std::exchange(seen.at(index), 1) == 1;
+        return std::exchange(seen.at(index), u8{1}) == 1;
     });
     return manhattan(*twice);
 }

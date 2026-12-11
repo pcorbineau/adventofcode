@@ -50,9 +50,9 @@ struct KeyBlock {
     auto        base   = key.block;
     auto        digits = std::array<char, 24>{};
     // Leave room for the 0x80 terminator that to_chars does not write
-    auto* const end    = std::to_chars(digits.begin(), std::prev(digits.end()), number).ptr;
-    *end               = static_cast<char>(md5_detail::end_marker);
-    const auto count   = static_cast<usize>(std::ranges::distance(digits.begin(), end));
+    auto* const end  = std::to_chars(digits.data(), digits.data() + digits.size() - 1, number).ptr;
+    *end             = static_cast<char>(md5_detail::end_marker);
+    const auto count = static_cast<usize>(std::ranges::distance(digits.begin(), end));
     std::ranges::for_each(std::views::iota(usize{0}, count + 1), [&](const usize i) {
         put_byte(base, key.size + i, static_cast<u8>(digits.at(i)));
     });
