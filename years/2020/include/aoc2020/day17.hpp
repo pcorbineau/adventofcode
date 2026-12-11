@@ -60,9 +60,14 @@ inline constexpr isize cycles = 6;
             std::views::iota(isize{0}, cycles),
             active,
             [&](const std::vector<usize>& alive, isize) {
-                return life_step(alive, offsets, cells, [](const bool on, const u8 neighbours) {
-                    return neighbours == 3 or (on and neighbours == 2);
-                });
+                return life_step(
+                    alive,
+                    offsets,
+                    cells,
+                    [](const bool on, const u8 neighbour_count) {
+                        return neighbour_count == 3 or (on and neighbour_count == 2);
+                    }
+                );
             }
         )
     );

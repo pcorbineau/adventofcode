@@ -89,8 +89,8 @@ struct Walk {
                     tiles,
                     offsets,
                     static_cast<usize>(side * side),
-                    [](const bool on, const u8 neighbours) {
-                        return neighbours == 2 or (on and neighbours == 1);
+                    [](const bool on, const u8 neighbour_count) {
+                        return neighbour_count == 2 or (on and neighbour_count == 1);
                     }
                 );
             }

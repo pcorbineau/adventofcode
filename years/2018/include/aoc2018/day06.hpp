@@ -99,9 +99,11 @@ struct Box {
     const auto margin = limit / std::ssize(coordinates);
     const auto xs     = totals(&Coordinate::x, box.min.x - margin, box.max.x + margin);
     const auto ys     = totals(&Coordinate::y, box.min.y - margin, box.max.y + margin);
-    return std::ranges::count_if(std::views::cartesian_product(xs, ys), [limit](const auto& pair) {
-        return std::get<0>(pair) + std::get<1>(pair) < limit;
-    });
+    return static_cast<Result>(
+        std::ranges::count_if(std::views::cartesian_product(xs, ys), [limit](const auto& pair) {
+            return std::get<0>(pair) + std::get<1>(pair) < limit;
+        })
+    );
 }
 
 namespace tests {

@@ -31,10 +31,16 @@ endforeach()
 list(JOIN AOC_YEAR_FUNCTIONS ", " AOC_YEAR_FUNCTIONS)
 configure_file(solutions.hpp.in "${generated_dir}/solutions.hpp" @ONLY)
 
+set(aoc_platform_sources terminal_unix.cpp)
+if(WIN32)
+    set(aoc_platform_sources terminal_win.cpp)
+endif()
+
 add_executable(
     aoc
     main.cpp
     run.cpp
+    ${aoc_platform_sources}
     ${year_sources}
 )
 target_include_directories(
