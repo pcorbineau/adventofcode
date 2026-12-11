@@ -280,10 +280,9 @@ jobs:
           echo "AOC_SESSION=${AOC_SESSION}" >> "$GITHUB_ENV"
           echo "AOC_USER_AGENT=github.com/${GITHUB_REPOSITORY} CI" >> "$GITHUB_ENV"
 
-      # Embedded debug info (/Z7) keeps the object files self-contained, so ccache can cache them
       - name: Configure
         shell: bash
-        run: cmake --preset conan-debug -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
+        run: cmake --preset conan-debug
 
       - name: Build
         shell: bash
