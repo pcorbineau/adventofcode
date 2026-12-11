@@ -95,12 +95,11 @@ template <typename Position>
                          })
                        | std::views::filter([](const auto& steps) { return steps.has_value(); })
                        | std::ranges::to<std::vector>();
-    return std::ranges::count_if(
-        std::views::cartesian_product(x_steps, y_steps),
-        [](const auto pair) {
+    return static_cast<Result>(
+        std::ranges::count_if(std::views::cartesian_product(x_steps, y_steps), [](const auto pair) {
             const auto& [x, y] = pair;
             return x->first <= y->last and y->first <= x->last;
-        }
+        })
     );
 }
 
