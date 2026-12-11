@@ -6,4 +6,5 @@ target_include_directories(core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(core INTERFACE cxx_std_23)
 
 # All warnings as errors, propagated to dependent targets (see cmake/msvc.cmake and cmake/gnu.cmake)
+target_compile_definitions(core INTERFACE ${AOC_COMPILE_DEFINITIONS})
 target_compile_options(core INTERFACE ${AOC_COMPILE_OPTIONS})
