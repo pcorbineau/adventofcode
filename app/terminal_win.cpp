@@ -1,9 +1,46 @@
 #include "terminal.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <io.h>
 #include <limits>
+#include <string>
+#include <string_view>
 #include <windows.h>
+
+namespace {
+
+// Stay well below the console heap limit, which rejects very large writes
+inline constexpr auto max_console_chunk = std::size_t{1U << 14U};
+
+auto write_console(
+    const HANDLE            handle,
+    const std::wstring_view text
+) -> void {
+    for (auto offset = std::size_t{0}; offset < text.size();) {
+        auto count = std::min(max_console_chunk, text.size() - offset);
+        // Never split a surrogate pair across two writes
+        if (offset + count < text.size()
+            and text.at(offset + count - 1) >= wchar_t{0xD800}
+            and text.at(offset + count - 1) <= wchar_t{0xDBFF}) {
+            count -= 1;
+        }
+        auto written = DWORD{};
+        if (WriteConsoleW(
+                handle,
+                text.data() + offset,
+                static_cast<DWORD>(count),
+                &written,
+                nullptr
+            ) == 0
+            or written == 0) {
+            return;
+        }
+        offset += written;
+    }
+}
+
+} // namespace
 
 auto terminal_style() -> const Style& {
     // Turn on ANSI escapes for the classic console; recent terminals already support them
@@ -22,4 +59,36 @@ auto terminal_columns() -> std::size_t {
         if (width > 0) { return width; }
     }
     return std::numeric_limits<std::size_t>::max();
+}
+
+auto terminal_write(const std::string_view text) -> void {
+    const auto handle = GetStdHandle(STD_OUTPUT_HANDLE);
+    auto       mode   = DWORD{};
+    // std::print writes console output in small chunks and transcodes each on its own, which turns
+    // multi-byte characters split across chunks into U+FFFD; convert the whole text at once instead
+    if (GetConsoleMode(handle, &mode) != 0) {
+        const auto length = MultiByteToWideChar(
+            CP_UTF8,
+            0,
+            text.data(),
+            static_cast<int>(text.size()),
+            nullptr,
+            0
+        );
+        if (length > 0) {
+            auto wide = std::wstring(static_cast<std::size_t>(length), L'\0');
+            MultiByteToWideChar(
+                CP_UTF8,
+                0,
+                text.data(),
+                static_cast<int>(text.size()),
+                wide.data(),
+                length
+            );
+            write_console(handle, wide);
+            return;
+        }
+    }
+    static_cast<void>(std::fwrite(text.data(), 1, text.size(), stdout));
+    static_cast<void>(std::fflush(stdout));
 }
