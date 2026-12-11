@@ -18,7 +18,7 @@ Puzzle inputs are downloaded at configure time and embedded in the binaries: cop
 
 Build speed: ccache is used automatically when found, the tests share a precompiled header (`-DAOC_USE_PCH=OFF` to disable) and the `aoc` runner compiles one source per year in parallel.
 
-Sanitizer builds can be enabled with `-DAOC_SANITIZE=address,undefined` (or any comma-separated `-fsanitize=` list such as `thread` or `leak`), preferably in a separate build directory. `-DAOC_TSAN=ON` remains an alias for `-DAOC_SANITIZE=thread`.
+Sanitizer builds can be enabled with `-DAOC_SANITIZE=address,undefined` (or any comma-separated `-fsanitize=` list such as `thread` or `leak`), preferably in a separate build directory. `-DAOC_TSAN=ON` remains an alias for `-DAOC_SANITIZE=thread`. With GCC, UBSan is disabled for the test binaries because of [GCC bug 71962](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=71962); the `aoc` runner remains fully instrumented.
 
 ## Run
 

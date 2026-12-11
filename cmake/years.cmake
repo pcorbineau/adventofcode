@@ -80,6 +80,11 @@ function(aoc_add_year year)
                 Catch2::Catch2WithMain
         )
         aoc_use_test_pch(aoc${year}-tests)
+        # GCC bug 71962: UBSan stops constexpr null-pointer checks from folding,
+        # breaking the static assertions; the aoc runner stays fully instrumented
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND AOC_SANITIZE MATCHES "undefined")
+            target_compile_options(aoc${year}-tests PRIVATE -fno-sanitize=undefined)
+        endif()
         catch_discover_tests(aoc${year}-tests TEST_PREFIX "${year} ")
     endif()
 
