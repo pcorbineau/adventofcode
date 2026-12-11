@@ -8,10 +8,21 @@ endif()
 
 project(adventofcode LANGUAGES CXX)
 
-option(AOC_TSAN "Build with ThreadSanitizer" OFF)
-if(AOC_TSAN)
-    add_compile_options(-fsanitize=thread)
-    add_link_options(-fsanitize=thread)
+option(AOC_TSAN "Build with ThreadSanitizer (use AOC_SANITIZE=thread)" OFF)
+set(AOC_SANITIZE "" CACHE STRING "Comma-separated sanitizers, e.g. address,undefined,thread")
+
+if(AOC_TSAN AND NOT AOC_SANITIZE)
+    set(AOC_SANITIZE thread)
+endif()
+
+if(AOC_SANITIZE)
+    add_compile_options(
+        -fsanitize=${AOC_SANITIZE}
+        -fno-omit-frame-pointer
+        -fno-sanitize-recover=all
+        -g
+    )
+    add_link_options(-fsanitize=${AOC_SANITIZE})
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

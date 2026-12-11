@@ -1,0 +1,58 @@
+name: Nightly sanitizers
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GCC_VERSION: 15
+  CC: gcc-15
+  CXX: g++-15
+
+jobs:
+  sanitizers:
+    name: Sanitizers (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Address + Undefined
+            key: asan-ubsan
+            sanitize: address,undefined
+          - name: Thread
+            key: tsan
+            sanitize: thread
+          - name: Leak
+            key: lsan
+            sanitize: leak
+    env:
+      ASAN_OPTIONS: abort_on_error=1:detect_leaks=1:strict_string_checks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+      LSAN_OPTIONS: exitcode=23
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+        with:
+          aoc-session: ${{ secrets.AOC_SESSION }}
+          ccache-key: sanitizer-${{ matrix.key }}
+          build-type: Debug
+
+      - name: Configure
+        run: cmake --preset conan-debug -DAOC_SANITIZE=${{ matrix.sanitize }}
+
+      - name: Build
+        run: cmake --build --preset conan-debug --parallel
+
+      - name: Test
+        run: ctest --preset conan-debug --output-on-failure --parallel 4
+
+      - name: Run
+        run: ./build/Debug/app/aoc -j 4
