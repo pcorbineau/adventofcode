@@ -15,7 +15,7 @@ namespace aoc::y2026::day12 {
 
 inline constexpr auto side_count = usize{4};
 
-enum class Side : usize { top, bottom, left, right };
+enum class Side : u8 { top, bottom, left, right };
 
 inline constexpr auto sides = std::array{Side::top, Side::bottom, Side::left, Side::right};
 
@@ -39,7 +39,7 @@ inline constexpr auto other_sides    = std::array{
     const Side from,
     const Side to
 ) -> usize {
-    return side_id(from) * side_count + side_id(to);
+    return (side_id(from) * side_count) + side_id(to);
 }
 
 [[nodiscard]] constexpr auto door_positions(const usize size) -> std::array<
@@ -48,9 +48,9 @@ inline constexpr auto other_sides    = std::array{
     const auto middle = size / 2;
     return {
         middle,
-        (size - 1) * size + middle,
+        ((size - 1) * size) + middle,
         middle * size,
-        middle * size + (size - 1),
+        (middle * size) + (size - 1),
     };
 }
 
@@ -67,11 +67,12 @@ struct Neighbor {
 };
 
 [[nodiscard]] constexpr auto across(
-    const usize row,
-    const usize col,
+    const usize cell,
     const Side  side,
     const usize size
 ) -> std::optional<Neighbor> {
+    const auto row       = cell / size;
+    const auto col       = cell % size;
     const auto index     = side_id(side);
     const auto next_row  = static_cast<isize>(row) + directions.at(index).first;
     const auto next_col  = static_cast<isize>(col) + directions.at(index).second;
@@ -80,7 +81,7 @@ struct Neighbor {
         return std::nullopt;
     }
     return Neighbor{
-        .cell = static_cast<usize>(next_row) * size + static_cast<usize>(next_col),
+        .cell = (static_cast<usize>(next_row) * size) + static_cast<usize>(next_col),
         .side = opposite_sides.at(index),
     };
 }
@@ -112,11 +113,11 @@ using RoomLookup                 = std::array<usize, name_slots>;
                         | std::views::take(size)
                         | std::views::join
                         | std::ranges::to<std::vector<char>>();
-    const auto shape    = rows
-                        | std::views::drop(1 + size)
-                        | std::views::take(size)
-                        | std::views::join
-                        | std::ranges::to<std::vector<char>>();
+    const auto shape = rows
+                     | std::views::drop(1 + size)
+                     | std::views::take(size)
+                     | std::views::join
+                     | std::ranges::to<std::vector<char>>();
     return {
         .name     = header.at(header.find('"') + 1),
         .size     = size,
@@ -169,12 +170,12 @@ inline constexpr auto measured_sides = std::array{Side::top, Side::bottom, Side:
                       and position.first < dimension
                       and position.second < dimension
                       and room.shape.at(
-                              static_cast<usize>(position.first) * size
+                              (static_cast<usize>(position.first) * size)
                               + static_cast<usize>(position.second)
                           ) == '.';
                })
              | std::views::transform([&](const auto& position) {
-                   return static_cast<usize>(position.first) * size
+                   return (static_cast<usize>(position.first) * size)
                         + static_cast<usize>(position.second);
                })
              | std::ranges::to<std::vector>();
@@ -201,10 +202,10 @@ inline constexpr auto measured_sides = std::array{Side::top, Side::bottom, Side:
     const auto node_count = size * size * side_count;
     const auto positions  = door_positions(size);
     const auto entries    = std::array{
-        positions.at(side_id(Side::top)) * side_count + side_id(Side::top),
-        positions.at(side_id(Side::bottom)) * side_count + side_id(Side::bottom),
-        positions.at(side_id(Side::left)) * side_count + side_id(Side::left),
-        positions.at(side_id(Side::right)) * side_count + side_id(Side::right),
+        (positions.at(side_id(Side::top)) * side_count) + side_id(Side::top),
+        (positions.at(side_id(Side::bottom)) * side_count) + side_id(Side::bottom),
+        (positions.at(side_id(Side::left)) * side_count) + side_id(Side::left),
+        (positions.at(side_id(Side::right)) * side_count) + side_id(Side::right),
     };
 
     const auto edges = [&](const usize node, auto&& push) {
@@ -216,15 +217,14 @@ inline constexpr auto measured_sides = std::array{Side::top, Side::bottom, Side:
         const auto& others      = other_sides.at(side_id(side));
         const auto  add_child   = [&](const Side other) {
             const auto cost = child_costs.at(first + side_id(other));
-            if (cost != unreachable_cost) { push(cell * side_count + side_id(other), cost); }
+            if (cost != unreachable_cost) { push((cell * side_count) + side_id(other), cost); }
         };
         add_child(others.at(0));
         add_child(others.at(1));
         add_child(others.at(2));
 
-        if (const auto crossing = across(cell / size, cell % size, side, size);
-            crossing.has_value()) {
-            push(crossing->cell * side_count + side_id(crossing->side), 1);
+        if (const auto crossing = across(cell, side, size); crossing.has_value()) {
+            push((crossing->cell * side_count) + side_id(crossing->side), 1);
         }
     };
 
