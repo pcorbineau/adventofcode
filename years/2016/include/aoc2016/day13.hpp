@@ -31,7 +31,7 @@ inline constexpr auto size = isize{64};
     const auto neighbors = [&](const usize node) {
         const auto from = Point<isize>{
             .x = static_cast<isize>(node) % size,
-            .y = static_cast<isize>(node) / size
+            .y = static_cast<isize>(node) / size,
         };
         return orthogonal
              | std::views::transform([&](const Point<isize> offset) { return from + offset; })
