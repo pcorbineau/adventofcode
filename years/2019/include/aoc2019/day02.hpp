@@ -38,7 +38,7 @@ run(const std::vector<i64>& program,
     const Result           target = 19690720
 ) -> Result {
     const auto program = parse_program(input);
-    const auto bound   = std::min(Result{100}, std::ssize(program));
+    const auto bound   = std::min<Result>(Result{100}, std::ssize(program));
     const auto inputs  = std::views::cartesian_product(
         std::views::iota(Result{0}, bound),
         std::views::iota(Result{0}, bound)

@@ -14,9 +14,9 @@
 namespace aoc::y2016::day22 {
 
 struct Node {
-    Point<i64> position;
-    i64        size;
-    i64        used;
+    Point<isize> position;
+    i64          size;
+    i64          used;
 
     [[nodiscard]] constexpr auto available() const -> i64 { return size - used; }
 };
@@ -31,8 +31,8 @@ struct Node {
                const auto     words    = split(line, ' ') | std::ranges::to<std::vector>();
                return Node{
                    .position
-                   = {.x = parse_integer<i64>(words.at(0).substr(words.at(0).find(x_marker) + x_marker.size())),
-                      .y = parse_integer<i64>(words.at(0).substr(words.at(0).find(y_marker) + y_marker.size())),},
+                   = {.x = parse_integer<isize>(words.at(0).substr(words.at(0).find(x_marker) + x_marker.size())),
+                      .y = parse_integer<isize>(words.at(0).substr(words.at(0).find(y_marker) + y_marker.size())),},
                    .size = parse_integer<i64>(words.at(1)),
                    .used = parse_integer<i64>(words.at(2)),
                };
@@ -61,15 +61,15 @@ struct Node {
                                         }))
                      + 1;
     const auto index
-        = [&](const Point<i64> point) { return static_cast<usize>((point.y * width) + point.x); };
+        = [&](const Point<isize> point) { return static_cast<usize>((point.y * width) + point.x); };
     auto grid = std::vector<Node>(nodes.size());
     std::ranges::for_each(nodes, [&](const Node& node) { grid.at(index(node.position)) = node; });
     const auto empty     = *std::ranges::find(nodes, 0, &Node::used);
     const auto neighbors = [&](const usize node) {
         const auto from = grid.at(node).position;
         return orthogonal
-             | std::views::transform([&](const Point<i64> offset) { return from + offset; })
-             | std::views::filter([&](const Point<i64> to) {
+             | std::views::transform([&](const Point<isize> offset) { return from + offset; })
+             | std::views::filter([&](const Point<isize> to) {
                    return to.x >= 0
                       and to.y >= 0
                       and to.x < width

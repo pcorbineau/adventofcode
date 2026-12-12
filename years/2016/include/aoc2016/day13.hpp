@@ -15,11 +15,11 @@
 namespace aoc::y2016::day13 {
 
 // Side of the explored square, comfortably larger than any reachable target
-inline constexpr auto size = i64{64};
+inline constexpr auto size = isize{64};
 
 [[nodiscard]] constexpr auto is_open(
-    const i64        favourite,
-    const Point<i64> point
+    const i64          favourite,
+    const Point<isize> point
 ) -> bool {
     const auto [x, y] = point;
     const auto value  = (x * x) + (3 * x) + (2 * x * y) + y + (y * y) + favourite;
@@ -29,18 +29,20 @@ inline constexpr auto size = i64{64};
 [[nodiscard]] constexpr auto distances(const std::string_view input) -> std::vector<i32> {
     const auto favourite = parse_integer<i64>(strip(input));
     const auto neighbors = [&](const usize node) {
-        const auto from
-            = Point<i64>{.x = static_cast<i64>(node) % size, .y = static_cast<i64>(node) / size};
+        const auto from = Point<isize>{
+            .x = static_cast<isize>(node) % size,
+            .y = static_cast<isize>(node) / size
+        };
         return orthogonal
-             | std::views::transform([&](const Point<i64> offset) { return from + offset; })
-             | std::views::filter([&](const Point<i64> to) {
+             | std::views::transform([&](const Point<isize> offset) { return from + offset; })
+             | std::views::filter([&](const Point<isize> to) {
                    return to.x >= 0
                       and to.y >= 0
                       and to.x < size
                       and to.y < size
                       and is_open(favourite, to);
                })
-             | std::views::transform([](const Point<i64> to) {
+             | std::views::transform([](const Point<isize> to) {
                    return static_cast<usize>((to.y * size) + to.x);
                })
              | std::ranges::to<std::vector>();
