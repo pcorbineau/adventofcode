@@ -8,12 +8,7 @@ endif()
 
 project(adventofcode LANGUAGES CXX)
 
-option(AOC_TSAN "Build with ThreadSanitizer (use AOC_SANITIZE=thread)" OFF)
 set(AOC_SANITIZE "" CACHE STRING "Comma-separated sanitizers, e.g. address,undefined,thread")
-
-if(AOC_TSAN AND NOT AOC_SANITIZE)
-    set(AOC_SANITIZE thread)
-endif()
 
 if(AOC_SANITIZE)
     add_compile_options(
