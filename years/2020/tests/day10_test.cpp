@@ -8,7 +8,7 @@ using namespace aoc::y2020;
 using namespace aoc::y2020::day10;
 
 AOC_STATIC_ASSERT_HEAVY(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day10 : part1", "[day10]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

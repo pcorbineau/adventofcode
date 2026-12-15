@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2019/day19.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,14 +7,14 @@ using namespace aoc;
 using namespace aoc::y2019;
 using namespace aoc::y2019::day19;
 
-static_assert(
+AOC_STATIC_ASSERT(
     affected(
         scan(parse_grid(tests::map)),
         tests::size_p1
     )
     == tests::expected_result_p1
 );
-static_assert(
+AOC_STATIC_ASSERT(
     closest_square(
         scan(parse_grid(tests::map)),
         tests::size_p2

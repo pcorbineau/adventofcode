@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2017/day17.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2017;
 using namespace aoc::y2017::day17;
 
-static_assert(
+AOC_STATIC_ASSERT(
     part2(
         tests::input,
         tests::insertions

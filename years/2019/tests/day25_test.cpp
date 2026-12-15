@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2019/day25.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,10 +7,10 @@ using namespace aoc;
 using namespace aoc::y2019;
 using namespace aoc::y2019::day25;
 
-static_assert(parse_room(tests::room).name == tests::expected_room_name);
-static_assert(parse_room(tests::room).doors.size() == tests::expected_doors);
-static_assert(parse_room(tests::room).items.front() == tests::expected_item);
-static_assert(password(tests::win) == tests::expected_password);
+AOC_STATIC_ASSERT(parse_room(tests::room).name == tests::expected_room_name);
+AOC_STATIC_ASSERT(parse_room(tests::room).doors.size() == tests::expected_doors);
+AOC_STATIC_ASSERT(parse_room(tests::room).items.front() == tests::expected_item);
+AOC_STATIC_ASSERT(password(tests::win) == tests::expected_password);
 
 TEST_CASE("day25 : example 1", "[day25]") {
     CHECK(parse_room(tests::room).name == tests::expected_room_name);

@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2022/day23.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2022;
 using namespace aoc::y2022::day23;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
 // part2 on the example exceeds clang constexpr limits: runtime only
 
 TEST_CASE("day23 : part1", "[day23]") {

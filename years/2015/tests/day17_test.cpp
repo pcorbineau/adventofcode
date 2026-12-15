@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2015/day17.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,14 +7,14 @@ using namespace aoc;
 using namespace aoc::y2015;
 using namespace aoc::y2015::day17;
 
-static_assert(
+AOC_STATIC_ASSERT(
     combinations(
         tests::input,
         tests::volume
     )
     == tests::expected_result_p1
 );
-static_assert(
+AOC_STATIC_ASSERT(
     fewest_combinations(
         tests::input,
         tests::volume

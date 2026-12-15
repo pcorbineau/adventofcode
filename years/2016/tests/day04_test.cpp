@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2016/day04.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,8 +7,8 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day04;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(decrypt(parse_room(tests::encrypted_room)) == tests::decrypted_room);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(decrypt(parse_room(tests::encrypted_room)) == tests::decrypted_room);
 
 TEST_CASE("day04 : example 1", "[day04]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

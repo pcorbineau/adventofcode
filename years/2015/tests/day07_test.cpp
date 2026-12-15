@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2015/day07.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,12 +7,14 @@ using namespace aoc;
 using namespace aoc::y2015;
 using namespace aoc::y2015::day07;
 
-static_assert(std::ranges::all_of(
-    tests::expected_signals,
-    [](const auto& expected) {
-        return signal(tests::input, wire_index(expected.first)) == expected.second;
-    }
-));
+AOC_STATIC_ASSERT(
+    std::ranges::all_of(
+        tests::expected_signals,
+        [](const auto& expected) {
+            return signal(tests::input, wire_index(expected.first)) == expected.second;
+        }
+    )
+);
 
 TEST_CASE("day07 : signals", "[day07]") {
     CHECK(

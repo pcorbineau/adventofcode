@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2015/day22.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2015;
 using namespace aoc::y2015::day22;
 
-static_assert(
+AOC_STATIC_ASSERT(
     least_mana(
         tests::boss_hp_1,
         8,
@@ -16,7 +17,7 @@ static_assert(
     )
     == tests::expected_mana_1
 );
-static_assert(
+AOC_STATIC_ASSERT(
     least_mana(
         tests::boss_hp_2,
         8,

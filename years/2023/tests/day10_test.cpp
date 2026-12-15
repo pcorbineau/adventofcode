@@ -7,8 +7,8 @@ using namespace aoc;
 using namespace aoc::y2023;
 using namespace aoc::y2023::day10;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part1(tests::input_complex) == tests::expected_result_p1_complex);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part1(tests::input_complex) == tests::expected_result_p1_complex);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_p2) == tests::expected_result_p2);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_p2_larger) == tests::expected_result_p2_larger);
 

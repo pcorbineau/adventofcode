@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2019/day05.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,8 +7,8 @@ using namespace aoc;
 using namespace aoc::y2019;
 using namespace aoc::y2019::day05;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day05 : example 1", "[day05]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

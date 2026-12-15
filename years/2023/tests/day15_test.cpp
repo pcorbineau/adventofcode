@@ -7,8 +7,8 @@ using namespace aoc;
 using namespace aoc::y2023;
 using namespace aoc::y2023::day15;
 
-static_assert(hash("HASH") == tests::expected_hash);
-static_assert(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(hash("HASH") == tests::expected_hash);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day15 : hash", "[day15]") {

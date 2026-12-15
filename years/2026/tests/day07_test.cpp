@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2026/day07.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,16 +7,16 @@ using namespace aoc;
 using namespace aoc::y2026;
 using namespace aoc::y2026::day07;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input_p2) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part2(tests::input_p2) == tests::expected_result_p2);
 
-static_assert(parse_signed("+17") == 17);
-static_assert(parse_signed("-161") == -161);
-static_assert(round_to_i32(2.5) == 3);
-static_assert(round_to_i32(-2.5) == -3);
-static_assert(round_to_i32(-0.4) == 0);
+AOC_STATIC_ASSERT(parse_signed("+17") == 17);
+AOC_STATIC_ASSERT(parse_signed("-161") == -161);
+AOC_STATIC_ASSERT(round_to_i32(2.5) == 3);
+AOC_STATIC_ASSERT(round_to_i32(-2.5) == -3);
+AOC_STATIC_ASSERT(round_to_i32(-0.4) == 0);
 
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line(tests::line_1)
     == Instruction{
         .id       = "A",
@@ -27,7 +28,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line(tests::line_2)
     == Instruction{
         .id       = "B",
@@ -40,7 +41,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line(tests::line_6)
     == Instruction{
         .id       = "SHOVEL",
@@ -50,7 +51,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line(tests::line_8)
     == Instruction{
         .id       = "D",
@@ -60,7 +61,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line("G is +0,-0 from H")
     == Instruction{
         .id       = "G",
@@ -73,7 +74,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_line("A is at 1,2\r")
     == Instruction{
         .id       = "A",
@@ -85,17 +86,17 @@ static_assert(
         },
     }
 );
-static_assert(parse_line("not an instruction") == Instruction{});
-static_assert(parse_line("A is somewhere") == Instruction{});
+AOC_STATIC_ASSERT(parse_line("not an instruction") == Instruction{});
+AOC_STATIC_ASSERT(parse_line("A is somewhere") == Instruction{});
 
-static_assert(
+AOC_STATIC_ASSERT(
     solve(
         "SHOVEL",
         parse_instructions(tests::input)
     )
     == tests::expected_result_p1
 );
-static_assert(
+AOC_STATIC_ASSERT(
     solve(
         "B",
         parse_instructions(tests::input)
@@ -105,21 +106,21 @@ static_assert(
         .y = 13546,
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     solve(
         "G",
         parse_instructions(tests::input)
     )
     == Point<i32>{}
 );
-static_assert(
+AOC_STATIC_ASSERT(
     solve(
         "UNKNOWN",
         parse_instructions(tests::input)
     )
     == Point<i32>{}
 );
-static_assert(
+AOC_STATIC_ASSERT(
     solve(
         "D",
         parse_instructions(tests::input_half_integer)

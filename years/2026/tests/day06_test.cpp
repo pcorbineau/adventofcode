@@ -27,14 +27,14 @@ struct StringMaker<Coordinates> {
 };
 } // namespace Catch
 
-static_assert(
+AOC_STATIC_ASSERT(
     parse_wire_list("7-8")
     == WireList{
         .light     = 7,
         .neighbors = {8},
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_wire_list("6-9,8")
     == WireList{
         .light     = 6,
@@ -44,7 +44,7 @@ static_assert(
         },
     }
 );
-static_assert(
+AOC_STATIC_ASSERT(
     parse_wire_list("5-7,6,2")
     == WireList{
         .light     = 5,

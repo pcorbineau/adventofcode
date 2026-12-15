@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2020/day23.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2020;
 using namespace aoc::y2020::day23;
 
-static_assert(
+AOC_STATIC_ASSERT(
     part1(
         tests::input,
         tests::moves
@@ -14,7 +15,7 @@ static_assert(
     == tests::expected_result_p1
 );
 // 10M moves exceed constexpr limits: runtime only
-static_assert(part1(tests::input) == tests::expected_result_p1_100);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1_100);
 
 TEST_CASE("day23 : part1", "[day23]") {
     CHECK(part1(tests::input, tests::moves) == tests::expected_result_p1);
