@@ -24,7 +24,8 @@ inline constexpr auto usage = R"(Usage: aoc [-j <threads>] [--list] [<year> [<da
   aoc 2025 1 3         run days 1 and 3 of 2025
   aoc 2024 2025 5      run every day of 2024 and day 5 of 2025
   aoc --list [<year>]  list the solved days instead of running them
-  -j, --threads <n>    solve days on n threads (default: every hardware thread))";
+  -j, --threads <n>    solve days on n threads (default: every hardware thread);
+                       use -j 1 for comparable timings)";
 
 inline constexpr auto first_year = Year{2015};
 inline constexpr auto last_day   = Day{25};

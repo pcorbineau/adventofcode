@@ -12,6 +12,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
+#include <exception>
 #include <format>
 #include <map>
 #include <mutex>
@@ -60,7 +61,7 @@ auto list(const std::span<const Solution> selected) -> void {
     terminal_write(format_calendars(calendars, terminal_columns()));
 }
 
-auto solve(const Solution& solution) -> Outcome {
+auto solve_unchecked(const Solution& solution) -> Outcome {
     using Clock = std::chrono::steady_clock;
     if (solution.input.empty()) {
         return Outcome{
@@ -84,6 +85,22 @@ auto solve(const Solution& solution) -> Outcome {
         .time1 = Milliseconds{split - start},
         .time2 = Milliseconds{Clock::now() - split},
     };
+}
+
+auto solve(const Solution& solution) -> Outcome {
+    try {
+        return solve_unchecked(solution);
+    } catch (const std::exception& error) {
+        // Reported as the answer so the other days still run and print
+        return Outcome{
+            .year  = solution.year,
+            .day   = solution.day,
+            .part1 = std::format("error: {}", error.what()),
+            .part2 = {},
+            .time1 = {},
+            .time2 = {},
+        };
+    }
 }
 
 struct YearBatch {
