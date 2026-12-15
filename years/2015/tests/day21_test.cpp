@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2015/day21.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2015;
 using namespace aoc::y2015::day21;
 
-static_assert(player_wins(
+AOC_STATIC_ASSERT(player_wins(
     tests::player,
     tests::boss
 ));

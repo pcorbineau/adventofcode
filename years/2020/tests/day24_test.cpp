@@ -7,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2020;
 using namespace aoc::y2020::day24;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
 // 100 days exceed constexpr limits: runtime only
 AOC_STATIC_ASSERT_HEAVY(
     part2(

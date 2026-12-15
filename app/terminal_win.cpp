@@ -40,17 +40,23 @@ auto write_console(
     }
 }
 
+// Turns on ANSI escapes for the classic console, once; recent terminals already support them
+auto enable_virtual_terminal() -> void {
+    static const auto enabled = [] {
+        const auto handle = GetStdHandle(STD_OUTPUT_HANDLE);
+        auto       mode   = DWORD{};
+        return GetConsoleMode(handle, &mode) != 0
+           and SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING) != 0;
+    }();
+    static_cast<void>(enabled);
+}
+
 } // namespace
 
 auto terminal_is_tty() -> bool { return _isatty(_fileno(stdout)) != 0; }
 
 auto terminal_style() -> const Style& {
-    // Turn on ANSI escapes for the classic console; recent terminals already support them
-    const auto handle = GetStdHandle(STD_OUTPUT_HANDLE);
-    auto       mode   = DWORD{};
-    if (GetConsoleMode(handle, &mode) != 0) {
-        SetConsoleMode(handle, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-    }
+    enable_virtual_terminal();
     return terminal_is_tty() ? ansi_style : plain_style;
 }
 
@@ -64,6 +70,7 @@ auto terminal_columns() -> std::size_t {
 }
 
 auto terminal_write(const std::string_view text) -> void {
+    enable_virtual_terminal();
     const auto handle = GetStdHandle(STD_OUTPUT_HANDLE);
     auto       mode   = DWORD{};
     // std::print writes console output in small chunks and transcodes each on its own, which turns

@@ -7,13 +7,13 @@ using namespace aoc;
 using namespace aoc::y2026;
 using namespace aoc::y2026::day09;
 
-static_assert(parse_input(tests::input_1).width == 6);
-static_assert(parse_input(tests::input_1).height == 6);
-static_assert(to_string(parse_input(tests::input_1)) == tests::input_1);
-static_assert(to_string(parse_input(tests::input_3)) == tests::input_3);
-static_assert(to_string(deduced(parse_input(tests::input_1))) == tests::deduced_1);
-static_assert(to_string(deduced(parse_input(tests::input_2))) == tests::deduced_2);
-static_assert(to_string(deduced(parse_input(tests::input_3))) == tests::deduced_3);
+AOC_STATIC_ASSERT(parse_input(tests::input_1).width == 6);
+AOC_STATIC_ASSERT(parse_input(tests::input_1).height == 6);
+AOC_STATIC_ASSERT(to_string(parse_input(tests::input_1)) == tests::input_1);
+AOC_STATIC_ASSERT(to_string(parse_input(tests::input_3)) == tests::input_3);
+AOC_STATIC_ASSERT(to_string(deduced(parse_input(tests::input_1))) == tests::deduced_1);
+AOC_STATIC_ASSERT(to_string(deduced(parse_input(tests::input_2))) == tests::deduced_2);
+AOC_STATIC_ASSERT(to_string(deduced(parse_input(tests::input_3))) == tests::deduced_3);
 AOC_STATIC_ASSERT_HEAVY(
     repaired(deduced(parse_input(tests::input_1))).transform(day09::to_string) == tests::repaired_1
 );
@@ -23,9 +23,9 @@ AOC_STATIC_ASSERT_HEAVY(
 AOC_STATIC_ASSERT_HEAVY(
     repaired(deduced(parse_input(tests::input_3))).transform(day09::to_string) == tests::repaired_3
 );
-static_assert(part1(tests::input_1) == tests::expected_result_p1_1);
-static_assert(part1(tests::input_2) == tests::expected_result_p1_2);
-static_assert(part1(tests::input_3) == tests::expected_result_p1_3);
+AOC_STATIC_ASSERT(part1(tests::input_1) == tests::expected_result_p1_1);
+AOC_STATIC_ASSERT(part1(tests::input_2) == tests::expected_result_p1_2);
+AOC_STATIC_ASSERT(part1(tests::input_3) == tests::expected_result_p1_3);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_1) == tests::expected_result_p2_1);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_2) == tests::expected_result_p2_2);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_3) == tests::expected_result_p2_3);

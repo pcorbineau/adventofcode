@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2016/day08.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,15 +9,17 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day08;
 
-static_assert(std::ranges::equal(
-    display(
-        tests::input,
-        tests::width,
-        tests::height
-    ),
-    tests::expected_display
-));
-static_assert(
+AOC_STATIC_ASSERT(
+    std::ranges::equal(
+        display(
+            tests::input,
+            tests::width,
+            tests::height
+        ),
+        tests::expected_display
+    )
+);
+AOC_STATIC_ASSERT(
     lit_pixels(display(
         tests::input,
         tests::width,

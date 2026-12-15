@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2025/day01.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,12 +9,14 @@ using namespace aoc;
 using namespace aoc::y2025;
 using namespace aoc::y2025::day01;
 
-static_assert(std::ranges::equal(
-    parse_input(tests::input),
-    tests::expected_parsed
-));
-static_assert(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(
+    std::ranges::equal(
+        parse_input(tests::input),
+        tests::expected_parsed
+    )
+);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day01 : parse input", "[day01]") {
     CHECK(std::ranges::equal(parse_input(tests::input), tests::expected_parsed));

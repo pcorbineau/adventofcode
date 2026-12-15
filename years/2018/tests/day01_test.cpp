@@ -7,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2018;
 using namespace aoc::y2018::day01;
 
-static_assert(part1(tests::input) == tests::expected_result_p1);
+AOC_STATIC_ASSERT(part1(tests::input) == tests::expected_result_p1);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input) == tests::expected_result_p2);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_zero) == tests::expected_zero);
 AOC_STATIC_ASSERT_HEAVY(part2(tests::input_negative) == tests::expected_negative);

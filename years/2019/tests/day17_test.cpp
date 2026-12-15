@@ -7,8 +7,8 @@ using namespace aoc;
 using namespace aoc::y2019;
 using namespace aoc::y2019::day17;
 
-static_assert(alignment(tests::view) == tests::expected_alignment);
-static_assert(join(path(tests::path_view)) == tests::expected_path);
+AOC_STATIC_ASSERT(alignment(tests::view) == tests::expected_alignment);
+AOC_STATIC_ASSERT(join(path(tests::path_view)) == tests::expected_path);
 AOC_STATIC_ASSERT_HEAVY(routine(path(tests::path_view)) == tests::expected_routine);
 
 TEST_CASE("day17 : example 1", "[day17]") {

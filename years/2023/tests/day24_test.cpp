@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2023/day24.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2023;
 using namespace aoc::y2023::day24;
 
-static_assert(
+AOC_STATIC_ASSERT(
     crossings(
         tests::input,
         7,
@@ -14,7 +15,7 @@ static_assert(
     )
     == tests::expected_result_p1
 );
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day24 : part1", "[day24]") {
     CHECK(crossings(tests::input, 7, 27) == tests::expected_result_p1);

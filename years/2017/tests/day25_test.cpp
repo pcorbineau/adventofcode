@@ -8,7 +8,7 @@ using namespace aoc::y2017;
 using namespace aoc::y2017::day25;
 
 AOC_STATIC_ASSERT_HEAVY(part1(tests::input) == tests::expected_result_p1);
-static_assert(part2(tests::input) == tests::expected_result_p2);
+AOC_STATIC_ASSERT(part2(tests::input) == tests::expected_result_p2);
 
 TEST_CASE("day25 : part1", "[day25]") {
     CHECK(part1(tests::input) == tests::expected_result_p1);

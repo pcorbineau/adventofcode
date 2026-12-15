@@ -1,3 +1,4 @@
+#include <aoc/assert.hpp>
 #include <aoc2016/day20.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -6,7 +7,7 @@ using namespace aoc;
 using namespace aoc::y2016;
 using namespace aoc::y2016::day20;
 
-static_assert(
+AOC_STATIC_ASSERT(
     allowed(
         tests::input,
         tests::max
@@ -15,7 +16,7 @@ static_assert(
         .first
     == tests::expected_lowest
 );
-static_assert(
+AOC_STATIC_ASSERT(
     allowed_count(
         tests::input,
         tests::max
