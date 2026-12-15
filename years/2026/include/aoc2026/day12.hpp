@@ -13,11 +13,11 @@
 
 namespace aoc::y2026::day12 {
 
-inline constexpr auto side_count = usize{4};
-
 enum class Side : u8 { top, bottom, left, right };
 
 inline constexpr auto sides = std::array{Side::top, Side::bottom, Side::left, Side::right};
+
+inline constexpr auto side_count = sides.size();
 
 inline constexpr auto directions = std::array{
     std::pair{isize{-1}, isize{0}},
@@ -97,7 +97,9 @@ inline constexpr auto name_slots = usize{1} << 8U; // one slot per `unsigned cha
 using RoomLookup                 = std::array<usize, name_slots>;
 
 [[nodiscard]] constexpr auto room_lookup(const std::vector<Room>& rooms) -> RoomLookup {
+    // Unknown names point past the rooms, so using them throws
     auto lookup = RoomLookup{};
+    lookup.fill(rooms.size());
     std::ranges::for_each(std::views::iota(usize{0}, rooms.size()), [&](const usize index) {
         lookup.at(static_cast<unsigned char>(rooms.at(index).name)) = index;
     });
@@ -249,6 +251,7 @@ inline constexpr auto expansion_count = usize{8}; // puzzle statement
     const auto lookup = room_lookup(rooms);
     auto costs = rooms | std::views::transform(mundane_costs) | std::ranges::to<std::vector>();
 
+    // The costs start at the mundane rooms, one level below expansion 0
     std::ranges::for_each(std::views::iota(usize{0}, expansions + 1), [&](const usize) {
         costs = rooms
               | std::views::transform([&](const Room& room) {
