@@ -10,7 +10,13 @@ project(adventofcode LANGUAGES CXX)
 
 set(AOC_SANITIZE "" CACHE STRING "Comma-separated sanitizers, e.g. address,undefined,thread")
 
-if(AOC_SANITIZE)
+if(AOC_SANITIZE AND MSVC)
+    # MSVC only supports AddressSanitizer
+    if(NOT AOC_SANITIZE STREQUAL "address")
+        message(FATAL_ERROR "AOC_SANITIZE: MSVC only supports 'address'")
+    endif()
+    add_compile_options(/fsanitize=address)
+elseif(AOC_SANITIZE)
     add_compile_options(
         -fsanitize=${AOC_SANITIZE}
         -fno-omit-frame-pointer
