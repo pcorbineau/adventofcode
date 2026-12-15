@@ -153,8 +153,9 @@ auto solve_and_report(
         });
     }
 
-    // Only a terminal gets the spinner; a redirected file must stay free of progress and escapes
-    const auto show_spinner = terminal_is_tty() and not selected.empty();
+    // Only an ANSI terminal gets the spinner; a redirected file must stay free of progress and
+    // escapes
+    const auto show_spinner = terminal_supports_ansi() and not selected.empty();
     auto       frame        = std::size_t{0};
     auto       spinning     = false;
     for (const auto index : std::views::iota(std::size_t{0}, batches.size())) {

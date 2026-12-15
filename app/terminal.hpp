@@ -5,8 +5,9 @@
 #include <cstddef>
 #include <string_view>
 
-// Whether stdout is a terminal, so progress output should not pollute redirected files
-[[nodiscard]] auto terminal_is_tty() -> bool;
+// Whether stdout is a terminal that renders ANSI escapes; redirected files get neither colours nor
+// progress output
+[[nodiscard]] auto terminal_supports_ansi() -> bool;
 
 [[nodiscard]] auto terminal_style() -> const Style&;
 

@@ -7,9 +7,11 @@
 #include <string_view>
 #include <unistd.h>
 
-auto terminal_is_tty() -> bool { return isatty(STDOUT_FILENO) != 0; }
+auto terminal_supports_ansi() -> bool { return isatty(STDOUT_FILENO) != 0; }
 
-auto terminal_style() -> const Style& { return terminal_is_tty() ? ansi_style : plain_style; }
+auto terminal_style() -> const Style& {
+    return terminal_supports_ansi() ? ansi_style : plain_style;
+}
 
 auto terminal_columns() -> std::size_t {
     auto size = winsize{};
